@@ -87,6 +87,31 @@ Cada subproyecto tiene su propio README con detalles técnicos y de despliegue:
 | API      | Python 3.11, FastAPI, Pydantic v2, openai (GPT-6 Luna)   |
 | Deploy   | Render (frontend estático + API en contenedor)           |
 
+## Desarrollo
+
+Las mismas comprobaciones que ejecuta el CI:
+
+```bash
+# Backend (desde backend/, con el entorno virtual activado)
+pip install -r requirements-dev.txt
+pytest
+ruff format --check .
+ruff check .
+pyright
+
+# Frontend (desde frontend/)
+pnpm install
+pnpm test
+pnpm format:check
+pnpm typecheck
+pnpm lint
+pnpm build
+```
+
+GitHub Actions las lanza en cada pull request y en cada push a `main` (ver `.github/workflows/`).
+
+---
+
 ## Ejemplo de llamada
 
 ```http

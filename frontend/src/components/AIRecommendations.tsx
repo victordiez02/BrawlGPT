@@ -155,7 +155,7 @@ const AIRecommendations: React.FC<AIRecommendationsProps> = ({
     return (
       <StatusPanel>
         <div className="relative mb-4">
-          <div className="absolute inset-0 animate-pulse-soft rounded-full bg-gradient-to-br from-brawl-gold via-accent to-brawl-purple blur-xl opacity-70" />
+          <div className="absolute inset-0 animate-pulse-soft rounded-full bg-gradient-to-br from-brawl-gold via-accent to-brawl-purple opacity-70 blur-xl" />
           <div className="relative rounded-full border-[3px] border-foreground bg-card p-5 shadow-pop">
             <Loader2 size={42} className="animate-spin text-accent" />
           </div>
@@ -173,7 +173,7 @@ const AIRecommendations: React.FC<AIRecommendationsProps> = ({
   if (error) {
     return (
       <StatusPanel>
-        <div className="mb-4 rounded-full border-[3px] border-foreground bg-destructive/25 p-5 shadow-sticker animate-comic-pop">
+        <div className="mb-4 animate-comic-pop rounded-full border-[3px] border-foreground bg-destructive/25 p-5 shadow-sticker">
           <TriangleAlert size={42} className="text-destructive" />
         </div>
         <h3 className="mb-1 font-brawl text-2xl uppercase tracking-wide">
@@ -204,10 +204,10 @@ const AIRecommendations: React.FC<AIRecommendationsProps> = ({
       {/* Banner header */}
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-brawl-blue via-brawl-purple to-secondary opacity-90" />
-        <div className="absolute inset-0 bg-brawl-grid bg-brawl-grid opacity-20" />
+        <div className="absolute inset-0 bg-brawl-grid opacity-20" />
         <div className="relative flex items-center justify-between gap-3 px-5 py-4">
           <div className="flex items-center gap-3">
-            <div className="rounded-full border-[3px] border-foreground bg-brawl-gold p-2 shadow-sticker animate-bs-float">
+            <div className="animate-bs-float rounded-full border-[3px] border-foreground bg-brawl-gold p-2 shadow-sticker">
               <Sparkles size={20} className="text-amber-950" />
             </div>
             <div className="flex flex-col">
@@ -215,7 +215,7 @@ const AIRecommendations: React.FC<AIRecommendationsProps> = ({
                 {t("ai_recommendations")}
               </h3>
               <span className="font-brawl text-xs uppercase tracking-widest text-white/85">
-                Phase {phase} · Top {recommendations.length}
+                {t("phase_top", { phase, total: recommendations.length })}
               </span>
             </div>
           </div>
@@ -372,7 +372,7 @@ const RecommendationCard: React.FC<RecommendationCardProps> = ({
             <div className="flex-1">
               <div className="mb-1 flex items-center justify-between">
                 <span className="font-brawl text-xs uppercase tracking-widest text-muted-foreground">
-                  Win rate
+                  {t("win_rate")}
                 </span>
                 <span className="font-brawl text-sm">
                   {suggestion.probability}%
@@ -401,7 +401,7 @@ const RecommendationCard: React.FC<RecommendationCardProps> = ({
 
           {/* Hover CTA */}
           <div className="mt-auto flex items-center justify-end">
-            <span className="inline-flex items-center gap-1.5 rounded-full border-[3px] border-foreground bg-primary px-3 py-1 font-brawl text-xs uppercase tracking-wider text-primary-foreground shadow-sticker-sm opacity-0 transition-all duration-200 group-hover:opacity-100">
+            <span className="inline-flex items-center gap-1.5 rounded-full border-[3px] border-foreground bg-primary px-3 py-1 font-brawl text-xs uppercase tracking-wider text-primary-foreground opacity-0 shadow-sticker-sm transition-all duration-200 group-hover:opacity-100">
               <Zap size={14} />
               {t("best_pick")}
             </span>

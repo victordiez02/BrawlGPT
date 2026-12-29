@@ -1,14 +1,18 @@
 """Punto de entrada FastAPI para BrawlGPT."""
 
 from __future__ import annotations
+
 import logging
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
+
 from dotenv import load_dotenv
+
 load_dotenv()
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from app.data import load_meta, load_prompts
 from app.routes import router as draft_router
 
@@ -43,10 +47,10 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-origins = os.getenv("ALLOWED_ORIGINS").split(",")
+origins = os.getenv("ALLOWED_ORIGINS", "").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in origins],
+    allow_origins=[o.strip() for o in origins if o.strip()],
     allow_credentials=True,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],

@@ -1,0 +1,2 @@
+# LF también en Windows: Prettier exige `endOfLine: lf` y el CI corre en Linux.
+* text=auto eol=lf

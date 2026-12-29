@@ -1,6 +1,6 @@
 """CLI rápido para probar el flujo sin levantar el servidor.
 
-Uso (desde la carpeta `api/`):
+Uso (desde la carpeta `backend/`):
     python -m scripts.main_console
 """
 

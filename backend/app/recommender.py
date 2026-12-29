@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 from openai import OpenAI
 
@@ -19,7 +19,7 @@ _FIRST_TEAM_SLOTS = {0, 3, 4}
 
 # Índices cronológicos de los picks enemigos cuya información de counters
 # entregamos al modelo en cada fase.
-_ENEMY_INDICES_BY_PHASE: Dict[int, List[int]] = {
+_ENEMY_INDICES_BY_PHASE: dict[int, list[int]] = {
     1: [],
     2: [0],
     3: [1, 2],
@@ -66,8 +66,8 @@ _RESPONSE_SCHEMA = {
 
 
 def _split_picks_by_team(
-    team: str, picks: List[str]
-) -> Tuple[List[str | None], List[str | None]]:
+    team: str, picks: list[str]
+) -> tuple[list[str | None], list[str | None]]:
     """Devuelve (blue_team, red_team) en orden cronológico."""
     full = list(picks) + [None] * (6 - len(picks))
     first, second = [], []
@@ -76,24 +76,24 @@ def _split_picks_by_team(
     return (first, second) if team == "blue" else (second, first)
 
 
-def _enemy_picks(phase: int, picks: List[str]) -> List[str]:
+def _enemy_picks(phase: int, picks: list[str]) -> list[str]:
     return [picks[i] for i in _ENEMY_INDICES_BY_PHASE[phase] if i < len(picks)]
 
 
 def _slim_available(
-    brawlers: Dict[str, Brawler],
-    banned: List[str],
-    picks: List[str],
-    enemy_team: List[str],
-) -> List[Dict[str, Any]]:
+    brawlers: dict[str, Brawler],
+    banned: list[str],
+    picks: list[str],
+    enemy_team: list[str],
+) -> list[dict[str, Any]]:
     """Lista de brawlers disponibles. Sólo incluye `countered_by_enemies` si aplica."""
     excluded = set(banned) | set(picks)
     enemy_set = set(enemy_team)
-    available: List[Dict[str, Any]] = []
+    available: list[dict[str, Any]] = []
     for b in brawlers.values():
         if b.name in excluded:
             continue
-        item: Dict[str, Any] = {"name": b.name}
+        item: dict[str, Any] = {"name": b.name}
         if b.tier:
             item["tier"] = b.tier
         if b.category:
@@ -106,14 +106,14 @@ def _slim_available(
 
 
 def _enemy_block(
-    enemy_team: List[str],
-    brawlers: Dict[str, Brawler],
-    banned: List[str],
-    picks: List[str],
-) -> List[Dict[str, Any]]:
+    enemy_team: list[str],
+    brawlers: dict[str, Brawler],
+    banned: list[str],
+    picks: list[str],
+) -> list[dict[str, Any]]:
     """Por cada enemigo, lista quién lo cuenta entre los pickeables."""
     excluded = set(banned) | set(picks) | set(enemy_team)
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for name in enemy_team:
         b = brawlers.get(name)
         if not b:
@@ -123,7 +123,7 @@ def _enemy_block(
     return out
 
 
-def _map_block(selected: Map, phase: int) -> Dict[str, Any]:
+def _map_block(selected: Map, phase: int) -> dict[str, Any]:
     rec_field = _MAP_RECS_BY_PHASE[phase]
     return {
         "name": selected.name,
@@ -138,12 +138,12 @@ def build_user_message(
     *,
     phase: int,
     selected_map: str,
-    maps: Dict[str, Map],
-    brawlers: Dict[str, Brawler],
-    banned_brawlers: List[str],
+    maps: dict[str, Map],
+    brawlers: dict[str, Brawler],
+    banned_brawlers: list[str],
     team: str,
-    picks: List[str],
-    phase_meta: Dict[str, Any],
+    picks: list[str],
+    phase_meta: dict[str, Any],
 ) -> str:
     """Construye el JSON que se envía como `input` a GPT."""
     if phase not in _ENEMY_INDICES_BY_PHASE:
@@ -156,7 +156,7 @@ def build_user_message(
     blue_team, red_team = _split_picks_by_team(team, picks)
     enemies = _enemy_picks(phase, picks)
 
-    payload: Dict[str, Any] = {
+    payload: dict[str, Any] = {
         "phase_name": phase_meta["name"],
         "picks_to_make": phase_meta["picks_to_make"],
         "map": _map_block(maps[selected_map], phase),
@@ -176,7 +176,7 @@ def build_user_message(
     return json.dumps(payload, ensure_ascii=False, indent=2)
 
 
-def build_system_instruction(prompts: Dict[str, Any], phase: int) -> str:
+def build_system_instruction(prompts: dict[str, Any], phase: int) -> str:
     return prompts["phases"][str(phase)]["system"]
 
 
@@ -190,7 +190,7 @@ if not _API_KEY:
 _gpt_client = OpenAI(api_key=_API_KEY)
 
 
-def call_gpt(system_instruction: str, user_message: str) -> Dict[str, Any]:
+def call_gpt(system_instruction: str, user_message: str) -> dict[str, Any]:
     response = _gpt_client.responses.create(
         model=_MODEL_NAME,
         instructions=system_instruction,
@@ -219,7 +219,11 @@ def call_gpt(system_instruction: str, user_message: str) -> Dict[str, Any]:
     text = (response.output_text or "").strip()
     if not text:
         return {"gpt_suggestions": []}
-    return json.loads(text)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as e:
+        # Sin envolverlo sería un ValueError y la ruta culparía al cliente (400).
+        raise RuntimeError("GPT devolvió una respuesta que no es JSON.") from e
 
 
 def recommend(
@@ -227,12 +231,12 @@ def recommend(
     phase: int,
     selected_map: str,
     team: str,
-    banned_brawlers: List[str],
-    picks: List[str],
-    brawlers: Dict[str, Brawler],
-    maps: Dict[str, Map],
-    prompts: Dict[str, Any],
-) -> Dict[str, Any]:
+    banned_brawlers: list[str],
+    picks: list[str],
+    brawlers: dict[str, Brawler],
+    maps: dict[str, Map],
+    prompts: dict[str, Any],
+) -> dict[str, Any]:
     """Genera la recomendación completa para un draft. Lo que llama la ruta."""
     phase_meta = prompts["phases"][str(phase)]
     system = build_system_instruction(prompts, phase)

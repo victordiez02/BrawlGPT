@@ -25,8 +25,9 @@ export interface GPTResponse {
   gpt_response: { gpt_suggestions: GPTSuggestion[] };
 }
 
-const API_BASE_URL =
-  import.meta.env.VITE_BRAWLGPT_API_URL as string | undefined
+const API_BASE_URL = import.meta.env.VITE_BRAWLGPT_API_URL as
+  | string
+  | undefined;
 
 const idsToNames = (ids: ReadonlyArray<number | null>): string[] =>
   ids

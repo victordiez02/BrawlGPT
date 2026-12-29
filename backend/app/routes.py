@@ -60,8 +60,8 @@ def handle_draft(request: Request, draft_request: DraftRequest) -> dict:
         raise HTTPException(status_code=400, detail=str(e)) from e
     except FileNotFoundError as e:
         raise HTTPException(status_code=500, detail=f"Recurso ausente: {e}") from e
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         logger.exception("Error generando recomendación")
-        raise HTTPException(status_code=502, detail=f"GPT error: {e}") from e
+        raise HTTPException(status_code=502, detail="GPT error") from e
 
     return {"gpt_response": gpt_response}

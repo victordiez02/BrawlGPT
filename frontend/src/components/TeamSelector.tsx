@@ -14,23 +14,23 @@ const TeamSelector: React.FC<TeamSelectorProps> = ({
   const { t } = useTranslation();
 
   return (
-    <div className="animate-slide-in w-full">
-      <label className="block text-sm font-medium text-foreground mb-4 font-display text-center">
+    <div className="w-full animate-slide-in">
+      <label className="mb-4 block text-center font-display text-sm font-medium text-foreground">
         {t("who_picks_first")}
       </label>
 
-      <div className="flex flex-col space-y-4 items-center w-full">
+      <div className="flex w-full flex-col items-center space-y-4">
         <button
           onClick={() => onSelectFirstPick("blue")}
-          className={`glass-card py-4 px-6 w-full max-w-xs transition-all duration-200 rounded-xl ${
+          className={`glass-card w-full max-w-xs rounded-xl px-6 py-4 transition-all duration-200 ${
             firstPick === "blue"
-              ? "ring-4 ring-brawl-blue shadow-sticker"
+              ? "shadow-sticker ring-4 ring-brawl-blue"
               : "opacity-90 hover:-translate-y-0.5 hover:shadow-sticker-sm"
           }`}
         >
           <div className="flex items-center justify-center gap-3">
-            <div className="w-6 h-6 bg-brawl-blue rounded-full border-2 border-foreground"></div>
-            <span className="font-medium font-brawl text-lg">
+            <div className="h-6 w-6 rounded-full border-2 border-foreground bg-brawl-blue"></div>
+            <span className="font-brawl text-lg font-medium">
               {t("blue_team")}
             </span>
           </div>
@@ -38,15 +38,15 @@ const TeamSelector: React.FC<TeamSelectorProps> = ({
 
         <button
           onClick={() => onSelectFirstPick("red")}
-          className={`glass-card py-4 px-6 w-full max-w-xs transition-all duration-200 rounded-xl ${
+          className={`glass-card w-full max-w-xs rounded-xl px-6 py-4 transition-all duration-200 ${
             firstPick === "red"
-              ? "ring-4 ring-brawl-red shadow-sticker"
+              ? "shadow-sticker ring-4 ring-brawl-red"
               : "opacity-90 hover:-translate-y-0.5 hover:shadow-sticker-sm"
           }`}
         >
           <div className="flex items-center justify-center gap-3">
-            <div className="w-6 h-6 bg-brawl-red rounded-full border-2 border-foreground"></div>
-            <span className="font-medium font-brawl text-lg">
+            <div className="h-6 w-6 rounded-full border-2 border-foreground bg-brawl-red"></div>
+            <span className="font-brawl text-lg font-medium">
               {t("red_team")}
             </span>
           </div>

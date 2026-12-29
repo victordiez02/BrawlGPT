@@ -22,7 +22,8 @@ const App = () => {
   // Despertamos backend
   useEffect(() => {
     const url = import.meta.env.VITE_BRAWLGPT_API_URL;
-    if (url) {fetch(`${url}/health`)}
+    // Si falla no importa: la petición del draft reintenta.
+    if (url) fetch(`${url}/health`).catch(() => {});
   }, []);
 
   return (

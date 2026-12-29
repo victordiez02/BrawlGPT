@@ -17,14 +17,14 @@ const BrawlerSearch: React.FC<BrawlerSearchProps> = ({
 
   return (
     <div className="relative">
-      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+      <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
         <Search size={16} className="text-muted-foreground" />
       </div>
       <input
         type="text"
         value={searchTerm}
         onChange={(e) => onSearchChange(e.target.value)}
-        className="block w-full pl-10 pr-3 py-2 border-2 border-foreground rounded-lg leading-5 bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-colors"
+        className="block w-full rounded-lg border-2 border-foreground bg-card py-2 pl-10 pr-3 leading-5 text-foreground transition-colors placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
         placeholder={placeholder || t("search_brawlers")}
       />
     </div>

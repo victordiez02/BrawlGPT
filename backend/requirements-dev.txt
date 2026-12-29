@@ -1,0 +1,7 @@
+# Dependencias solo de desarrollo y CI (la imagen de producción usa requirements.txt)
+-r requirements.txt
+
+pytest>=9.2,<10
+# Versiones fijas: una nueva podría cambiar el formato o los errores de tipos.
+ruff==0.17.8
+pyright[nodejs]==1.1.414

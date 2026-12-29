@@ -178,6 +178,17 @@ export const en = {
   footer_github: "Available on GitHub",
   footer_disclaimer:
     "BrawlGPT is not an official Supercell tool and is not affiliated with them in any way.",
+
+  // Draft setup & results
+  battle_setup: "Battle Setup",
+  map: "Map",
+  first_pick: "First Pick",
+  bans: "Bans",
+  pick_label: "{{number}}° Pick",
+  phase_top: "Phase {{phase}} · Top {{total}}",
+  win_rate: "Win rate",
+  recommendation_unavailable:
+    "That recommendation is no longer valid: a brawler is banned or already picked",
 };
 
 export type Translations = typeof en;

@@ -181,4 +181,15 @@ export const es: Translations = {
   footer_github: "Disponible en GitHub",
   footer_disclaimer:
     "BrawlGPT no es una herramienta oficial de Supercell ni está afiliada con ellos.",
+
+  // Draft setup & results
+  battle_setup: "Preparación",
+  map: "Mapa",
+  first_pick: "Primer pick",
+  bans: "Baneos",
+  pick_label: "Pick {{number}}º",
+  phase_top: "Fase {{phase}} · Top {{total}}",
+  win_rate: "Victoria",
+  recommendation_unavailable:
+    "Esa recomendación ya no es válida: hay un brawler baneado o ya elegido",
 };

@@ -5,22 +5,22 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 from app.models import Brawler, Map
 
 
-def load_meta(path: str | Path) -> Tuple[Dict[str, Brawler], Dict[str, Map]]:
+def load_meta(path: str | Path) -> tuple[dict[str, Brawler], dict[str, Map]]:
     """Devuelve `(brawlers_by_name, maps_by_name)` desde un único `meta.json`."""
     file = Path(path)
     if not file.exists():
         raise FileNotFoundError(f"Meta JSON no encontrado: {file}")
     data = json.loads(file.read_text(encoding="utf-8"))
 
-    categories: Dict[str, List[str]] = data.get("categories", {})
+    categories: dict[str, list[str]] = data.get("categories", {})
     name_to_cat = {n: cat for cat, members in categories.items() for n in members}
 
-    brawlers: Dict[str, Brawler] = {
+    brawlers: dict[str, Brawler] = {
         e["name"]: Brawler(
             name=e["name"],
             tier=e.get("tier"),
@@ -38,7 +38,7 @@ def load_meta(path: str | Path) -> Tuple[Dict[str, Brawler], Dict[str, Map]]:
                 if cn in brawlers and cn != target.name and cn not in target.counters:
                     target.counters.append(cn)
 
-    maps: Dict[str, Map] = {
+    maps: dict[str, Map] = {
         e["name"]: Map(
             name=e["name"],
             mode=e.get("mode", ""),
@@ -54,7 +54,7 @@ def load_meta(path: str | Path) -> Tuple[Dict[str, Brawler], Dict[str, Map]]:
 
 
 @lru_cache(maxsize=4)
-def load_prompts(path: str | Path) -> Dict[str, Any]:
+def load_prompts(path: str | Path) -> dict[str, Any]:
     file = Path(path)
     if not file.exists():
         raise FileNotFoundError(f"Prompts JSON no encontrado: {file}")

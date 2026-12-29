@@ -77,17 +77,13 @@ const BrawlerGrid: React.FC<BrawlerGridProps> = ({
         return;
       }
 
-      if (selectedBrawlers.includes(brawler.id)) {
-        onRemoveBrawlerFromDraft(brawler.id);
-
-        if (bannedBrawlers.length < 6) {
-          onBanBrawler(brawler.id);
-        }
-        return;
-      }
-
       if (bannedBrawlers.length >= 6) {
-        toast.error(t("max_bans_error"));
+        // Sin hueco para más bans, el clic derecho solo quita el pick.
+        if (selectedBrawlers.includes(brawler.id)) {
+          onRemoveBrawlerFromDraft(brawler.id);
+        } else {
+          toast.error(t("max_bans_error"));
+        }
         return;
       }
       onBanBrawler(brawler.id);
@@ -168,9 +164,9 @@ const BrawlerGrid: React.FC<BrawlerGridProps> = ({
   }, [filteredBrawlers, sortOrder]);
 
   return (
-    <div className="glass-panel p-4 animate-fade-in brawler-grid">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <h3 className="text-lg font-bold font-display">
+    <div className="glass-panel brawler-grid animate-fade-in p-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+        <h3 className="font-display text-lg font-bold">
           {t("select_brawlers")}
         </h3>
 
@@ -178,20 +174,20 @@ const BrawlerGrid: React.FC<BrawlerGridProps> = ({
           <div className="relative">
             <button
               onClick={() => setShowSortDropdown(!showSortDropdown)}
-              className="flex items-center space-x-1 px-3 py-2 rounded-lg transition-all bg-card hover:-translate-y-0.5 text-foreground border-2 border-foreground shadow-sticker-sm"
+              className="flex items-center space-x-1 rounded-lg border-2 border-foreground bg-card px-3 py-2 text-foreground shadow-sticker-sm transition-all hover:-translate-y-0.5"
             >
               <Filter size={16} />
               <span className="text-sm">{t("sort_by")}</span>
             </button>
 
             {showSortDropdown && (
-              <div className="absolute right-0 z-10 mt-1 w-48 rounded-lg shadow-sticker border-2 border-foreground bg-popover text-popover-foreground overflow-hidden">
+              <div className="absolute right-0 z-10 mt-1 w-48 overflow-hidden rounded-lg border-2 border-foreground bg-popover text-popover-foreground shadow-sticker">
                 <div
                   onClick={() => {
                     setSortOrder("rarity");
                     setShowSortDropdown(false);
                   }}
-                  className="flex items-center space-x-2 p-2 cursor-pointer hover:bg-muted transition-colors"
+                  className="flex cursor-pointer items-center space-x-2 p-2 transition-colors hover:bg-muted"
                 >
                   <LayoutGrid size={16} />
                   <span className="text-sm">{t("by_rarity")}</span>
@@ -204,7 +200,7 @@ const BrawlerGrid: React.FC<BrawlerGridProps> = ({
                     setSortOrder("nameAsc");
                     setShowSortDropdown(false);
                   }}
-                  className="flex items-center space-x-2 p-2 cursor-pointer hover:bg-muted transition-colors"
+                  className="flex cursor-pointer items-center space-x-2 p-2 transition-colors hover:bg-muted"
                 >
                   <ArrowDownAZ size={16} />
                   <span className="text-sm">{t("name_az")}</span>
@@ -217,7 +213,7 @@ const BrawlerGrid: React.FC<BrawlerGridProps> = ({
                     setSortOrder("nameDesc");
                     setShowSortDropdown(false);
                   }}
-                  className="flex items-center space-x-2 p-2 cursor-pointer hover:bg-muted transition-colors"
+                  className="flex cursor-pointer items-center space-x-2 p-2 transition-colors hover:bg-muted"
                 >
                   <ArrowUpAZ size={16} />
                   <span className="text-sm">{t("name_za")}</span>
@@ -244,14 +240,14 @@ const BrawlerGrid: React.FC<BrawlerGridProps> = ({
           <div key={rarity} className="transition-all duration-300">
             {sortOrder === "rarity" && (
               <div
-                className={`p-2 rounded-lg mb-3 ${getRarityBackground(rarity)}`}
+                className={`mb-3 rounded-lg p-2 ${getRarityBackground(rarity)}`}
               >
-                <h4 className="text-sm font-semibold text-foreground font-display">
+                <h4 className="font-display text-sm font-semibold text-foreground">
                   {getTranslatedRarity(rarity)}
                 </h4>
               </div>
             )}
-            <div className="grid grid-cols-5 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12 gap-2 transition-all duration-300">
+            <div className="grid grid-cols-5 gap-2 transition-all duration-300 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12">
               {brawlers.map((brawler) => {
                 const isSelected = selectedBrawlers.includes(brawler.id);
                 const isBanned = bannedBrawlers.includes(brawler.id);
@@ -277,7 +273,7 @@ const BrawlerGrid: React.FC<BrawlerGridProps> = ({
         ))}
 
         {filteredBrawlers.length === 0 && (
-          <div className="text-center py-8 text-muted-foreground font-display">
+          <div className="py-8 text-center font-display text-muted-foreground">
             {t("no_brawlers_found")}
           </div>
         )}

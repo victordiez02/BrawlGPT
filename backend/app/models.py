@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import List, Optional
 
 
 @dataclass
 class Brawler:
     name: str
-    tier: Optional[str] = None
+    tier: str | None = None
     category: str = ""
-    counters: List[str] = field(default_factory=list)
+    counters: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -19,7 +18,7 @@ class Map:
     name: str
     mode: str = ""
     indestructible_walls: bool = False
-    first_pick: List[str] = field(default_factory=list)
-    last_pick: List[str] = field(default_factory=list)
-    other_picks: List[str] = field(default_factory=list)
+    first_pick: list[str] = field(default_factory=list)
+    last_pick: list[str] = field(default_factory=list)
+    other_picks: list[str] = field(default_factory=list)
     strategy: str = ""

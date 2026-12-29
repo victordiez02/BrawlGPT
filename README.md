@@ -105,6 +105,31 @@ Additional implementation details can be found in:
 
 ---
 
+## Development
+
+Run the same checks as CI:
+
+```bash
+# Backend (from backend/, inside a virtualenv)
+pip install -r requirements-dev.txt
+pytest
+ruff format --check .
+ruff check .
+pyright
+
+# Frontend (from frontend/)
+pnpm install
+pnpm test
+pnpm format:check
+pnpm typecheck
+pnpm lint
+pnpm build
+```
+
+GitHub Actions runs them on every pull request and on pushes to `main` (see `.github/workflows/`).
+
+---
+
 ## API Example
 
 ```http

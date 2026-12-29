@@ -28,7 +28,7 @@ const DraftTeam: React.FC<DraftTeamProps> = ({
   const getPickLabel = (index: number): string => {
     const globalIndex = team === "blue" ? index : index + 3;
     const pickNumber = pickOrder.indexOf(globalIndex) + 1;
-    return `${pickNumber}° Pick`;
+    return t("pick_label", { number: pickNumber });
   };
 
   const isLastPickSlot = (index: number): boolean => {

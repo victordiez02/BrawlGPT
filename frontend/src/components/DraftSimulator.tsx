@@ -9,7 +9,7 @@ import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Info, Swords, Sparkles, Shield, Ban, Map as MapIcon, Flag } from "lucide-react";
+import { Info, Swords, Shield, Ban, Map as MapIcon, Flag } from "lucide-react";
 
 import { brawlers, Brawler } from "@/lib/brawlers";
 import { GameMap } from "@/lib/maps";
@@ -199,7 +199,7 @@ const DraftSimulator: React.FC<DraftSimulatorProps> = ({
 
   const handleBanBrawler = useCallback(
     (id: number) => {
-      if (bannedBrawlers.includes(id) || selectedBrawlers.includes(id)) return;
+      if (bannedBrawlers.includes(id)) return;
       if (bannedBrawlers.length >= 6) {
         toast.error(t("max_bans_error"));
         return;
@@ -208,8 +208,11 @@ const DraftSimulator: React.FC<DraftSimulatorProps> = ({
       if (!brawler) return;
       toast.info(t("brawler_banned", { name: brawler.name }));
       setBannedBrawlers((prev) => [...prev, id]);
+      setSelectedBrawlers((prev) =>
+        prev.map((picked) => (picked === id ? null : picked)),
+      );
     },
-    [bannedBrawlers, selectedBrawlers, t],
+    [bannedBrawlers, t],
   );
 
   const handleUnbanBrawler = useCallback(
@@ -251,14 +254,14 @@ const DraftSimulator: React.FC<DraftSimulatorProps> = ({
       return;
     }
     try {
-      await ai.request({
+      const suggestions = await ai.request({
         phase,
         map: selectedMap,
         bannedBrawlers,
         firstPick,
         selectedBrawlers,
       });
-      toast.success(t("ai_recommendations_generated"));
+      if (suggestions) toast.success(t("ai_recommendations_generated"));
     } catch (err) {
       console.error("AI recommendation error:", err);
       toast.error(t("error_generating_recommendation"));
@@ -287,15 +290,26 @@ const DraftSimulator: React.FC<DraftSimulatorProps> = ({
         .filter((id): id is number => id !== undefined);
       if (ids.length === 0) return;
 
+      const phaseSlots: Record<number, number[]> = {
+        1: [pickOrder[0]],
+        2: [pickOrder[1], pickOrder[2]],
+        3: [pickOrder[3], pickOrder[4]],
+        4: [pickOrder[5]],
+      };
+      const slots = phaseSlots[recPhase] ?? [];
+      // El draft puede haber cambiado desde que se pidió la recomendación.
+      const unavailable = ids.some(
+        (id) =>
+          bannedBrawlers.includes(id) ||
+          selectedBrawlers.some((s, i) => s === id && !slots.includes(i)),
+      );
+      if (unavailable) {
+        toast.error(t("recommendation_unavailable"));
+        return;
+      }
+
       setSelectedBrawlers((prev) => {
         const next = [...prev];
-        const phaseSlots: Record<number, number[]> = {
-          1: [pickOrder[0]],
-          2: [pickOrder[1], pickOrder[2]],
-          3: [pickOrder[3], pickOrder[4]],
-          4: [pickOrder[5]],
-        };
-        const slots = phaseSlots[recPhase] ?? [];
         slots.forEach((slot) => {
           next[slot] = null;
         });
@@ -317,7 +331,7 @@ const DraftSimulator: React.FC<DraftSimulatorProps> = ({
       ai.setIsOpen(false);
       scrollToDraft();
     },
-    [ai, pickOrder, scrollToDraft, t],
+    [ai, bannedBrawlers, pickOrder, scrollToDraft, selectedBrawlers, t],
   );
 
   return (
@@ -327,16 +341,14 @@ const DraftSimulator: React.FC<DraftSimulatorProps> = ({
         <div className="glass-panel relative mb-6 overflow-hidden border-[3px] border-foreground">
           <div className="relative">
             <div className="absolute inset-0 bg-gradient-to-r from-brawl-blue via-brawl-purple to-secondary opacity-90" />
-            <div className="absolute inset-0 bg-brawl-grid bg-brawl-grid opacity-20" />
+            <div className="absolute inset-0 bg-brawl-grid opacity-20" />
             <div className="relative flex items-center justify-between gap-3 px-5 py-3">
               <div className="flex items-center gap-3">
-                <div className="rounded-full border-[3px] border-foreground bg-brawl-gold p-2 shadow-sticker animate-bs-float">
+                <div className="animate-bs-float rounded-full border-[3px] border-foreground bg-brawl-gold p-2 shadow-sticker">
                   <Flag size={18} className="text-amber-950" />
                 </div>
                 <h2 className="font-brawl text-xl uppercase tracking-wider text-white drop-shadow-[2px_2px_0_hsl(var(--ink))] md:text-2xl">
-                  {t("battle_setup") !== "battle_setup"
-                    ? t("battle_setup")
-                    : "Battle Setup"}
+                  {t("battle_setup")}
                 </h2>
               </div>
               <div className="hidden items-center gap-2 md:flex">
@@ -371,27 +383,21 @@ const DraftSimulator: React.FC<DraftSimulatorProps> = ({
           <div className="p-4">
             <div className="flex flex-col gap-4 md:flex-row md:gap-6">
               <div className="md:w-1/3">
-                <SectionHeader icon={MapIcon} label={t("map") !== "map" ? t("map") : "Map"} />
+                <SectionHeader icon={MapIcon} label={t("map")} />
                 <MapSelector
                   selectedMap={selectedMap}
                   onReturnToMapSelection={onReturnToMapSelection}
                 />
               </div>
               <div className="md:w-1/3">
-                <SectionHeader
-                  icon={Shield}
-                  label={t("first_pick") !== "first_pick" ? t("first_pick") : "First Pick"}
-                />
+                <SectionHeader icon={Shield} label={t("first_pick")} />
                 <TeamSelector
                   firstPick={firstPick}
                   onSelectFirstPick={setFirstPick}
                 />
               </div>
               <div className="md:w-1/3">
-                <SectionHeader
-                  icon={Ban}
-                  label={t("bans") !== "bans" ? t("bans") : "Bans"}
-                />
+                <SectionHeader icon={Ban} label={t("bans")} />
                 <BannedBrawlers
                   bannedBrawlers={bannedBrawlers}
                   onBanBrawler={handleBanBrawler}
@@ -412,7 +418,7 @@ const DraftSimulator: React.FC<DraftSimulatorProps> = ({
               {/* Draft header */}
               <div className="relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-r from-brawl-blue/90 via-brawl-purple/80 to-brawl-red/90" />
-                <div className="absolute inset-0 bg-brawl-grid bg-brawl-grid opacity-15" />
+                <div className="absolute inset-0 bg-brawl-grid opacity-15" />
                 <div className="relative flex items-center justify-between gap-3 px-5 py-3">
                   <div className="flex items-center gap-3">
                     <div className="rounded-full border-[3px] border-foreground bg-brawl-gold p-2 shadow-sticker">
@@ -504,7 +510,7 @@ const DraftSimulator: React.FC<DraftSimulatorProps> = ({
                 isLoading={ai.isLoading}
                 error={ai.error}
                 recommendations={ai.recommendations}
-                phase={phase}
+                phase={ai.phase}
                 onSelectRecommendation={handleSelectRecommendation}
                 isOpen={ai.isOpen}
                 setIsOpen={ai.setIsOpen}

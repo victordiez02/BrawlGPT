@@ -1,0 +1,54 @@
+name: Backend
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Tests
+            command: pytest
+          - name: Formato (Ruff)
+            command: ruff format --check --diff .
+          - name: Lint (Ruff)
+            command: ruff check .
+          - name: Tipos (Pyright / Pylance)
+            command: pyright
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          # La misma versión que la imagen de producción (Dockerfile).
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ${{ matrix.command }}
+
+  docker:
+    name: Imagen Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build backend

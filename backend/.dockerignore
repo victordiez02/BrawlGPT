@@ -13,3 +13,7 @@ pip-delete-this-directory.txt
 .vscode/
 .git
 .gitignore
+tests/
+requirements-dev.txt
+pyproject.toml
+.ruff_cache/
