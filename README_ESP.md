@@ -1,5 +1,5 @@
 <p align="center">
-<img src="frontend/public/favicon.ico" alt="Kcalsculadora" width="100" />
+<img src="frontend/public/favicon.ico" alt="BrawlGPT" width="100" />
 </p>
 
 <h1 align="center">BrawlGPT</h1>
@@ -9,9 +9,9 @@ Asistente de drafts para Brawl Stars competitivo con recomendaciones generadas p
 </p>
 
 <p align="center">
-  <a href="https://kcalsculadora.vercel.app/"><img src="https://img.shields.io/badge/Abrir%20app-FBCD29?style=for-the-badge" alt="Abrir app"></a>
+  <a href="https://brawl-gpt.vercel.app/"><img src="https://img.shields.io/badge/Abrir%20app-FBCD29?style=for-the-badge" alt="Abrir app"></a>
   &nbsp;
-  <a href="https://kcalsculadora-backend-762078704585.europe-west1.run.app/docs"><img src="https://img.shields.io/badge/API%20docs-00A779?style=for-the-badge" alt="API docs"></a>
+  <a href="https://brawlgpt-backend-762078704585.europe-west1.run.app/docs"><img src="https://img.shields.io/badge/API%20docs-00A779?style=for-the-badge" alt="API docs"></a>
 </p>
 
 
