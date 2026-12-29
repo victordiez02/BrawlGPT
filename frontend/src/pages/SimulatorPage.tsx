@@ -1,61 +1,30 @@
-import React, { useState, useEffect } from "react";
-import Header from "@/components/Header";
+import { useState } from "react";
 import DraftSimulator from "@/components/DraftSimulator";
-import Toolbar from "@/components/Toolbar";
-import MapSelectionPage from "@/components/MapSelectionPage";
 import Footer from "@/components/Footer";
-import { GameMap } from "@/lib/maps";
-import { Swords } from "lucide-react";
+import Header from "@/components/Header";
+import MapSelection from "@/components/MapSelection";
+import Toolbar from "@/components/Toolbar";
+import type { GameMap } from "@/lib/maps";
 
-const SimulatorPage: React.FC = () => {
-  const [selectedMap, setSelectedMap] = useState<GameMap | null>(null);
-  const [showIconBS, setShowIconBS] = useState(true);
+const SimulatorPage = () => {
+  const [map, setMap] = useState<GameMap | null>(null);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowIconBS(false);
-    }, 1000);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  const returnToMapSelection = () => {
-    setSelectedMap(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const handleSelectMap = (map: GameMap) => {
-    setSelectedMap(map);
+  const changeMap = (next: GameMap | null) => {
+    setMap(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
-    <div className="app-shell min-h-screen pb-12">
+    <div className="app-shell min-h-screen">
       <Header />
-
       <Toolbar showHelp />
-
-      <main className="container relative mx-auto pb-20">
-        {showIconBS && (
-          <div className="pointer-events-none absolute inset-0 z-10 flex animate-fade-in items-center justify-center">
-            <Swords className="text-primary opacity-80" size={100} />
-          </div>
-        )}
-
-        {selectedMap ? (
-          <DraftSimulator
-            initialMap={selectedMap}
-            onReturnToMapSelection={returnToMapSelection}
-          />
+      <main className="container mx-auto">
+        {map ? (
+          <DraftSimulator map={map} onChangeMap={() => changeMap(null)} />
         ) : (
-          <MapSelectionPage onSelectMap={handleSelectMap} />
+          <MapSelection onSelect={changeMap} />
         )}
       </main>
-
       <Footer />
     </div>
   );

@@ -1,80 +1,123 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "@/i18n";
-import { gameMaps, isMapUnlocked } from "@/lib/maps";
-import { gptResponse, suggestion } from "@/test/responses";
+import { gameMaps } from "@/lib/maps";
+import { draftResponse } from "@/test/responses";
 import DraftSimulator from "./DraftSimulator";
 
 const setup = () => {
   const { container } = render(
-    <DraftSimulator initialMap={gameMaps.find(isMapUnlocked)} />,
+    <DraftSimulator map={gameMaps[0]} onChangeMap={vi.fn()} />,
   );
   const user = userEvent.setup();
-  const grid = () =>
-    within(container.querySelector<HTMLElement>(".brawler-grid")!);
-  const team = (name: string) =>
-    within(screen.getByRole("heading", { name }).parentElement!.parentElement!);
+  const inGrid = (name: string) =>
+    within(container.querySelector<HTMLElement>(".brawler-grid")!).getByAltText(
+      name,
+    );
 
   return {
     user,
-    team,
-    pick: (name: string) => user.click(grid().getByAltText(name)),
-    rightClick: (name: string) =>
-      user.pointer({
-        keys: "[MouseRight]",
-        target: grid().getByAltText(name),
-      }),
-    generate: async () => {
-      await user.click(screen.getByRole("button", { name: /first phase/ }));
-      await screen.findByText("Why Shelly");
+    /** Nombres de los brawlers de un equipo, de izquierda a derecha. */
+    team: (name: string) =>
+      within(
+        screen.getByRole("heading", { name }).parentElement!.parentElement!,
+      )
+        .queryAllByRole("img")
+        .map((img) => img.getAttribute("alt")),
+    pick: async (...names: string[]) => {
+      for (const name of names) await user.click(inGrid(name));
     },
-    applyRecommendation: (name: string) =>
-      user.click(screen.getByText(`Why ${name}`).closest("button")!),
-    expandRecommendations: () =>
-      user.click(
-        screen
-          .getByRole("heading", { name: "AI Recommendations" })
-          .closest("div.relative")!
-          .querySelector("button")!,
-      ),
+    ban: (name: string) =>
+      user.pointer({ keys: "[MouseRight]", target: inGrid(name) }),
+    generate: () =>
+      user.click(screen.getByRole("button", { name: /^Generate/ })),
+    apply: async (text: string) => user.click(await screen.findByText(text)),
+    expand: () =>
+      user.click(screen.getByRole("button", { name: /recommendations/ })),
   };
 };
 
 beforeEach(async () => {
   await i18n.changeLanguage("en");
-  vi.mocked(fetch).mockResolvedValue(
-    gptResponse(suggestion("Shelly"), suggestion("Colt")),
+  vi.mocked(fetch).mockImplementation(async () =>
+    draftResponse(["Shelly"], ["Colt"]),
   );
 });
 
 describe("DraftSimulator", () => {
   it("fills the slots in pick order", async () => {
-    const { pick, team } = setup();
+    const view = setup();
 
-    await pick("Shelly");
-    await pick("Colt");
+    await view.pick("Shelly", "Colt", "Bull", "Brock");
 
-    expect(team("Blue Team").getByAltText("Shelly")).toBeInTheDocument();
-    expect(team("Red Team").getByAltText("Colt")).toBeInTheDocument();
-    expect(screen.getByText("2/6 picks")).toBeInTheDocument();
+    expect(view.team("Blue Team")).toEqual(["Shelly", "Brock"]);
+    expect(view.team("Red Team")).toEqual(["Colt", "Bull"]);
+    expect(screen.getByText("4/6 picks")).toBeInTheDocument();
+  });
+
+  it("keeps the pick order when the other team starts", async () => {
+    const view = setup();
+
+    await view.pick("Shelly", "Colt");
+    await view.user.click(screen.getByRole("button", { name: "Red Team" }));
+
+    expect(view.team("Red Team")).toEqual(["Shelly"]);
+    expect(view.team("Blue Team")).toEqual(["Colt"]);
+    expect(
+      screen.getByText("Select the brawler for pick 3"),
+    ).toBeInTheDocument();
+  });
+
+  it("removes a pick with a second click and says which one is missing", async () => {
+    const view = setup();
+
+    await view.pick("Shelly", "Colt", "Shelly");
+
+    expect(screen.getByText("1/6 picks")).toBeInTheDocument();
+    expect(
+      screen.getByText("Incorrect pick order. Missing: 1"),
+    ).toBeInTheDocument();
+  });
+
+  it("does not let the last pick be chosen by hand", async () => {
+    const view = setup();
+
+    await view.pick("Shelly", "Colt", "Bull", "Brock", "Nita", "Poco");
+
+    expect(screen.getByText("5/6 picks")).toBeInTheDocument();
+  });
+
+  it("swaps two picks by dragging", async () => {
+    const view = setup();
+    await view.pick("Shelly", "Colt");
+    const [blue] = screen.getAllByAltText("Shelly");
+    const [red] = screen.getAllByAltText("Colt");
+
+    fireEvent.dragStart(blue);
+    fireEvent.dragEnter(red);
+    fireEvent.dragOver(red);
+    fireEvent.drop(red);
+
+    expect(view.team("Blue Team")).toEqual(["Colt"]);
+    expect(view.team("Red Team")).toEqual(["Shelly"]);
   });
 
   it("bans and unbans with the right button", async () => {
-    const { rightClick } = setup();
+    const view = setup();
 
-    await rightClick("Shelly");
+    await view.ban("Shelly");
     expect(screen.getByText(/Banned Brawlers \(1\/6\)/)).toBeInTheDocument();
 
-    await rightClick("Shelly");
+    await view.ban("Shelly");
     expect(screen.getByText(/Banned Brawlers \(0\/6\)/)).toBeInTheDocument();
   });
 
   it("moves a picked brawler to the bans with the right button", async () => {
-    const { pick, rightClick } = setup();
+    const view = setup();
 
-    await pick("Shelly");
-    await rightClick("Shelly");
+    await view.pick("Shelly");
+    await view.ban("Shelly");
 
     expect(screen.getByText("0/6 picks")).toBeInTheDocument();
     expect(screen.getByText(/Banned Brawlers \(1\/6\)/)).toBeInTheDocument();
@@ -84,23 +127,47 @@ describe("DraftSimulator", () => {
     const view = setup();
     await view.generate();
 
-    await view.applyRecommendation("Shelly");
-    await view.expandRecommendations();
-    await view.applyRecommendation("Colt");
+    await view.apply("Why Shelly");
+    await view.expand();
+    await view.apply("Why Colt");
 
     // Cambiar de opinión sustituye el primer pick; no rellena el segundo.
-    expect(view.team("Blue Team").getByAltText("Colt")).toBeInTheDocument();
+    expect(view.team("Blue Team")).toEqual(["Colt"]);
     expect(screen.getByText("1/6 picks")).toBeInTheDocument();
   });
 
   it("does not apply a recommendation that has been banned since", async () => {
     const view = setup();
     await view.generate();
+    await screen.findByText("Why Shelly");
 
-    await view.rightClick("Shelly");
-    await view.applyRecommendation("Shelly");
+    await view.ban("Shelly");
+    await view.apply("Why Shelly");
 
     expect(screen.getByText("0/6 picks")).toBeInTheDocument();
+  });
+
+  it("drops the recommendation when an earlier pick changes", async () => {
+    const view = setup();
+    await view.pick("Bull");
+    await view.generate();
+    await screen.findByText("Why Shelly");
+
+    await view.pick("Bull");
+
+    expect(screen.queryByText("Why Shelly")).not.toBeInTheDocument();
+  });
+
+  it("completes the draft with the last recommendation", async () => {
+    const view = setup();
+    await view.pick("Bull", "Brock", "Nita", "Poco", "Rosa");
+    await view.generate();
+    await view.apply("Why Shelly");
+
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(
+      dialog.getAllByRole("listitem").map((item) => item.textContent),
+    ).toEqual(["Bull", "Poco", "Rosa", "Brock", "Nita", "Shelly"]);
   });
 
   it("shows the draft in Spanish", async () => {
@@ -110,6 +177,5 @@ describe("DraftSimulator", () => {
     for (const english of ["Battle Setup", "Map", "First Pick", "Bans"]) {
       expect(screen.queryByText(english)).not.toBeInTheDocument();
     }
-    expect(screen.queryByText("1° Pick")).not.toBeInTheDocument();
   });
 });

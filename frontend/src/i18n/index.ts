@@ -4,30 +4,25 @@ import { en } from "./en";
 import { es } from "./es";
 
 const STORAGE_KEY = "brawlgpt:lang";
-type Lang = "en" | "es";
 
-const detectInitialLanguage = (): Lang => {
-  if (typeof window === "undefined") return "en";
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  if (stored === "en" || stored === "es") return stored;
-  const browser = window.navigator.language?.slice(0, 2);
-  return browser === "es" ? "es" : "en";
-};
+const language =
+  localStorage.getItem(STORAGE_KEY) ?? navigator.language.slice(0, 2);
+
+i18n.on("languageChanged", (lng) => {
+  document.documentElement.lang = lng;
+});
 
 i18n.use(initReactI18next).init({
   resources: {
     en: { translation: en },
     es: { translation: es },
   },
-  lng: detectInitialLanguage(),
+  lng: language === "es" ? "es" : "en",
   fallbackLng: "en",
   interpolation: { escapeValue: false },
 });
 
-i18n.on("languageChanged", (lng) => {
-  if (typeof window !== "undefined") {
-    window.localStorage.setItem(STORAGE_KEY, lng);
-  }
-});
+// Después de `init`, para guardar solo el idioma que elige el usuario.
+i18n.on("languageChanged", (lng) => localStorage.setItem(STORAGE_KEY, lng));
 
 export default i18n;

@@ -3,9 +3,11 @@ import { en } from "./en";
 import { es } from "./es";
 
 const sources = import.meta.glob<string>(
-  ["../**/*.{ts,tsx}", "!../**/*.test.{ts,tsx}"],
+  ["../**/*.{ts,tsx}", "!./**", "!../**/*.test.{ts,tsx}"],
   { query: "?raw", import: "default", eager: true },
 );
+
+const code = Object.values(sources).join();
 
 const placeholders = (text: string) => text.match(/{{\w+}}/g)?.sort() ?? [];
 
@@ -25,12 +27,22 @@ describe("translations", () => {
   });
 
   it("defines every key used in the source code", () => {
-    const used = Object.values(sources).flatMap((code) =>
-      [...code.matchAll(/(?:\bt\(\s*|i18nKey=)"(\w+)"/g)].map((m) => m[1]),
-    );
-    const missing = [...new Set(used)].filter((key) => !(key in en));
+    const used = [...code.matchAll(/(?:\bt\(\s*|i18nKey=)"(\w+)"/g)];
+    const missing = used.map((m) => m[1]).filter((key) => !(key in en));
 
     expect(used.length).toBeGreaterThan(50);
     expect(missing).toEqual([]);
+  });
+
+  it("has no unused keys", () => {
+    // Claves literales ("map") y compuestas (`team_${team}`).
+    const texts = [...code.matchAll(/["`]([\w${}. +-]+)["`]/g)].map(
+      (m) => new RegExp(`^${m[1].replace(/\$\{[^}]*\}/g, ".+")}$`),
+    );
+    const unused = Object.keys(en).filter(
+      (key) => !texts.some((text) => text.test(key)),
+    );
+
+    expect(unused).toEqual([]);
   });
 });

@@ -1,5 +1,4 @@
 @import url("https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800;900&display=swap");
-@import "flag-icons/css/flag-icons.min.css";
 
 @tailwind base;
 @tailwind components;
@@ -240,12 +239,7 @@
       0 0 0 2px hsl(var(--primary) / 0.6) inset;
   }
   .brawler-card-banned {
-    @apply opacity-80 grayscale;
     box-shadow: 0 3px 0 0 hsl(var(--destructive));
-  }
-  .brawler-card-disabled {
-    cursor: not-allowed;
-    box-shadow: 0 2px 0 0 hsl(var(--ink) / 0.5);
   }
 
   /* ---------- Slot de draft (placeholder) -------------------------- */
@@ -376,7 +370,7 @@
 
   /* Botón circular tipo HUD (toolbar fija) */
   .btn-hud {
-    @apply inline-flex size-10 items-center justify-center rounded-xl border-[3px] border-[hsl(var(--ink))] bg-card text-foreground transition-transform;
+    @apply inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-xl border-[3px] border-[hsl(var(--ink))] bg-card px-2 text-foreground transition-transform;
     box-shadow: 0 3px 0 0 hsl(var(--ink));
   }
   .btn-hud:hover {
@@ -390,10 +384,6 @@
 }
 
 @layer utilities {
-  .text-stroke-ink {
-    -webkit-text-stroke: 2px hsl(var(--ink));
-    paint-order: stroke fill;
-  }
   .text-stroke-thick {
     -webkit-text-stroke: 3px hsl(var(--ink));
     paint-order: stroke fill;

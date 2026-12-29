@@ -1,78 +1,42 @@
-/** @jsxImportSource react */
-import React from "react";
-import { UserRound } from "lucide-react";
-import DraftSlot from "./DraftSlot";
 import { useTranslation } from "react-i18next";
+import { UserRound } from "lucide-react";
+import type { Picks, Team } from "@/lib/draft";
+import DraftSlot from "./DraftSlot";
+import { teamStyles } from "./teamStyles";
 
 interface DraftTeamProps {
-  team: "blue" | "red";
-  brawlerIds: (number | null)[];
-  activeSlot: number | null;
-  currentPickTeam: "blue" | "red";
-  pickOrder: number[];
-  onRemoveBrawler: (index: number) => void;
-  onMoveBrawler: (fromIndex: number, toIndex: number) => void;
+  team: Team;
+  /** Turnos de este equipo. */
+  turns: number[];
+  picks: Picks;
+  onRemove: (turn: number) => void;
+  onMove: (from: number, to: number) => void;
 }
 
-const DraftTeam: React.FC<DraftTeamProps> = ({
-  team,
-  brawlerIds,
-  activeSlot,
-  currentPickTeam,
-  pickOrder,
-  onRemoveBrawler,
-  onMoveBrawler,
-}) => {
+const DraftTeam = ({ team, turns, picks, ...actions }: DraftTeamProps) => {
   const { t } = useTranslation();
 
-  const getPickLabel = (index: number): string => {
-    const globalIndex = team === "blue" ? index : index + 3;
-    const pickNumber = pickOrder.indexOf(globalIndex) + 1;
-    return t("pick_label", { number: pickNumber });
-  };
-
-  const isLastPickSlot = (index: number): boolean => {
-    const globalIndex = team === "blue" ? index : index + 3;
-    const pickNumber = pickOrder.indexOf(globalIndex) + 1;
-    return pickNumber === 6;
-  };
-
   return (
-    <div className={`w-full ${team === "blue" ? "order-1" : "order-2"}`}>
+    <div>
       <div
-        className={`flex items-center justify-center p-2 ${
-          team === "blue" ? "bg-brawl-blue" : "bg-brawl-red"
-        } rounded-t-xl border-2 border-foreground text-white`}
+        className={`${teamStyles[team].background} rounded-t-xl border-2 border-foreground p-2 text-white`}
       >
-        <h3 className="flex items-center font-display text-lg font-bold uppercase tracking-wide">
+        <h3 className="flex items-center justify-center font-display text-lg font-bold uppercase tracking-wide">
           <UserRound size={20} className="mr-2" />
-          {team === "blue" ? t("blue_team") : t("red_team")}
+          {t(`team_${team}`)}
         </h3>
       </div>
-
       <div className="grid grid-cols-3 gap-3 rounded-b-xl border-2 border-t-0 border-foreground bg-card p-4">
-        {Array.from({ length: 3 }).map((_, index) => {
-          const globalIndex = team === "blue" ? index : index + 3;
-          const brawlerId = brawlerIds[index];
-
-          const isActiveSlot = currentPickTeam === team && activeSlot === index;
-
-          const isLocked = isLastPickSlot(index);
-
-          return (
-            <DraftSlot
-              key={index}
-              index={globalIndex}
-              team={team}
-              brawlerId={brawlerId}
-              isActiveSlot={isActiveSlot}
-              pickLabel={getPickLabel(index)}
-              isLocked={isLocked}
-              onRemoveBrawler={onRemoveBrawler}
-              onMoveBrawler={onMoveBrawler}
-            />
-          );
-        })}
+        {turns.map((turn) => (
+          <DraftSlot
+            key={turn}
+            turn={turn}
+            team={team}
+            brawler={picks[turn]}
+            isNext={turn === picks.indexOf(null)}
+            {...actions}
+          />
+        ))}
       </div>
     </div>
   );

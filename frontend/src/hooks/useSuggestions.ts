@@ -1,0 +1,44 @@
+import { useRef, useState } from "react";
+import { getSuggestions, type Suggestion } from "@/lib/api";
+import type { Brawler } from "@/lib/brawlers";
+import type { Picks } from "@/lib/draft";
+import type { GameMap } from "@/lib/maps";
+
+export type SuggestionsState =
+  | { status: "idle" }
+  | { status: "loading"; phase: number }
+  | { status: "error"; phase: number; message: string }
+  | { status: "ready"; phase: number; suggestions: Suggestion[] };
+
+/** Pide recomendaciones a la IA. Solo cuenta la última petición. */
+export const useSuggestions = () => {
+  const [state, setState] = useState<SuggestionsState>({ status: "idle" });
+  const controller = useRef<AbortController>(null);
+
+  const request = async (
+    phase: number,
+    map: GameMap,
+    picks: Picks,
+    bans: Brawler[],
+  ) => {
+    controller.current?.abort();
+    const { signal } = (controller.current = new AbortController());
+    setState({ status: "loading", phase });
+
+    let result: SuggestionsState;
+    try {
+      const suggestions = await getSuggestions(map, picks, bans, signal);
+      result = { status: "ready", phase, suggestions };
+    } catch (error) {
+      result = { status: "error", phase, message: String(error) };
+    }
+    if (!signal.aborted) setState(result);
+  };
+
+  const reset = () => {
+    controller.current?.abort();
+    setState({ status: "idle" });
+  };
+
+  return { state, request, reset };
+};

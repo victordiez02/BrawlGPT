@@ -1,61 +1,65 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { gptResponse, suggestion } from "@/test/responses";
-import { getAIRecommendation } from "./api";
-import { brawlers } from "./brawlers";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { draftResponse } from "@/test/responses";
+import { getSuggestions } from "./api";
+import { type Brawler, findBrawler } from "./brawlers";
+import { EMPTY_PICKS, placePicks } from "./draft";
 import { gameMaps } from "./maps";
 
-const id = (name: string) => brawlers.find((b) => b.name === name)!.id;
+const brawler = (name: string): Brawler => findBrawler(name)!;
 const map = gameMaps[0];
-
-const request = () =>
-  getAIRecommendation(1, map, [], "blue", Array(6).fill(null));
+const request = () => getSuggestions(map, EMPTY_PICKS, []);
 
 beforeEach(() => {
+  vi.useFakeTimers();
   vi.stubEnv("VITE_BRAWLGPT_API_KEY", "key");
 });
+afterEach(() => {
+  vi.useRealTimers();
+});
 
-describe("getAIRecommendation", () => {
-  it("sends names, with the picks in chronological order", async () => {
-    vi.mocked(fetch).mockResolvedValue(gptResponse(suggestion("Shelly")));
-    // Primer pick rojo: slot 3, después 0 y 1.
-    const slots = [id("Colt"), id("Bull"), null, id("Shelly"), null, null];
+describe("getSuggestions", () => {
+  it("sends the draft by name and in order", async () => {
+    vi.mocked(fetch).mockResolvedValue(draftResponse(["Shelly"]));
+    const picks = placePicks(EMPTY_PICKS, [0], [brawler("Colt")]);
 
-    await getAIRecommendation(3, map, [id("Spike")], "red", slots);
+    await getSuggestions(map, picks, [brawler("Spike")]);
 
     const [url, init] = vi.mocked(fetch).mock.calls[0];
     expect(url).toMatch(/\/draft$/);
     expect(init?.headers).toMatchObject({ "x-api-key": "key" });
     expect(JSON.parse(String(init?.body))).toEqual({
-      phase: 3,
       selected_map: map.name,
       banned_brawlers: ["Spike"],
-      team: "red",
-      picks: ["Shelly", "Colt", "Bull"],
+      picks: ["Colt"],
     });
   });
 
-  it("requires a map", async () => {
-    await expect(getAIRecommendation(1, null, [], "blue", [])).rejects.toThrow(
-      "No map selected",
-    );
+  it("returns the suggestions with their brawlers", async () => {
+    vi.mocked(fetch).mockResolvedValue(draftResponse(["Shelly", "Colt"]));
+
+    await expect(request()).resolves.toEqual([
+      {
+        brawlers: [brawler("Shelly"), brawler("Colt")],
+        probability: 80,
+        en: "Why Shelly + Colt",
+        es: "Por qué Shelly + Colt",
+      },
+    ]);
   });
 
-  it("retries after a server error", async () => {
-    vi.useFakeTimers();
+  it("retries while the server is starting", async () => {
     vi.mocked(fetch)
-      .mockResolvedValueOnce(new Response("", { status: 502 }))
-      .mockResolvedValueOnce(gptResponse(suggestion("Shelly")));
+      .mockResolvedValueOnce(new Response("", { status: 503 }))
+      .mockResolvedValueOnce(draftResponse(["Shelly"]));
 
     const result = request();
     await vi.runAllTimersAsync();
 
-    await expect(result).resolves.toHaveProperty("gpt_response");
+    await expect(result).resolves.toHaveLength(1);
     expect(fetch).toHaveBeenCalledTimes(2);
-    vi.useRealTimers();
   });
 
   it("gives up after three network failures", async () => {
-    vi.useFakeTimers();
     vi.mocked(fetch).mockRejectedValue(new Error("offline"));
 
     const result = expect(request()).rejects.toThrow("offline");
@@ -63,15 +67,15 @@ describe("getAIRecommendation", () => {
 
     await result;
     expect(fetch).toHaveBeenCalledTimes(3);
-    vi.useRealTimers();
   });
 
-  it("does not retry a client error and reports its detail", async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      new Response("Forbidden", { status: 403 }),
-    );
+  it.each([403, 502])(
+    "does not repeat a request answered with %i",
+    async (status) => {
+      vi.mocked(fetch).mockResolvedValue(new Response("detail", { status }));
 
-    await expect(request()).rejects.toThrow("API error 403: Forbidden");
-    expect(fetch).toHaveBeenCalledTimes(1);
-  });
+      await expect(request()).rejects.toThrow(`API error ${status}: detail`);
+      expect(fetch).toHaveBeenCalledTimes(1);
+    },
+  );
 });

@@ -1,113 +1,84 @@
-import { brawlers } from "./brawlers";
-import { GameMap } from "./maps";
+import { Brawler, findBrawler } from "./brawlers";
+import type { Picks } from "./draft";
+import type { GameMap } from "./maps";
 
-export interface DraftData {
-  map: { id: number; name: string; mode: string };
-  userTeam: "blue" | "red";
-  blueTeam: (number | null)[];
-  redTeam: (number | null)[];
-  banned: number[];
-}
-
-export interface ApiResponse {
-  suggestedBrawlers: { id: number; name: string; reason: string }[];
-  counterPicks: { id: number; name: string; counters: number[] }[];
-}
-
-export interface GPTSuggestion {
-  brawlers: string[] | string;
+export interface Suggestion {
+  brawlers: Brawler[];
   probability: number;
-  explanationUSA?: string;
-  explanationESP?: string;
+  en: string;
+  es: string;
 }
 
-export interface GPTResponse {
-  gpt_response: { gpt_suggestions: GPTSuggestion[] };
+/** Respuesta de `POST /draft` (backend/app/schemas.py). */
+export interface DraftResponse {
+  gpt_response: {
+    gpt_suggestions: {
+      brawlers: string[];
+      probability: number;
+      explanationUSA: string;
+      explanationESP: string;
+    }[];
+  };
 }
 
-const API_BASE_URL = import.meta.env.VITE_BRAWLGPT_API_URL as
-  | string
-  | undefined;
+const API_URL =
+  import.meta.env.VITE_BRAWLGPT_API_URL || "http://localhost:8000";
+const MAX_ATTEMPTS = 3;
 
-const idsToNames = (ids: ReadonlyArray<number | null>): string[] =>
-  ids
-    .map((id) =>
-      id === null ? null : (brawlers.find((b) => b.id === id)?.name ?? null),
-    )
-    .filter((n): n is string => Boolean(n));
-
-const toChronologicalOrder = (
-  selectedBrawlers: (number | null)[],
-  firstPick: "blue" | "red",
-): (number | null)[] => {
-  const pickOrder =
-    firstPick === "blue" ? [0, 3, 4, 1, 2, 5] : [3, 0, 1, 4, 5, 2];
-  return pickOrder.map((slot) => selectedBrawlers[slot]);
+/** Despierta el servidor, que se apaga cuando nadie lo usa. */
+export const wakeBackend = () => {
+  // Si falla no importa: la petición del draft reintenta.
+  fetch(`${API_URL}/health`).catch(() => {});
 };
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-interface FetchWithRetryOptions {
-  retries?: number;
-  retryDelayMs?: number;
-}
-
-async function fetchWithRetry(
+/**
+ * Reintenta si el servidor no responde o aún está arrancando (503). Los fallos
+ * de GPT (502) no: el backend ya los ha reintentado y cada intento cuesta dinero.
+ */
+const fetchWithRetry = async (
   url: string,
   init: RequestInit,
-  { retries = 2, retryDelayMs = 800 }: FetchWithRetryOptions = {},
-): Promise<Response> {
-  let lastError: unknown;
-  for (let attempt = 0; attempt <= retries; attempt++) {
+): Promise<Response> => {
+  for (let attempt = 1; ; attempt++) {
+    const isLast = attempt === MAX_ATTEMPTS;
     try {
       const response = await fetch(url, init);
-      if (response.status >= 500 && attempt < retries) {
-        await sleep(retryDelayMs * (attempt + 1));
-        continue;
-      }
-      return response;
-    } catch (err) {
-      lastError = err;
-      if (attempt < retries) {
-        await sleep(retryDelayMs * (attempt + 1));
-      }
+      if (response.status !== 503 || isLast) return response;
+    } catch (error) {
+      if (init.signal?.aborted || isLast) throw error;
     }
+    await new Promise((resolve) => setTimeout(resolve, 800 * attempt));
   }
-  throw lastError instanceof Error ? lastError : new Error("Network error");
-}
+};
 
-export const getAIRecommendation = async (
-  phase: number,
-  selectedMap: GameMap | null,
-  bannedBrawlers: number[],
-  firstPick: "blue" | "red",
-  selectedBrawlers: (number | null)[],
-): Promise<GPTResponse> => {
-  if (!selectedMap) throw new Error("No map selected");
-
-  const requestData = {
-    phase,
-    selected_map: selectedMap.name,
-    banned_brawlers: idsToNames(bannedBrawlers),
-    team: firstPick,
-    picks: idsToNames(toChronologicalOrder(selectedBrawlers, firstPick)),
-  };
-
-  const apiKey = import.meta.env.VITE_BRAWLGPT_API_KEY as string | undefined;
-  const response = await fetchWithRetry(`${API_BASE_URL}/draft`, {
+export const getSuggestions = async (
+  map: GameMap,
+  picks: Picks,
+  bans: Brawler[],
+  signal?: AbortSignal,
+): Promise<Suggestion[]> => {
+  const response = await fetchWithRetry(`${API_URL}/draft`, {
     method: "POST",
+    signal,
     headers: {
       "Content-Type": "application/json",
-      ...(apiKey ? { "x-api-key": apiKey } : {}),
+      "x-api-key": import.meta.env.VITE_BRAWLGPT_API_KEY ?? "",
     },
-    body: JSON.stringify(requestData),
+    body: JSON.stringify({
+      selected_map: map.name,
+      banned_brawlers: bans.map((brawler) => brawler.name),
+      picks: picks.flatMap((brawler) => brawler?.name ?? []),
+    }),
   });
-
   if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    throw new Error(
-      `API error ${response.status}${detail ? `: ${detail}` : ""}`,
-    );
+    throw new Error(`API error ${response.status}: ${await response.text()}`);
   }
-  return response.json();
+
+  const { gpt_response }: DraftResponse = await response.json();
+  return gpt_response.gpt_suggestions.map((suggestion) => ({
+    brawlers: suggestion.brawlers.flatMap((name) => findBrawler(name) ?? []),
+    probability: suggestion.probability,
+    en: suggestion.explanationUSA,
+    es: suggestion.explanationESP,
+  }));
 };
