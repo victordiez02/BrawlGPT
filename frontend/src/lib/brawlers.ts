@@ -68,7 +68,7 @@ export const brawlers: Brawler[] = [
   },
   {
     id: 11,
-    name: "El-Primo",
+    name: "El Primo",
     image: "https://cdn.brawlify.com/brawlers/borderless/16000010.png",
     rarity: "Rare",
   },

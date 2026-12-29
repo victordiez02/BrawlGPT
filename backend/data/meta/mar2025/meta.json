@@ -5,7 +5,7 @@
       "Bea",
       "Chester",
       "Clancy",
-      "Collete",
+      "Colette",
       "Cordelius",
       "Crow",
       "Emz",
@@ -24,7 +24,7 @@
       "Dynamike",
       "Grom",
       "Juju",
-      "Larry",
+      "Larry & Lawrie",
       "Sprout",
       "Tick",
       "Willow"
@@ -235,7 +235,7 @@
         "Piper",
         "Darryl",
         "R-T",
-        "Collete"
+        "Colette"
       ]
     },
     {
@@ -316,7 +316,7 @@
       "category": "Control",
       "counters": [
         "Penny",
-        "Larry",
+        "Larry & Lawrie",
         "Juju"
       ]
     },
@@ -354,7 +354,7 @@
       ]
     },
     {
-      "name": "Collete",
+      "name": "Colette",
       "tier": "B",
       "category": "Antitank",
       "counters": [
@@ -479,7 +479,7 @@
         "Mortis",
         "Barley",
         "Juju",
-        "Larry",
+        "Larry & Lawrie",
         "Janet"
       ]
     },
@@ -655,7 +655,7 @@
       "counters": [
         "Frank",
         "Tick",
-        "Larry",
+        "Larry & Lawrie",
         "Wallbreaker"
       ]
     },
@@ -682,7 +682,7 @@
       ]
     },
     {
-      "name": "Larry",
+      "name": "Larry & Lawrie",
       "tier": "A",
       "category": "Thrower",
       "counters": [
@@ -786,7 +786,7 @@
       "tier": "C",
       "category": "Tank",
       "counters": [
-        "Collete",
+        "Colette",
         "Lou",
         "Lola",
         "Bea"
@@ -819,7 +819,7 @@
       "counters": [
         "Penny",
         "Darryl",
-        "Larry"
+        "Larry & Lawrie"
       ]
     },
     {
@@ -864,7 +864,7 @@
       "tier": "A",
       "category": "",
       "counters": [
-        "Larry",
+        "Larry & Lawrie",
         "Barley",
         "Juju",
         "Willow",
@@ -891,7 +891,7 @@
       "counters": [
         "Barley",
         "Juju",
-        "Larry",
+        "Larry & Lawrie",
         "Stu",
         "Amber"
       ]
@@ -904,7 +904,7 @@
         "Jessie",
         "Lou",
         "8-Bit",
-        "Collete"
+        "Colette"
       ]
     },
     {
@@ -1014,7 +1014,7 @@
         "Nita",
         "Janet",
         "Kenji",
-        "Larry"
+        "Larry & Lawrie"
       ]
     },
     {
@@ -1128,7 +1128,7 @@
       "category": "Thrower",
       "counters": [
         "Barley",
-        "Larry",
+        "Larry & Lawrie",
         "Buzz",
         "Ollie"
       ]
@@ -1220,7 +1220,7 @@
         "Griff",
         "Meeple",
         "Nita",
-        "Larry",
+        "Larry & Lawrie",
         "Poco",
         "Ash",
         "Maisie",
@@ -1512,7 +1512,7 @@
       "strategy": "On Dueling Beetles in Hot Zone, the meta is fast-paced and chaotic, with constant gadget spam being key to success. The best brawlers on this map are Ollie, Lou, and Meeple. Ollie is a top pick, with his ability to jump over walls, making him highly mobile and capable of disrupting enemy setups. Hank is another dominant choice, being able to shoot through walls and wipe teams with his Hypercharge, making him a must-ban or priority pick. Meeple might be surprising, but his dice gadget spam is incredibly effective at boxing enemies in, and with his recent reload buff, he deals significant damage. Berry is absolutely broken on any Hot Zone map (specially paired with tanks in his team because of his healing ability), and if played correctly, he can almost guarantee victory by sustaining control in the zone. Stu remains a solid pick but is getting countered more frequently due to the rise of Berry, Poco, Frank, and Draco, who thrive in Hot Zone’s time-based gameplay. Unlike other modes, Hot Zone is not about eliminating enemies but about staying in the zone for as long as possible. A major mistake players make is picking too many snipers like Belle and Bea, or Gus and Belle, thinking that eliminating enemies constantly will secure control. However, since enemies keep respawning and retaking the zone, these compositions often fail. If the enemy team consists of two or three snipers, it becomes possible to counter them with brute-force comps like Frank and Gray (with the strategy of using a teleport so that Frank can go to the area all the time) or Draco and Byron, which allow players to stay in the zone for extended periods despite frequent deaths. Griff is an excellent pick, countering Lou, Penny, and tanks effectively by opening up the map with gadget spam. His super damage buff from a few months ago further solidifies his viability. Bea is another strong pick when paired with Griff or when utilizing gadget spam to apply pressure. Melodie is one of the best Hot Zone brawlers right now, excelling against tanks due to her ability to charge Hypercharge rapidly. Once she gets Hypercharge, she can easily wipe entire teams, especially with her shield gadget. Maisie is another critical pick, as she serves as one of the few reliable counters to the excessive Draco and Frank picks in the current meta, especially on open maps. Janet is also an extremely strong pick, offering utility, mobility, and control. Mr. P is viable later in the draft but only if the enemy team does not have too many aggressive brawlers, as he lacks the DPS to deal with high-pressure situations. As for late picks, Mortis can be a situational counter if the enemy team consists of too many control brawlers. Sprout is another viable last-pick option, as he can be devastating against control-heavy enemy compositions and counter throwers effectively. The key to success on Dueling Beetles is ensuring that the team has at least one aggressive brawler to push forward and force the enemy back, rather than relying too much on control-based strategies that can be overwhelmed by aggressive, zone-holding compositions."
     },
     {
-      "name": "Open Bussines",
+      "name": "Open Business",
       "mode": "Hot Zone",
       "indestructible_walls": false,
       "first_pick": [
@@ -1549,7 +1549,7 @@
         "Frank",
         "Gray",
         "Draco",
-        "Larry",
+        "Larry & Lawrie",
         "Barley",
         "Mr. P",
         "Nita",
@@ -1600,7 +1600,7 @@
         "Bea",
         "Melodie",
         "Mr. P",
-        "Larry",
+        "Larry & Lawrie",
         "Cordelius",
         "Maisie",
         "Barley",
