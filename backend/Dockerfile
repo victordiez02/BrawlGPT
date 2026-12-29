@@ -17,5 +17,5 @@ RUN pip install --no-cache-dir --upgrade -r requirements.txt
 # Copiamos todo el contenido de la carpeta backend al contenedor
 COPY . .
 
-# Comando para arrancar FastAPI. 
-CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT}"]
+# Comando para arrancar FastAPI (exec: uvicorn recibe la señal de parada).
+CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"]

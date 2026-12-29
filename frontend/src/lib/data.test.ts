@@ -1,8 +1,15 @@
+/// <reference types="node" />
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-// Meta activo del backend (`META_VERSION` por defecto).
-import meta from "../../../backend/data/meta/mar2025/meta.json";
+import { parse } from "yaml";
 import { brawlers } from "./brawlers";
 import { allGameMaps, gameMaps, gameModes, isMapUnlocked } from "./maps";
+
+// Meta activo del backend (`META_VERSION` por defecto).
+const readMeta = (file: string) =>
+  parse(readFileSync(`../backend/data/meta/mar2025/${file}`, "utf8"));
+
+const names = (items: { name: string }[]) => items.map((i) => i.name).sort();
 
 const unique = (values: unknown[]) => new Set(values).size === values.length;
 
@@ -23,17 +30,12 @@ describe("frontend data", () => {
 
 describe("contract with the backend meta", () => {
   it("names every brawler the same way", () => {
-    expect(brawlers.map((b) => b.name).sort()).toEqual(
-      meta.brawlers.map((b) => b.name).sort(),
-    );
+    expect(names(brawlers)).toEqual(names(readMeta("brawlers.yaml").brawlers));
   });
 
   it("unlocks exactly the maps that have data", () => {
-    expect(
-      gameMaps
-        .filter(isMapUnlocked)
-        .map((m) => m.name)
-        .sort(),
-    ).toEqual(meta.maps.map((m) => m.name).sort());
+    expect(names(gameMaps.filter(isMapUnlocked))).toEqual(
+      names(readMeta("maps.yaml")),
+    );
   });
 });

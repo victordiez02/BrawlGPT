@@ -1,61 +1,94 @@
-"""Carga de datos: `meta.json` (brawlers + mapas) y `prompts.json`."""
+"""Carga y valida los YAML de `data/`: el meta (brawlers y mapas) y los prompts."""
 
-from __future__ import annotations
-
-import json
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
-from app.models import Brawler, Map
+import yaml
+from pydantic import BaseModel, ConfigDict, TypeAdapter
 
-
-def load_meta(path: str | Path) -> tuple[dict[str, Brawler], dict[str, Map]]:
-    """Devuelve `(brawlers_by_name, maps_by_name)` desde un único `meta.json`."""
-    file = Path(path)
-    if not file.exists():
-        raise FileNotFoundError(f"Meta JSON no encontrado: {file}")
-    data = json.loads(file.read_text(encoding="utf-8"))
-
-    categories: dict[str, list[str]] = data.get("categories", {})
-    name_to_cat = {n: cat for cat, members in categories.items() for n in members}
-
-    brawlers: dict[str, Brawler] = {
-        e["name"]: Brawler(
-            name=e["name"],
-            tier=e.get("tier"),
-            category=e.get("category") or name_to_cat.get(e["name"], ""),
-        )
-        for e in data.get("brawlers", [])
-    }
-
-    # Resolución de counters: admite nombres de brawler o de categoría.
-    for entry in data.get("brawlers", []):
-        target = brawlers[entry["name"]]
-        for raw in entry.get("counters", []):
-            candidates = [raw] if raw in brawlers else categories.get(raw, [])
-            for cn in candidates:
-                if cn in brawlers and cn != target.name and cn not in target.counters:
-                    target.counters.append(cn)
-
-    maps: dict[str, Map] = {
-        e["name"]: Map(
-            name=e["name"],
-            mode=e.get("mode", ""),
-            indestructible_walls=bool(e.get("indestructible_walls", False)),
-            first_pick=list(e.get("first_pick", [])),
-            last_pick=list(e.get("last_pick", [])),
-            other_picks=list(e.get("other_picks", [])),
-            strategy=e.get("strategy", ""),
-        )
-        for e in data.get("maps", [])
-    }
-    return brawlers, maps
+from app.config import DATA_DIR, META_VERSION
 
 
-@lru_cache(maxsize=4)
-def load_prompts(path: str | Path) -> dict[str, Any]:
-    file = Path(path)
-    if not file.exists():
-        raise FileNotFoundError(f"Prompts JSON no encontrado: {file}")
-    return json.loads(file.read_text(encoding="utf-8"))
+class _Strict(BaseModel):
+    """Rechaza claves desconocidas, para detectar erratas en los YAML."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class Brawler(_Strict):
+    name: str
+    tier: Literal["S", "A", "B", "C", "D"] | None = None
+    categories: list[str] = []
+    # Brawlers que ganan a este.
+    counters: list[str] = []
+
+
+class Map(_Strict):
+    name: str
+    mode: str
+    indestructible_walls: bool = False
+    first_pick: list[str] = []
+    other_picks: list[str] = []
+    last_pick: list[str] = []
+    strategy: str = ""
+
+
+class Meta(BaseModel):
+    brawlers: dict[str, Brawler]
+    maps: dict[str, Map]
+
+
+class Phase(_Strict):
+    number: int
+    name: str
+    # Picks que ya hay en el draft al empezar la fase.
+    picks_made: int
+    picks_to_make: int
+    # Qué lista de recomendados del mapa se usa.
+    map_picks: Literal["first_pick", "other_picks", "last_pick"]
+    prompt: str
+
+
+class Prompts(_Strict):
+    intro: str
+    output: str
+    phases: list[Phase]
+
+    def system(self, phase: Phase) -> str:
+        return f"{self.intro}\n{phase.prompt}\n{self.output}"
+
+
+def _read_yaml(path: Path) -> Any:
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def load_meta(folder: Path) -> Meta:
+    data = _read_yaml(folder / "brawlers.yaml")
+    categories: dict[str, list[str]] = data["categories"]
+    brawlers = {b["name"]: Brawler(**b) for b in data["brawlers"]}
+
+    for brawler in brawlers.values():
+        brawler.categories = [
+            c for c, names in categories.items() if brawler.name in names
+        ]
+        # Un counter puede ser un brawler o una categoría entera.
+        expanded = [n for c in brawler.counters for n in categories.get(c, [c])]
+        brawler.counters = [
+            name
+            for name in dict.fromkeys(expanded)
+            if name in brawlers and name != brawler.name
+        ]
+
+    maps = TypeAdapter(list[Map]).validate_python(_read_yaml(folder / "maps.yaml"))
+    return Meta(brawlers=brawlers, maps={m.name: m for m in maps})
+
+
+@lru_cache
+def get_meta() -> Meta:
+    return load_meta(DATA_DIR / "meta" / META_VERSION)
+
+
+@lru_cache
+def get_prompts() -> Prompts:
+    return Prompts(**_read_yaml(DATA_DIR / "prompts.yaml"))

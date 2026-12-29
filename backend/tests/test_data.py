@@ -1,95 +1,84 @@
-"""Carga de datos e integridad de los JSON que se despliegan."""
+"""Carga de datos e integridad de los YAML que se despliegan."""
 
-from __future__ import annotations
-
-import json
 from pathlib import Path
 
 import pytest
-from conftest import META_JSON
+import yaml
+from pydantic import ValidationError
 
-from app.data import load_meta, load_prompts
+from app.config import DATA_DIR
+from app.data import get_meta, get_prompts, load_meta
 
+ACTIVE_META = DATA_DIR / "meta" / "mar2025"
 
-@pytest.fixture
-def small_meta(tmp_path: Path) -> Path:
-    file = tmp_path / "meta.json"
-    file.write_text(
-        json.dumps(
-            {
-                "categories": {"Tank": ["Bull", "Frank"]},
-                "brawlers": [
-                    {"name": "Bull", "tier": "A", "counters": ["Tank", "Nadie"]},
-                    {"name": "Frank", "counters": ["Bull", "Tank", "Bull"]},
-                ],
-                "maps": [{"name": "Mapa", "mode": "Gem Grab", "first_pick": ["Bull"]}],
-            }
-        ),
-        encoding="utf-8",
-    )
-    return file
+BRAWLERS = """
+categories:
+  Tank: [Bull, Frank]
+  Healer: [Frank]
+brawlers:
+  - {name: Bull, tier: A, counters: [Tank, Nadie]}
+  - {name: Frank, counters: [Bull, Tank, Bull]}
+"""
 
 
-def test_load_meta_assigns_category_from_the_category_list(small_meta: Path):
-    brawlers, _ = load_meta(small_meta)
-
-    assert brawlers["Bull"].category == "Tank"
-    assert brawlers["Frank"].tier is None
-
-
-def test_load_meta_expands_category_counters_without_self_or_duplicates(
-    small_meta: Path,
-):
-    brawlers, _ = load_meta(small_meta)
-
-    assert brawlers["Bull"].counters == ["Frank"]
-    assert brawlers["Frank"].counters == ["Bull"]
+def write_meta(folder: Path, maps: str) -> Path:
+    (folder / "brawlers.yaml").write_text(BRAWLERS, encoding="utf-8")
+    (folder / "maps.yaml").write_text(maps, encoding="utf-8")
+    return folder
 
 
-def test_load_meta_fills_map_defaults(small_meta: Path):
-    _, maps = load_meta(small_meta)
+def test_load_meta_reads_brawlers_and_maps(tmp_path: Path):
+    folder = write_meta(tmp_path, "- {name: Mapa, mode: Gem Grab, first_pick: [Bull]}")
 
-    assert maps["Mapa"].first_pick == ["Bull"]
-    assert maps["Mapa"].last_pick == []
-    assert maps["Mapa"].indestructible_walls is False
+    meta = load_meta(folder)
+
+    assert meta.brawlers["Bull"].categories == ["Tank"]
+    assert meta.brawlers["Frank"].categories == ["Tank", "Healer"]
+    assert meta.brawlers["Frank"].tier is None
+    assert meta.maps["Mapa"].first_pick == ["Bull"]
+    assert meta.maps["Mapa"].last_pick == []
 
 
-@pytest.mark.parametrize("loader", [load_meta, load_prompts])
-def test_loaders_fail_clearly_when_the_file_is_missing(loader, tmp_path: Path):
-    with pytest.raises(FileNotFoundError, match="no encontrado"):
-        loader(tmp_path / "no-existe.json")
+def test_category_counters_are_expanded_without_self_or_duplicates(tmp_path: Path):
+    meta = load_meta(write_meta(tmp_path, "[]"))
+
+    assert meta.brawlers["Bull"].counters == ["Frank"]
+    assert meta.brawlers["Frank"].counters == ["Bull"]
+
+
+def test_a_typo_in_a_key_is_an_error(tmp_path: Path):
+    folder = write_meta(tmp_path, "- {name: Mapa, mode: Gem Grab, firstpick: [Bull]}")
+
+    with pytest.raises(ValidationError, match="firstpick"):
+        load_meta(folder)
 
 
 def test_active_meta_only_references_known_brawlers_and_categories():
-    data = json.loads(META_JSON.read_text(encoding="utf-8"))
+    # Se lee el YAML en bruto porque `load_meta` descarta los nombres desconocidos.
+    data = yaml.safe_load((ACTIVE_META / "brawlers.yaml").read_text(encoding="utf-8"))
     names = [b["name"] for b in data["brawlers"]]
-    categories = data["categories"]
     known = set(names)
-    unknown: list[str] = []
-
-    for category, members in categories.items():
-        unknown += [f"{category}: {m}" for m in members if m not in known]
-    for brawler in data["brawlers"]:
-        unknown += [
-            f"{brawler['name']} counters: {c}"
-            for c in brawler.get("counters", [])
-            if c not in known and c not in categories
-        ]
-    for game_map in data["maps"]:
-        for field in ("first_pick", "other_picks", "last_pick"):
-            unknown += [
-                f"{game_map['name']} {field}: {n}"
-                for n in game_map.get(field, [])
-                if n not in known
-            ]
+    unknown = [n for members in data["categories"].values() for n in members]
+    unknown += [
+        n
+        for b in data["brawlers"]
+        for n in b["counters"]
+        if n not in data["categories"]
+    ]
+    for game_map in get_meta().maps.values():
+        unknown += game_map.first_pick + game_map.other_picks + game_map.last_pick
 
     assert len(names) == len(known), "hay brawlers duplicados"
-    assert unknown == []
+    assert set(unknown) - known == set()
 
 
-def test_prompts_cover_the_four_draft_phases(prompts):
-    assert set(prompts["phases"]) == {"1", "2", "3", "4"}
-    for phase in prompts["phases"].values():
-        assert phase["name"]
-        assert phase["picks_to_make"] in (1, 2)
-        assert phase["system"]
+def test_prompts_cover_the_whole_draft():
+    phases = get_prompts().phases
+
+    assert [p.number for p in phases] == [1, 2, 3, 4]
+    # Cada fase empieza donde acaba la anterior, hasta completar los 6 picks.
+    made = 0
+    for phase in phases:
+        assert phase.picks_made == made
+        made += phase.picks_to_make
+    assert made == 6

@@ -277,7 +277,7 @@ export const gameMaps: GameMap[] = allGameMaps.filter(
   (map) => !excludedMapIds.includes(map.id),
 );
 
-// Mapas con datos en el meta del backend (backend/data/meta/<versión>/meta.json).
+// Mapas con datos en el meta del backend (backend/data/meta/<versión>/maps.yaml).
 // El resto se muestran bloqueados: al añadir datos de un mapa, añádelo aquí.
 const mapsWithData = new Set([
   "Hard Rock Mine",

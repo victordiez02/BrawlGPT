@@ -1,0 +1,291 @@
+# Categorías: un brawler puede estar en varias. En `counters` se puede usar el
+# nombre de una categoría para referirse a todos sus miembros.
+categories:
+  Antitank: [
+    Bea, Chester, Clancy, Colette, Cordelius, Crow, Emz, Gale, Griff, Lou, Maisie, Otis,
+    Shelly, Spike, Surge,
+  ]
+  Thrower: [Barley, Berry, Dynamike, Grom, Juju, Larry & Lawrie, Sprout, Tick, Willow]
+  Wallbreaker: [Brock, Colt, Gray, Griff, Piper, Ruffs]
+  Assassin: [
+    Shade, Kenji, Lily, Melodie, Mico, Cordelius, Sam, Fang, Buzz, Stu, Edgar, Leon, Crow,
+    Mortis,
+  ]
+  Tank: [Draco, Hank, Buster, Meg, Ash, Jacky, Rosa, Frank, Darryl, El Primo, Bull, Ollie]
+  Healer: [Byron, Berry, Poco, Pam, Doug, Kit, Gus]
+  Control: [
+    Amber, Bo, Charlie, Chuck, Emz, Gale, Gene, Griff, Jessie, Lou, Meeple, Mr. P, Otis,
+    Penny, Sandy, Squeak, Willow,
+  ]
+  Support: [Berry, Byron, Doug, Gray, Gus, Kit, Max, Pam, Poco, Ruffs]
+  Sniper: [Angelo, Bea, Belle, Bonnie, Brock, Janet, Maisie, Mandy, Nani, Piper]
+
+# tier: S > A > B > C > D (sin tier = sin valorar).
+# counters: quién gana a este brawler.
+brawlers:
+  - name: 8-Bit
+    tier: A
+    counters: [Penny, Brock, Squeak, Piper]
+  - name: Amber
+    tier: A
+    counters: [Piper, Belle, Carl, Crow, Pam]
+  - name: Angelo
+    tier: A
+    counters: [Kit, Max, Nani, Mr. P]
+  - name: Ash
+    tier: S
+    counters: [Antitank, Rosa, Frank, Bull]
+  - name: Barley
+    tier: A
+    counters: [Assassin, Mico, Kenji, Edgar, Mortis, Ollie, Finx]
+  - name: Bea
+    tier: A
+    counters: [Thrower, Piper, Nani, Mandy, Mr. P, Finx]
+  - name: Belle
+    tier: A
+    counters: [Nani, Darryl, Piper, Finx, Mr. P]
+  - name: Berry
+    tier: A
+    counters: [Assassin, Barley, Kenji, Mortis]
+  - name: Bibi
+    tier: C
+    counters: [Surge, El Primo, Cordelius, Shelly]
+  - name: Bo
+    tier: A
+    counters: [Sniper, Piper, Stu, Max, Leon]
+  - name: Bonnie
+    tier: D
+    counters: [Piper, Darryl, R-T, Colette]
+  - name: Brock
+    tier: B
+    counters: [Max, Nani, Piper, Mandy, Finx]
+  - name: Bull
+    tier: C
+    counters: [Nita, Antitank, Hank]
+  - name: Buster
+    tier: A
+    counters: [Rosa, Darryl, Jacky, Buzz, El Primo]
+  - name: Buzz
+    tier: C
+    counters: [Surge, Gale, Jacky, Ollie, Finx]
+  - name: Byron
+    tier: A
+    counters: [Piper, Nani, Mandy, Sprout, Clancy, Lou, Mr. P]
+  - name: Carl
+    tier: A
+    counters: [Buzz, Surge, Darryl, Jacky, Gene]
+  - name: Charlie
+    tier: C
+    counters: [Penny, Larry & Lawrie, Juju]
+  - name: Chester
+    tier: C
+    counters: [Janet, Amber, Stu, Gale]
+  - name: Chuck
+    tier: C
+    counters: [Cordelius, Angelo, Clancy, Melodie, Ollie]
+  - name: Clancy
+    tier: D
+    counters: [Belle, Tara, Penny]
+  - name: Colette
+    tier: B
+    counters: [Belle, Stu, Bea, Griff, Jessie]
+  - name: Colt
+    tier: C
+    counters: [Piper, Belle, Gus, Nani, Stu, Max, Mortis, Finx]
+  - name: Cordelius
+    tier: B
+    counters: [Frank, Buster, Surge, Nita]
+  - name: Crow
+    tier: B
+    counters: [Piper, Spike, Tank, Finx]
+  - name: Darryl
+    tier: A
+    counters: [Cordelius, Otis, Clancy, Ollie, Finx, Hank]
+  - name: Doug
+    tier: D
+    counters: [Frank, Clancy, Griff]
+  - name: Draco
+    tier: A
+    counters: [Lou, Nita, Frank]
+  - name: Dynamike
+    tier: B
+    counters: [Mico, Mortis, Kenji, Edgar, Ollie, Finx]
+  - name: Edgar
+    tier: C
+    counters: [Surge, Doug, Jacky, Shelly, Finx]
+  - name: El Primo
+    tier: B
+    counters: [Cordelius, Gale, Shelly, Hank]
+  - name: Emz
+    tier: C
+    counters: [Mortis, Barley, Juju, Larry & Lawrie, Janet]
+  - name: Eve
+    tier: B
+    counters: [Piper, Penny, Janet, Max]
+  - name: Fang
+    tier: B
+    counters: [Clancy, Otis, Shelly, Gale, Finx]
+  - name: Finx
+    tier: B
+    counters: [Buster, Mandy, Spike, Shelly, Max, Surge, Griff, Gale, Otis, Chester]
+  - name: Frank
+    tier: S
+    counters: [Antitank, El Primo, Ollie]
+  - name: Gale
+    tier: C
+    counters: [Janet, Amber, Thrower, Penny]
+  - name: Gene
+    tier: S
+    counters: [Mr. P, Penny, Tara, Eve, Charlie, Belle]
+  - name: Gray
+    tier: A
+    counters: [Mr. P, Charlie, Gus, Ollie]
+  - name: Griff
+    tier: A
+    counters: [Lola, Stu, Bea]
+  - name: Grom
+    tier: C
+    counters: [Mico, Mortis, Assassin]
+  - name: Gus
+    tier: A
+    counters: [Piper, Mr. P, Darryl]
+  - name: Hank
+    tier: S
+    counters: [Dynamike, Frank, Shelly, Bibi, Buster, Buzz, Ash, Gale, Shade, Bea, Mortis, Colette]
+  - name: Jacky
+    tier: B
+    counters: [Frank, Gale, Rosa]
+  - name: Janet
+    tier: S
+    counters: [Frank, Carl, Kenji, Belle]
+  - name: Jessie
+    tier: C
+    counters: [Thrower, Belle, Squeak]
+  - name: Juju
+    tier: S
+    counters: [Frank, Tick, Larry & Lawrie, Wallbreaker]
+  - name: Kenji
+    tier: S
+    counters: [Frank, Draco, El Primo, Griff]
+  - name: Kit
+    tier: A
+    counters: [Charlie, Cordelius, R-T, Chester]
+  - name: Larry & Lawrie
+    tier: A
+    counters: [Tick, Edgar, Kenji, Ollie]
+  - name: Leon
+    tier: A
+    counters: [Crow, Stu, Pearl, Finx]
+  - name: Lily
+    tier: B
+    counters: [R-T, Jacky, Bull, Shelly]
+  - name: Lola
+    tier: B
+    counters: [Belle, Penny, Amber]
+  - name: Lou
+    tier: S
+    counters: [Belle, Bea, Bo, Poco, Thrower]
+  - name: Maisie
+    tier: S
+    counters: [Barley, Stu, Belle, Penny]
+  - name: Mandy
+    tier: A
+    counters: [Nani, Tick, Mortis, Thrower]
+  - name: Max
+    tier: S
+    counters: [Crow, Gus, Pam, Stu, Finx]
+  - name: Meeple
+    tier: B
+    counters: [Kenji, Frank, Ash, Mr. P]
+  - name: Meg
+    tier: C
+    counters: [Colette, Lou, Lola, Bea]
+  - name: Melodie
+    tier: S
+    counters: [Clancy, Cordelius, Buzz]
+  - name: Mico
+    tier: D
+    counters: [R-T, Bull, Stu]
+  - name: Moe
+    tier: D
+    counters: [Penny, Darryl, Larry & Lawrie]
+  - name: Mortis
+    tier: B
+    counters: [Jacky, Shade, Bull, Gale, Shelly, Ollie, Finx]
+  - name: Mr. P
+    tier: S
+    counters: [Edgar, Mortis, Bibi, Ollie, Penny]
+  - name: Nani
+    tier: B
+    counters: [Gene, Max, Darryl, Tick]
+  - name: Nita
+    tier: A
+    counters: [Larry & Lawrie, Barley, Juju, Willow, Spike, Griff]
+  - name: Ollie
+    tier: S
+    counters: [Poco, Buster, Leon, Crow, Shelly]
+  - name: Otis
+    tier: A
+    counters: [Barley, Juju, Larry & Lawrie, Stu, Amber]
+  - name: Pam
+    tier: D
+    counters: [Jessie, Lou, 8-Bit, Colette]
+  - name: Pearl
+    tier: A
+    counters: [Lou, 8-Bit, Buster]
+  - name: Penny
+    tier: S
+    counters: [Thrower, Squeak, Kenji, Bo, Hank]
+  - name: Piper
+    tier: A
+    counters: [Nani, Tick, Kit, Kenji, Finx, Hank]
+  - name: Poco
+    tier: A
+    counters: [Emz, Mortis, Jessie]
+  - name: R-T
+    tier: A
+    counters: [Thrower, Gus, Max, Bo]
+  - name: Rico
+    tier: A
+    counters: [Thrower, Brock, Piper, Stu]
+  - name: Rosa
+    tier: B
+    counters: [Emz, Frank, Antitank]
+  - name: Ruffs
+    tier: C
+    counters: [Buzz, Carl, Sprout, Assassin, Finx]
+  - name: Sam
+    tier: C
+    counters: [Surge, Lou, Griff]
+  - name: Sandy
+    tier: A
+    counters: [Nita, Janet, Kenji, Larry & Lawrie]
+  - name: Shade
+    tier: B
+    counters: [Frank, Lou, Jacky]
+  - name: Shelly
+    tier: C
+    counters: [Stu, Nita, Spike, Penny, Otis, Ollie]
+  - name: Spike
+    counters: [Thrower, Squeak, Carl, Piper]
+  - name: Sprout
+    tier: B
+    counters: [Mico, Mortis, Edgar, Frank, Ollie, Finx]
+  - name: Squeak
+    tier: B
+    counters: [Assassin, Ash]
+  - name: Stu
+    tier: S
+    counters: [Healer, Sniper, Ruffs, Penny, Sandy]
+  - name: Surge
+    tier: S
+    counters: [Thrower, Ruffs, Tara, Charlie, Spike]
+  - name: Tara
+    tier: A
+    counters: [Thrower, Otis, Sandy, Janet, Ollie]
+  - name: Tick
+    tier: A
+    counters: [Mico, Mortis, Darryl, Bibi, Ollie, Finx]
+  - name: Willow
+    tier: C
+    counters: [Barley, Larry & Lawrie, Buzz, Ollie]
