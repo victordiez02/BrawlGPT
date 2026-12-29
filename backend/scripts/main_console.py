@@ -14,10 +14,11 @@ from rich.console import Console
 from rich.prompt import Prompt
 from rich.table import Table
 
-from app.data import load_meta, load_prompts
-from app.recommender import build_system_instruction, build_user_message, call_gemini
-
 load_dotenv()
+
+from app.data import load_meta, load_prompts
+from app.recommender import build_system_instruction, build_user_message, call_gpt
+
 console = Console()
 
 META_VERSION = os.getenv("META_VERSION", "mar2025")
@@ -56,7 +57,7 @@ def _ask_list(label: str, valid: set[str], max_count: int) -> list[str]:
 
 
 def _print_suggestions(response: dict) -> None:
-    suggestions = response.get("gemini_suggestions", [])
+    suggestions = response.get("gpt_suggestions", [])
     if not suggestions:
         console.print("[bold red]No suggestions.[/bold red]")
         return
@@ -98,9 +99,9 @@ def main() -> None:
         phase_meta=phase_meta,
     )
 
-    if Prompt.ask("Send to Gemini?", choices=["y", "n"], default="y") == "y":
+    if Prompt.ask("Send to GPT?", choices=["y", "n"], default="y") == "y":
         system = build_system_instruction(prompts, phase)
-        _print_suggestions(call_gemini(system, user_msg))
+        _print_suggestions(call_gpt(system, user_msg))
     else:
         console.print_json(user_msg)
 

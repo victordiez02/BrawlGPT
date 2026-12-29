@@ -109,7 +109,7 @@ export const es: Translations = {
   help_subtitle: "Una guía completa para utilizar el simulador de draft con IA",
   ai_powered: "Inteligencia Artificial avanzada",
   ai_description:
-    "BrawlGPT utiliza un modelo de inteligencia artificial (Google Gemini) para analizar tu draft y generar recomendaciones de picks óptimos en tiempo real.",
+    "BrawlGPT utiliza un modelo de inteligencia artificial (GPT de OpenAI) para analizar tu draft y generar recomendaciones de picks óptimos en tiempo real.",
   basic_usage: "Uso básico",
   step_map: "Selecciona un mapa",
   step_map_desc:

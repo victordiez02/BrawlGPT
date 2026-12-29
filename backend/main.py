@@ -38,7 +38,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="BrawlGPT API",
-    description="API que recomienda picks óptimos de Brawl Stars usando Gemini AI.",
+    description="API que recomienda picks óptimos de Brawl Stars usando OpenAI GPT.",
     version="1.0.0",
     lifespan=lifespan,
 )

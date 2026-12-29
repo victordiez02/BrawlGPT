@@ -1,16 +1,15 @@
-"""Construye el payload para Gemini y llama al modelo."""
+"""Construye el payload para GPT y llama al modelo."""
 
 from __future__ import annotations
 
 import json
 import logging
 import os
-import re
 from typing import Any, Dict, List, Tuple
 
+from openai import OpenAI
+
 from app.models import Brawler, Map
-from google.genai import types
-from google import genai
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +38,7 @@ _MAP_RECS_BY_PHASE = {
 _RESPONSE_SCHEMA = {
     "type": "object",
     "properties": {
-        "gemini_suggestions": {
+        "gpt_suggestions": {
             "type": "array",
             "minItems": 1,
             "maxItems": 5,
@@ -57,10 +56,12 @@ _RESPONSE_SCHEMA = {
                     "explanationUSA",
                     "explanationESP",
                 ],
+                "additionalProperties": False,
             },
         }
     },
-    "required": ["gemini_suggestions"],
+    "required": ["gpt_suggestions"],
+    "additionalProperties": False,
 }
 
 
@@ -144,7 +145,7 @@ def build_user_message(
     picks: List[str],
     phase_meta: Dict[str, Any],
 ) -> str:
-    """Construye el JSON que se envía como `contents` a Gemini."""
+    """Construye el JSON que se envía como `input` a GPT."""
     if phase not in _ENEMY_INDICES_BY_PHASE:
         raise ValueError(f"Fase no válida: {phase} (esperado 1-4).")
     if selected_map not in maps:
@@ -179,57 +180,46 @@ def build_system_instruction(prompts: Dict[str, Any], phase: int) -> str:
     return prompts["phases"][str(phase)]["system"]
 
 
-_MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+_MODEL_NAME = os.getenv("GPT_MODEL", "gpt-6-luna")
+_REASONING_EFFORT = "low"
 
-_API_KEY = os.getenv("GEMINI_API_KEY")
+_API_KEY = os.getenv("GPT_API_KEY")
 if not _API_KEY:
-    raise RuntimeError("GEMINI_API_KEY no está definida en las variables de entorno.")
+    raise RuntimeError("GPT_API_KEY no está definida en las variables de entorno.")
 
-_gemini_client = genai.Client(api_key=_API_KEY)
+_gpt_client = OpenAI(api_key=_API_KEY)
 
-def call_gemini(system_instruction: str, user_message: str) -> Dict[str, Any]:
-    response = _gemini_client.models.generate_content(
+
+def call_gpt(system_instruction: str, user_message: str) -> Dict[str, Any]:
+    response = _gpt_client.responses.create(
         model=_MODEL_NAME,
-        contents=user_message,
-        config=types.GenerateContentConfig(
-            system_instruction=system_instruction,
-            response_mime_type="application/json",
-            response_schema=_RESPONSE_SCHEMA,
-            temperature=0.7,
-        ),
-    )
-    text = (response.text or "").strip()
-    if not text:
-        return {"gemini_suggestions": []}
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        logger.warning("Gemini devolvió contenido no-JSON; aplicando parser legacy.")
-        return {"gemini_suggestions": _legacy_parse(text)}
-
-
-_LEGACY_PATTERN = re.compile(
-    r"(?:\d+\.)?\s*(.*?)\s*\|\s*(\d+)%\s*\|\s*(.*?)\s*\|\s*(.*)"
-)
-
-
-def _legacy_parse(text: str) -> List[Dict[str, Any]]:
-    """Fallback para respuestas no-JSON con formato `Brawler | % | EN | ES`."""
-    out: List[Dict[str, Any]] = []
-    for line in text.splitlines():
-        m = _LEGACY_PATTERN.match(line.strip())
-        if not m:
-            continue
-        b, prob, en, es = m.groups()
-        out.append(
-            {
-                "brawlers": b.replace("**", "").strip(),
-                "probability": int(prob),
-                "explanationUSA": en.replace("**", "").strip(),
-                "explanationESP": es.replace("**", "").strip(),
+        instructions=system_instruction,
+        input=user_message,
+        reasoning={"effort": _REASONING_EFFORT},
+        text={
+            "format": {
+                "type": "json_schema",
+                "name": "draft_recommendations",
+                "strict": True,
+                "schema": _RESPONSE_SCHEMA,
             }
+        },
+        store=False,
+    )
+    usage = response.usage
+    if usage:
+        logger.info(
+            "Tokens GPT: entrada=%d salida=%d (razonamiento=%d)",
+            usage.input_tokens,
+            usage.output_tokens,
+            usage.output_tokens_details.reasoning_tokens,
         )
-    return out
+    if response.status != "completed":
+        raise RuntimeError(f"Respuesta incompleta de GPT (status={response.status}).")
+    text = (response.output_text or "").strip()
+    if not text:
+        return {"gpt_suggestions": []}
+    return json.loads(text)
 
 
 def recommend(
@@ -256,4 +246,4 @@ def recommend(
         picks=picks,
         phase_meta=phase_meta,
     )
-    return call_gemini(system, user_msg)
+    return call_gpt(system, user_msg)

@@ -1,7 +1,7 @@
 /** @jsxImportSource react */
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { GeminiSuggestion } from "@/lib/api";
+import { GPTSuggestion } from "@/lib/api";
 import { brawlers } from "@/lib/brawlers";
 import {
   Sparkles,
@@ -25,9 +25,9 @@ import { Button } from "@/components/ui/button";
 interface AIRecommendationsProps {
   isLoading: boolean;
   error: Error | null;
-  recommendations: GeminiSuggestion[] | null;
+  recommendations: GPTSuggestion[] | null;
   phase: number;
-  onSelectRecommendation: (suggestion: GeminiSuggestion, phase: number) => void;
+  onSelectRecommendation: (suggestion: GPTSuggestion, phase: number) => void;
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   onRecommendationClick?: () => void;
@@ -189,7 +189,7 @@ const AIRecommendations: React.FC<AIRecommendationsProps> = ({
 
   if (!recommendations || recommendations.length === 0) return null;
 
-  const handleSelect = (suggestion: GeminiSuggestion) => {
+  const handleSelect = (suggestion: GPTSuggestion) => {
     onSelectRecommendation(suggestion, phase);
     setIsOpen(false);
     onRecommendationClick?.();
@@ -263,7 +263,7 @@ const StatusPanel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 
 interface RecommendationCardProps {
   index: number;
-  suggestion: GeminiSuggestion;
+  suggestion: GPTSuggestion;
   language: string;
   t: (key: string) => string;
   onClick: () => void;

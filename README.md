@@ -5,7 +5,7 @@
 <h1 align="center">BrawlGPT</h1>
 
 <p align="center">
-Competitive Brawl Stars drafting assistant powered by Google Gemini.
+Competitive Brawl Stars drafting assistant powered by OpenAI GPT.
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@ Competitive Brawl Stars drafting assistant powered by Google Gemini.
   <img src="https://img.shields.io/badge/Tailwind-3-38bdf8?logo=tailwindcss&logoColor=white" />
   <img src="https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white" />
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/Gemini-AI-4285F4?logo=google&logoColor=white" />
+  <img src="https://img.shields.io/badge/OpenAI-GPT--6%20Luna-412991" />
 </p>
 
 ---
@@ -33,14 +33,14 @@ BrawlGPT analyzes the current state of a competitive Brawl Stars draft (map, ban
 The application consists of two independent components:
 
 - **Frontend** — React + TypeScript single-page application featuring drag-and-drop interactions, internationalization (English and Spanish), light/dark themes, and a game-inspired interface.
-- **API** — FastAPI service that builds phase-specific prompts and communicates with Google Gemini using a strict `response_schema` to guarantee validated and structured JSON responses.
+- **API** — FastAPI service that builds phase-specific prompts and communicates with OpenAI's GPT-6 Luna using Structured Outputs (a strict JSON schema) to guarantee validated and structured JSON responses.
 
 ---
 
 ## Key Features
 
 - Real-time draft recommendations for all draft phases.
-- Structured Gemini outputs validated through Pydantic schemas.
+- Structured GPT outputs validated through Pydantic schemas.
 - Explanations available in both English and Spanish.
 - Interactive React frontend with drag-and-drop support.
 - FastAPI backend designed around a simple JSON API.
@@ -71,12 +71,12 @@ Frontend (React)
 API (FastAPI)
    │  Build draft context
    │  Generate phase-specific instructions
-   │  Request recommendations from Gemini
+   │  Request recommendations from GPT
    ▼
 Structured JSON response
 ```
 
-Each draft phase is processed independently. Gemini only receives the information required to make recommendations, including the selected map, available brawlers, relevant counters, and current picks.
+Each draft phase is processed independently. GPT only receives the information required to make recommendations, including the selected map, available brawlers, relevant counters, and current picks.
 
 ---
 
@@ -85,7 +85,7 @@ Each draft phase is processed independently. Gemini only receives the informatio
 ```text
 brawlgpt/
 ├── frontend/   React + Vite + TypeScript + Tailwind
-└── backend/    FastAPI + Pydantic v2 + Google Gemini
+└── backend/    FastAPI + Pydantic v2 + OpenAI GPT
 ```
 
 Additional implementation details can be found in:
@@ -100,7 +100,7 @@ Additional implementation details can be found in:
 | Layer | Technologies |
 |---------|---------|
 | Frontend | React 18, TypeScript, Vite, Tailwind, shadcn/ui, i18next |
-| Backend | Python 3.11, FastAPI, Pydantic v2, Google Gemini |
+| Backend | Python 3.11, FastAPI, Pydantic v2, OpenAI GPT |
 | Deployment | Render (static frontend + containerized API) |
 
 ---
@@ -120,7 +120,7 @@ POST /draft
 
 ```json
 {
-  "gemini_suggestions": [
+  "gpt_suggestions": [
     {
       "brawlers": "Maisie + Stu",
       "probability": 75,

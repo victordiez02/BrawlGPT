@@ -13,7 +13,7 @@ import { Info, Swords, Sparkles, Shield, Ban, Map as MapIcon, Flag } from "lucid
 
 import { brawlers, Brawler } from "@/lib/brawlers";
 import { GameMap } from "@/lib/maps";
-import { GeminiSuggestion } from "@/lib/api";
+import { GPTSuggestion } from "@/lib/api";
 import {
   Team,
   getPickOrder,
@@ -275,7 +275,7 @@ const DraftSimulator: React.FC<DraftSimulatorProps> = ({
   ]);
 
   const handleSelectRecommendation = useCallback(
-    (suggestion: GeminiSuggestion, recPhase: number) => {
+    (suggestion: GPTSuggestion, recPhase: number) => {
       const names =
         typeof suggestion.brawlers === "string"
           ? suggestion.brawlers.includes("+")

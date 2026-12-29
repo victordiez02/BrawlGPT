@@ -62,8 +62,8 @@ const HelpDialog: React.FC = () => {
               </h3>
               <p className="text-sm leading-relaxed">
                 {isSpanish
-                  ? "BrawlGPT utiliza un modelo de inteligencia artificial (Google Gemini) para analizar tu draft y generar recomendaciones de picks óptimos en tiempo real. El modelo ha sido entrenado con miles de partidas competitivas para ofrecerte las mejores opciones estratégicas posibles."
-                  : "BrawlGPT uses an artificial intelligence model (Google Gemini) to analyze your draft and generate optimal pick recommendations in real-time. The model has been trained on thousands of competitive matches to provide you with the best possible strategic options."}
+                  ? "BrawlGPT utiliza un modelo de inteligencia artificial (GPT de OpenAI) para analizar tu draft y generar recomendaciones de picks óptimos en tiempo real. El modelo ha sido entrenado con miles de partidas competitivas para ofrecerte las mejores opciones estratégicas posibles."
+                  : "BrawlGPT uses an artificial intelligence model (OpenAI GPT) to analyze your draft and generate optimal pick recommendations in real-time. The model has been trained on thousands of competitive matches to provide you with the best possible strategic options."}
               </p>
             </div>
 

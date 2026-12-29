@@ -106,7 +106,7 @@ export const en = {
   help_subtitle: "A complete guide to using the AI-powered draft simulator",
   ai_powered: "Advanced Artificial Intelligence",
   ai_description:
-    "BrawlGPT uses an artificial intelligence model (Google Gemini) to analyze your draft and generate optimal pick recommendations in real-time.",
+    "BrawlGPT uses an artificial intelligence model (OpenAI GPT) to analyze your draft and generate optimal pick recommendations in real-time.",
   basic_usage: "Basic Usage",
   step_map: "Select a map",
   step_map_desc:

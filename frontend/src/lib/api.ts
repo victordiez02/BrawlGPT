@@ -14,15 +14,15 @@ export interface ApiResponse {
   counterPicks: { id: number; name: string; counters: number[] }[];
 }
 
-export interface GeminiSuggestion {
+export interface GPTSuggestion {
   brawlers: string[] | string;
   probability: number;
   explanationUSA?: string;
   explanationESP?: string;
 }
 
-export interface GeminiResponse {
-  gemini_response: { gemini_suggestions: GeminiSuggestion[] };
+export interface GPTResponse {
+  gpt_response: { gpt_suggestions: GPTSuggestion[] };
 }
 
 const API_BASE_URL =
@@ -81,7 +81,7 @@ export const getAIRecommendation = async (
   bannedBrawlers: number[],
   firstPick: "blue" | "red",
   selectedBrawlers: (number | null)[],
-): Promise<GeminiResponse> => {
+): Promise<GPTResponse> => {
   if (!selectedMap) throw new Error("No map selected");
 
   const requestData = {

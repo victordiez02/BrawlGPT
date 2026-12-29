@@ -21,16 +21,16 @@ class DraftRequest(BaseModel):
         return cleaned
 
 
-class GeminiSuggestion(BaseModel):
+class GPTSuggestion(BaseModel):
     brawlers: str
     probability: int = Field(ge=0, le=100)
     explanationUSA: str
     explanationESP: str
 
 
-class GeminiResponse(BaseModel):
-    gemini_suggestions: List[GeminiSuggestion]
+class GPTResponse(BaseModel):
+    gpt_suggestions: List[GPTSuggestion]
 
 
 class DraftResponse(BaseModel):
-    gemini_response: GeminiResponse
+    gpt_response: GPTResponse

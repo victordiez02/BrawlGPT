@@ -23,7 +23,7 @@ Asistente de drafts para Brawl Stars competitivo con recomendaciones generadas p
   <img src="https://img.shields.io/badge/Tailwind-3-38bdf8?logo=tailwindcss&logoColor=white" />
   <img src="https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white" />
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/Gemini-AI-4285F4?logo=google&logoColor=white" />
+  <img src="https://img.shields.io/badge/OpenAI-GPT--6%20Luna-412991" />
 </p>
 
 ---
@@ -35,7 +35,7 @@ BrawlGPT analiza el estado de un draft de Brawl Stars (mapa, baneos, picks por e
 Está formado por dos piezas independientes:
 
 - **Frontend** — SPA en React + TypeScript con drag & drop, i18n (es/en), tema claro/oscuro y diseño inspirado en la estética del juego.
-- **API** — Servicio en FastAPI que construye el payload por fase y lo envía a **Google Gemini** con un `response_schema` estricto que garantiza respuestas JSON validadas.
+- **API** — Servicio en FastAPI que construye el payload por fase y lo envía a **GPT-6 Luna** (OpenAI) con Structured Outputs (un esquema JSON estricto) que garantiza respuestas JSON validadas.
 
 ## Demo
 
@@ -59,19 +59,19 @@ Frontend (React)
 API (FastAPI)
    │  build_user_message()        → JSON con el estado mínimo del draft
    │  build_system_instruction()  → reglas específicas de la fase (1-4)
-   │  call_gemini()               → llamada con response_schema
+   │  call_gpt()                  → llamada con esquema JSON estricto
    ▼
-{ gemini_suggestions: [ { brawlers, probability, explanationESP, explanationUSA } ] }
+{ gpt_suggestions: [ { brawlers, probability, explanationESP, explanationUSA } ] }
 ```
 
-Cada fase se envía a Gemini de forma autocontenida: solo recibe lo accionable (mapa, brawlers disponibles, counters relevantes y picks ya realizados).
+Cada fase se envía a GPT de forma autocontenida: solo recibe lo accionable (mapa, brawlers disponibles, counters relevantes y picks ya realizados).
 
 ## Estructura
 
 ```
 brawlgpt/
 ├── frontend/   React + Vite + TypeScript + Tailwind
-└── backend/    FastAPI + Pydantic v2 + Google Gemini
+└── backend/    FastAPI + Pydantic v2 + OpenAI GPT
 ```
 
 Cada subproyecto tiene su propio README con detalles técnicos y de despliegue:
@@ -84,7 +84,7 @@ Cada subproyecto tiene su propio README con detalles técnicos y de despliegue:
 | Capa     | Tecnologías                                              |
 | -------- | -------------------------------------------------------- |
 | Frontend | React 18, TypeScript, Vite, Tailwind, shadcn/ui, i18next |
-| API      | Python 3.11, FastAPI, Pydantic v2, google-genai (Gemini) |
+| API      | Python 3.11, FastAPI, Pydantic v2, openai (GPT-6 Luna)   |
 | Deploy   | Render (frontend estático + API en contenedor)           |
 
 ## Ejemplo de llamada
@@ -102,7 +102,7 @@ POST /draft
 
 ```json
 {
-  "gemini_suggestions": [
+  "gpt_suggestions": [
     {
       "brawlers": "Maisie + Stu",
       "probability": 75,

@@ -1,12 +1,12 @@
 import { useCallback, useState } from "react";
-import { getAIRecommendation, GeminiSuggestion } from "@/lib/api";
+import { getAIRecommendation, GPTSuggestion } from "@/lib/api";
 import { GameMap } from "@/lib/maps";
 import type { Team } from "@/lib/draftPhase";
 
 export interface UseAIRecommendationsResult {
   isLoading: boolean;
   error: Error | null;
-  recommendations: GeminiSuggestion[] | null;
+  recommendations: GPTSuggestion[] | null;
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   request: (params: {
@@ -15,7 +15,7 @@ export interface UseAIRecommendationsResult {
     bannedBrawlers: number[];
     firstPick: Team;
     selectedBrawlers: (number | null)[];
-  }) => Promise<GeminiSuggestion[]>;
+  }) => Promise<GPTSuggestion[]>;
   reset: () => void;
 }
 
@@ -23,7 +23,7 @@ export const useAIRecommendations = (): UseAIRecommendationsResult => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [recommendations, setRecommendations] = useState<
-    GeminiSuggestion[] | null
+    GPTSuggestion[] | null
   >(null);
   const [isOpen, setIsOpen] = useState(true);
 
@@ -41,7 +41,7 @@ export const useAIRecommendations = (): UseAIRecommendationsResult => {
           firstPick,
           selectedBrawlers,
         );
-        const suggestions = response?.gemini_response?.gemini_suggestions;
+        const suggestions = response?.gpt_response?.gpt_suggestions;
         if (!suggestions) throw new Error("Unexpected API response");
         setRecommendations(suggestions);
         return suggestions;
