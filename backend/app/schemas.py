@@ -2,10 +2,12 @@
 
 from typing import Self
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class DraftRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     selected_map: str
     banned_brawlers: list[str] = Field(default=[], max_length=6)
     # En orden cronológico. De cuántos hay se deduce la fase y a quién le toca.
@@ -22,13 +24,10 @@ class DraftRequest(BaseModel):
 class Suggestion(BaseModel):
     brawlers: list[str]
     probability: int = Field(ge=0, le=100)
-    explanationUSA: str
-    explanationESP: str
-
-
-class GPTResponse(BaseModel):
-    gpt_suggestions: list[Suggestion]
+    # Explicación en cada idioma.
+    en: str
+    es: str
 
 
 class DraftResponse(BaseModel):
-    gpt_response: GPTResponse
+    suggestions: list[Suggestion]

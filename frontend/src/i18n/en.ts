@@ -86,6 +86,7 @@ export const en = {
   this_might_take_a_moment: "This might take a moment",
   error_generating_recommendation:
     "Error generating the recommendation. Try again.",
+  daily_limit_error: "Daily limit reached. Come back tomorrow.",
   best_pick: "Best Pick",
   best_combination: "Best Combination",
   win_rate: "Win rate",

@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from app.config import GPT_API_KEY, GPT_MODEL
 from app.draft import DraftPrompt
-from app.schemas import GPTResponse
+from app.schemas import DraftResponse
 
 logger = logging.getLogger(__name__)
 
@@ -30,11 +30,11 @@ def _response_schema(prompt: DraftPrompt) -> dict[str, Any]:
             "maxItems": prompt.picks_to_make,
         },
         "probability": {"type": "integer", "minimum": 0, "maximum": 100},
-        "explanationUSA": {"type": "string"},
-        "explanationESP": {"type": "string"},
+        "en": {"type": "string"},
+        "es": {"type": "string"},
     }
     return _object(
-        gpt_suggestions={
+        suggestions={
             "type": "array",
             "items": _object(**suggestion),
             "minItems": 5,
@@ -52,7 +52,7 @@ def _object(**properties: Any) -> dict[str, Any]:
     }
 
 
-def ask_gpt(prompt: DraftPrompt) -> GPTResponse:
+def ask_gpt(prompt: DraftPrompt) -> DraftResponse:
     response = _client.responses.create(
         model=GPT_MODEL,
         instructions=prompt.system,
@@ -78,12 +78,12 @@ def ask_gpt(prompt: DraftPrompt) -> GPTResponse:
     if response.status != "completed":
         raise GPTError(f"Respuesta incompleta de GPT (status={response.status}).")
     try:
-        result = GPTResponse.model_validate_json(response.output_text)
+        result = DraftResponse.model_validate_json(response.output_text)
     except ValidationError as e:
         raise GPTError("GPT ha devuelto una respuesta que no se puede leer.") from e
 
     # El esquema no puede impedir una pareja con el mismo brawler dos veces.
-    result.gpt_suggestions = [
-        s for s in result.gpt_suggestions if len(set(s.brawlers)) == len(s.brawlers)
+    result.suggestions = [
+        s for s in result.suggestions if len(set(s.brawlers)) == len(s.brawlers)
     ]
     return result

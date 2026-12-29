@@ -27,7 +27,7 @@ const Footer = () => {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <a
-              href="mailto:victordiezporras@gmail.com"
+              href="mailto:victordiezrecio@gmail.com"
               className="inline-flex items-center gap-2 rounded-full border-[3px] border-[hsl(var(--ink))] bg-card px-3 py-1 font-brawl text-xs uppercase tracking-wide text-foreground shadow-sticker-sm transition-transform hover:-translate-y-0.5"
             >
               <Mail size={14} /> {t("footer_contact")}

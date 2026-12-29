@@ -1,31 +1,17 @@
 """Rutas de la API."""
 
 import logging
-import secrets
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
-from app import config
 from app.data import get_meta, get_prompts
 from app.draft import InvalidDraftError, build_prompt
 from app.gpt import ask_gpt
+from app.limits import check_daily_limit
 from app.schemas import DraftRequest, DraftResponse
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
-
-
-def _verify_api_key(x_api_key: str = Header(default="")) -> None:
-    expected = config.BRAWLGPT_API_KEY
-    if not expected or not secrets.compare_digest(
-        x_api_key.encode(), expected.encode()
-    ):
-        raise HTTPException(status_code=403, detail="Forbidden: invalid API key")
-
-
-@router.get("/", tags=["health"])
-def root() -> dict[str, str]:
-    return {"message": "Brawl Stars API is working"}
 
 
 @router.get("/health", tags=["health"])
@@ -33,7 +19,7 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@router.post("/draft", tags=["draft"], dependencies=[Depends(_verify_api_key)])
+@router.post("/draft", tags=["draft"], dependencies=[Depends(check_daily_limit)])
 def recommend(draft: DraftRequest) -> DraftResponse:
     """Recommend the next pick(s) of a draft."""
     logger.info("Draft: %s", draft)
@@ -42,7 +28,7 @@ def recommend(draft: DraftRequest) -> DraftResponse:
     except InvalidDraftError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
     try:
-        return DraftResponse(gpt_response=ask_gpt(prompt))
+        return ask_gpt(prompt)
     except Exception as e:
         # El motivo se queda en el log: puede contener detalles internos.
         logger.exception("Error generando la recomendación")

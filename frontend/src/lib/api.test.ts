@@ -11,7 +11,6 @@ const request = () => getSuggestions(map, EMPTY_PICKS, []);
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.stubEnv("VITE_BRAWLGPT_API_KEY", "key");
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -26,7 +25,6 @@ describe("getSuggestions", () => {
 
     const [url, init] = vi.mocked(fetch).mock.calls[0];
     expect(url).toMatch(/\/draft$/);
-    expect(init?.headers).toMatchObject({ "x-api-key": "key" });
     expect(JSON.parse(String(init?.body))).toEqual({
       selected_map: map.name,
       banned_brawlers: ["Spike"],

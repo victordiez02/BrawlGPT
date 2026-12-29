@@ -14,14 +14,14 @@ PROMPT = DraftPrompt(
 def test_the_schema_only_allows_available_brawlers(gpt_create):
     gpt_create.return_value = gpt_reply(["A", "B"])
 
-    assert ask_gpt(PROMPT).gpt_suggestions[0].brawlers == ["A", "B"]
+    assert ask_gpt(PROMPT).suggestions[0].brawlers == ["A", "B"]
 
     sent = gpt_create.call_args.kwargs
     assert sent["instructions"] == "sistema"
     assert sent["input"] == "usuario"
     assert sent["store"] is False
     assert sent["text"]["format"]["strict"] is True
-    suggestions = sent["text"]["format"]["schema"]["properties"]["gpt_suggestions"]
+    suggestions = sent["text"]["format"]["schema"]["properties"]["suggestions"]
     assert suggestions["items"]["properties"]["brawlers"] == {
         "type": "array",
         "items": {"type": "string", "enum": ["A", "B", "C"]},
@@ -33,7 +33,7 @@ def test_the_schema_only_allows_available_brawlers(gpt_create):
 def test_a_pair_with_the_same_brawler_twice_is_discarded(gpt_create):
     gpt_create.return_value = gpt_reply(["A", "A"], ["A", "B"])
 
-    assert [s.brawlers for s in ask_gpt(PROMPT).gpt_suggestions] == [["A", "B"]]
+    assert [s.brawlers for s in ask_gpt(PROMPT).suggestions] == [["A", "B"]]
 
 
 @pytest.mark.parametrize(
@@ -42,7 +42,7 @@ def test_a_pair_with_the_same_brawler_twice_is_discarded(gpt_create):
         gpt_reply(["A", "B"], status="incomplete"),
         gpt_reply(text=""),
         gpt_reply(text="esto no es JSON"),
-        gpt_reply(text='{"gpt_suggestions": [{"brawlers": ["A"]}]}'),
+        gpt_reply(text='{"suggestions": [{"brawlers": ["A"]}]}'),
     ],
     ids=["incomplete", "empty", "invalid-json", "missing-fields"],
 )

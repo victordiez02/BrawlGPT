@@ -170,6 +170,15 @@ describe("DraftSimulator", () => {
     ).toEqual(["Bull", "Poco", "Rosa", "Brock", "Nita", "Shelly"]);
   });
 
+  it("explains that the daily limit was reached", async () => {
+    vi.mocked(fetch).mockResolvedValue(new Response("", { status: 429 }));
+    const view = setup();
+
+    await view.generate();
+
+    expect(await screen.findByText(/Daily limit reached/)).toBeInTheDocument();
+  });
+
   it("shows the draft in Spanish", async () => {
     await i18n.changeLanguage("es");
     setup();

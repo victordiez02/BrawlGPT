@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { brawlers } from "./brawlers";
-import { allGameMaps, gameMaps } from "./maps";
+import { gameMaps } from "./maps";
 
 // Meta activo del backend (`META_VERSION` por defecto).
 const readMeta = (file: string) =>
@@ -16,7 +16,7 @@ const unique = (values: unknown[]) => new Set(values).size === values.length;
 describe("frontend data", () => {
   it("has no duplicated names", () => {
     expect(unique(names(brawlers))).toBe(true);
-    expect(unique(names(allGameMaps))).toBe(true);
+    expect(unique(names(gameMaps))).toBe(true);
   });
 });
 

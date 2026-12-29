@@ -50,7 +50,6 @@ const config: Config = {
         "brawl-gold": "hsl(var(--brawl-gold))",
         "brawl-purple": "hsl(var(--brawl-purple))",
         ink: "hsl(var(--ink))",
-        paper: "hsl(var(--paper))",
       },
       fontFamily: {
         sans: ['"Nunito"', "system-ui", "sans-serif"],
@@ -60,7 +59,6 @@ const config: Config = {
       boxShadow: {
         "sticker-sm": "0 2px 0 0 hsl(var(--ink))",
         sticker: "0 4px 0 0 hsl(var(--ink))",
-        "sticker-lg": "0 6px 0 0 hsl(var(--ink))",
         pop: "0 4px 0 0 hsl(var(--ink)), 0 10px 24px -6px hsl(var(--ink) / 0.6)",
       },
       borderRadius: {

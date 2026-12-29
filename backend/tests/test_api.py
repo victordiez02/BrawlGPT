@@ -1,6 +1,7 @@
 """API HTTP de extremo a extremo, con OpenAI sustituido por un doble."""
 
 import importlib
+from datetime import date
 
 import dotenv
 import pytest
@@ -8,35 +9,37 @@ from conftest import gpt_reply
 from fastapi.testclient import TestClient
 
 import main
-from app import config
+from app import config, limits
 
-HEADERS = {"x-api-key": "test-api-key"}
 DRAFT = {"selected_map": "Hard Rock Mine"}
 
 client = TestClient(main.app)
 
 
 def post_draft(**overrides):
-    return client.post("/draft", json=DRAFT | overrides, headers=HEADERS)
+    return client.post("/draft", json=DRAFT | overrides)
 
 
-@pytest.mark.parametrize("path", ["/", "/health"])
-def test_health_endpoints_do_not_need_a_key(path: str):
-    assert client.get(path).status_code == 200
+def test_health():
+    assert client.get("/health").json() == {"status": "ok"}
 
 
-@pytest.mark.parametrize("headers", [{}, {"x-api-key": "wrong"}])
-def test_draft_requires_the_api_key(gpt_create, headers):
-    assert client.post("/draft", json=DRAFT, headers=headers).status_code == 403
-    gpt_create.assert_not_called()
+@pytest.mark.parametrize("name", ["DAILY_LIMIT", "DAILY_LIMIT_PER_IP"])
+def test_draft_stops_at_the_daily_limit(gpt_create, monkeypatch, name):
+    monkeypatch.setattr(config, name, 2)
+
+    assert [post_draft().status_code for _ in range(3)] == [200, 200, 429]
+    assert gpt_create.call_count == 2
 
 
-def test_draft_is_closed_when_the_server_has_no_key(monkeypatch):
-    monkeypatch.setattr(config, "BRAWLGPT_API_KEY", "")
+def test_the_limit_starts_again_every_day(monkeypatch):
+    monkeypatch.setattr(config, "DAILY_LIMIT", 1)
+    post_draft()
+    assert post_draft().status_code == 429
 
-    response = client.post("/draft", json=DRAFT, headers={"x-api-key": ""})
+    monkeypatch.setattr(limits, "_day", date.min)
 
-    assert response.status_code == 403
+    assert post_draft().status_code == 200
 
 
 @pytest.mark.parametrize(
@@ -50,21 +53,15 @@ def test_draft_returns_the_suggestions(gpt_create, picks):
 
     assert response.status_code == 200
     assert response.json() == {
-        "gpt_response": {
-            "gpt_suggestions": [
-                {
-                    "brawlers": ["Shelly", "Colt"],
-                    "probability": 80,
-                    "explanationUSA": "Good",
-                    "explanationESP": "Bueno",
-                }
-            ]
-        }
+        "suggestions": [
+            {
+                "brawlers": ["Shelly", "Colt"],
+                "probability": 80,
+                "en": "Good",
+                "es": "Bueno",
+            }
+        ]
     }
-
-
-def test_clients_that_still_send_phase_and_team_are_accepted():
-    assert post_draft(phase=2, team="red", picks=["Spike"]).status_code == 200
 
 
 @pytest.mark.parametrize(
@@ -75,6 +72,7 @@ def test_clients_that_still_send_phase_and_team_are_accepted():
         # Ninguna fase empieza con dos picks.
         ({"picks": ["Spike", "Crow"]}, 400),
         ({"picks": ["Spike", "Crow", "Spike"]}, 422),
+        ({"desconocido": 1}, 422),
         # Un brawler baneado no puede estar además seleccionado.
         ({"picks": ["Spike"], "banned_brawlers": ["Spike"]}, 422),
     ],

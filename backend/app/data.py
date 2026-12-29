@@ -41,7 +41,6 @@ class Meta(BaseModel):
 
 class Phase(_Strict):
     number: int
-    name: str
     # Picks que ya hay en el draft al empezar la fase.
     picks_made: int
     picks_to_make: int

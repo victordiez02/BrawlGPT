@@ -116,12 +116,14 @@ To unlock a map, add it to `maps.yaml` and set its `status` to `ready` in `front
 
 ## Development
 
-Copy `.env.example` to `.env` in `backend/` and `frontend/`, fill in the keys and start both:
+Copy `.env.example` to `.env` in `backend/` and `frontend/`, fill in the OpenAI key and start both:
 
 ```bash
 uvicorn main:app --reload   # from backend/, http://localhost:8000
 pnpm dev                    # from frontend/, http://localhost:8080
 ```
+
+The OpenAI key only lives in the backend. To protect its balance, the API accepts 50 recommendations per IP and 500 in total per day (`DAILY_LIMIT_PER_IP` and `DAILY_LIMIT`).
 
 Run the same checks as CI:
 
@@ -159,16 +161,14 @@ POST /draft
 
 ```json
 {
-  "gpt_response": {
-    "gpt_suggestions": [
-      {
-        "brawlers": ["Maisie", "Stu"],
-        "probability": 75,
-        "explanationUSA": "Stu's mobility fits the lanes and Maisie keeps constant pressure.",
-        "explanationESP": "La movilidad de Stu encaja con el mapa y Maisie aporta presión constante."
-      }
-    ]
-  }
+  "suggestions": [
+    {
+      "brawlers": ["Maisie", "Stu"],
+      "probability": 75,
+      "en": "Stu's mobility fits the lanes and Maisie keeps constant pressure.",
+      "es": "La movilidad de Stu encaja con el mapa y Maisie aporta presión constante."
+    }
+  ]
 }
 ```
 

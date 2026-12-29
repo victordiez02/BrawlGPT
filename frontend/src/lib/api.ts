@@ -11,14 +11,7 @@ export interface Suggestion {
 
 /** Respuesta de `POST /draft` (backend/app/schemas.py). */
 export interface DraftResponse {
-  gpt_response: {
-    gpt_suggestions: {
-      brawlers: string[];
-      probability: number;
-      explanationUSA: string;
-      explanationESP: string;
-    }[];
-  };
+  suggestions: (Omit<Suggestion, "brawlers"> & { brawlers: string[] })[];
 }
 
 const API_URL =
@@ -60,10 +53,7 @@ export const getSuggestions = async (
   const response = await fetchWithRetry(`${API_URL}/draft`, {
     method: "POST",
     signal,
-    headers: {
-      "Content-Type": "application/json",
-      "x-api-key": import.meta.env.VITE_BRAWLGPT_API_KEY ?? "",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       selected_map: map.name,
       banned_brawlers: bans.map((brawler) => brawler.name),
@@ -74,11 +64,9 @@ export const getSuggestions = async (
     throw new Error(`API error ${response.status}: ${await response.text()}`);
   }
 
-  const { gpt_response }: DraftResponse = await response.json();
-  return gpt_response.gpt_suggestions.map((suggestion) => ({
+  const { suggestions }: DraftResponse = await response.json();
+  return suggestions.map((suggestion) => ({
+    ...suggestion,
     brawlers: suggestion.brawlers.flatMap((name) => findBrawler(name) ?? []),
-    probability: suggestion.probability,
-    en: suggestion.explanationUSA,
-    es: suggestion.explanationESP,
   }));
 };

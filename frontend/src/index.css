@@ -17,7 +17,6 @@
     /* Light mode — versión diurna del HUD */
     --background: 220 65% 95%;
     --foreground: 250 45% 12%;
-    --paper: 220 65% 95%;
     --ink: 250 45% 10%;
 
     --card: 0 0% 100%;
@@ -66,7 +65,6 @@
        amarillo dorado, acento azul cobalto y rojo equipo. */
     --background: 252 48% 11%;
     --foreground: 45 80% 96%;
-    --paper: 252 48% 14%;
     --ink: 252 60% 6%;
 
     --card: 252 42% 18%;
@@ -169,7 +167,7 @@
     height: 12px;
   }
   ::-webkit-scrollbar-track {
-    background: hsl(var(--paper));
+    background: hsl(var(--background));
   }
   ::-webkit-scrollbar-thumb {
     background: hsl(var(--primary));

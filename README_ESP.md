@@ -61,7 +61,7 @@ API (FastAPI)
    │  Construye el prompt con los ficheros YAML
    │  Pregunta a GPT, que solo puede responder brawlers disponibles
    ▼
-{ gpt_response: { gpt_suggestions: [ { brawlers, probability, explanationESP, explanationUSA } ] } }
+{ suggestions: [ { brawlers, probability, en, es } ] }
 ```
 
 Cada fase se envía a GPT de forma autocontenida: solo recibe lo accionable (mapa, brawlers disponibles, counters relevantes y picks ya realizados).
@@ -98,12 +98,14 @@ Para desbloquear un mapa, añádelo a `maps.yaml` y pon su `status` a `ready` en
 
 ## Desarrollo
 
-Copia `.env.example` como `.env` en `backend/` y `frontend/`, rellena las claves y arranca los dos:
+Copia `.env.example` como `.env` en `backend/` y `frontend/`, rellena la clave de OpenAI y arranca los dos:
 
 ```bash
 uvicorn main:app --reload   # desde backend/, http://localhost:8000
 pnpm dev                    # desde frontend/, http://localhost:8080
 ```
+
+La clave de OpenAI solo está en el backend. Para proteger su saldo, la API acepta al día 50 recomendaciones por IP y 500 en total (`DAILY_LIMIT_PER_IP` y `DAILY_LIMIT`).
 
 Las mismas comprobaciones que ejecuta el CI:
 
@@ -141,16 +143,14 @@ POST /draft
 
 ```json
 {
-  "gpt_response": {
-    "gpt_suggestions": [
-      {
-        "brawlers": ["Maisie", "Stu"],
-        "probability": 75,
-        "explanationUSA": "Stu's mobility fits the lanes and Maisie keeps constant pressure.",
-        "explanationESP": "La movilidad de Stu encaja con el mapa y Maisie aporta presión constante."
-      }
-    ]
-  }
+  "suggestions": [
+    {
+      "brawlers": ["Maisie", "Stu"],
+      "probability": 75,
+      "en": "Stu's mobility fits the lanes and Maisie keeps constant pressure.",
+      "es": "La movilidad de Stu encaja con el mapa y Maisie aporta presión constante."
+    }
+  ]
 }
 ```
 

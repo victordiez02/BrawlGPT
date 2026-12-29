@@ -48,7 +48,11 @@ const Suggestions = ({ state, onApply }: SuggestionsProps) => {
       return (
         <StatusPanel
           icon={<TriangleAlert size={42} className="text-destructive" />}
-          title={t("error_generating_recommendation")}
+          title={
+            state.message.includes("429")
+              ? t("daily_limit_error")
+              : t("error_generating_recommendation")
+          }
           text={state.message}
         />
       );

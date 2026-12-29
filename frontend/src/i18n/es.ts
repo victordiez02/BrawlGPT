@@ -88,6 +88,7 @@ export const es: Translations = {
   this_might_take_a_moment: "Esto puede tardar un momento",
   error_generating_recommendation:
     "Error al buscar la recomendación. Inténtalo de nuevo.",
+  daily_limit_error: "Límite diario alcanzado. Vuelve mañana.",
   best_pick: "Mejor pick",
   best_combination: "Mejores picks",
   win_rate: "Victoria",

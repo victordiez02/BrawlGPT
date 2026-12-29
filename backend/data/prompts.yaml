@@ -27,17 +27,16 @@ intro: |
 
 output: |
   OUTPUT
-  - `gpt_suggestions`: exactly 5 different options, from best to worst.
+  - `suggestions`: exactly 5 different options, from best to worst.
   - `probability`: integer from 0 to 100, the estimated chance of winning the match with
     this option. 50 is an even match; a strong option is well above it.
-  - `explanationUSA` (English) and `explanationESP` (Spanish): 50 words at most. Do not
+  - `en` (English) and `es` (Spanish): 50 words at most. Do not
     repeat the names of the suggested brawlers or the percentage. Plain text, no markdown.
     Write for the player: explain what the option does in this map and against these
     enemies, without mentioning the input, its lists or its fields.
 
 phases:
   - number: 1
-    name: First Pick
     picks_made: 0
     picks_to_make: 1
     map_picks: first_pick
@@ -53,7 +52,6 @@ phases:
       3. Use `categories` only to reason about archetypes.
 
   - number: 2
-    name: 2nd & 3rd Picks
     picks_made: 1
     picks_to_make: 2
     map_picks: other_picks
@@ -72,7 +70,6 @@ phases:
       6. Never suggest the same pair twice. A brawler may appear in several pairs.
 
   - number: 3
-    name: 4th & 5th Picks
     picks_made: 3
     picks_to_make: 2
     map_picks: other_picks
@@ -90,7 +87,6 @@ phases:
       5. Never suggest the same pair twice. A brawler may appear in several pairs.
 
   - number: 4
-    name: Last Pick
     picks_made: 5
     picks_to_make: 1
     map_picks: last_pick

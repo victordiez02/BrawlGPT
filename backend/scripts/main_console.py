@@ -46,8 +46,8 @@ def print_suggestions(suggestions: list[Suggestion]) -> None:
         table.add_row(
             " + ".join(s.brawlers),
             str(s.probability),
-            s.explanationUSA,
-            s.explanationESP,
+            s.en,
+            s.es,
         )
     console.print(table)
 
@@ -59,7 +59,7 @@ def main() -> None:
     console.rule("User")
     console.print(prompt.user, markup=False, highlight=False)
     if Confirm.ask("¿Enviar a GPT?", default=False):
-        print_suggestions(ask_gpt(prompt).gpt_suggestions)
+        print_suggestions(ask_gpt(prompt).suggestions)
 
 
 if __name__ == "__main__":

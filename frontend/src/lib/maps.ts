@@ -13,9 +13,8 @@ export interface GameMap {
   /**
    * ready: tiene datos en el meta del backend (maps.yaml).
    * locked: se ve bloqueado, a falta de datos.
-   * hidden: fuera de la rotación competitiva.
    */
-  status: "ready" | "locked" | "hidden";
+  status: "ready" | "locked";
   mode: GameMode;
 }
 
@@ -36,12 +35,6 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
         status: "ready",
       },
       {
-        name: "Gem Fort",
-        es: "Fuerte de gemas",
-        image: wiki("9/95/Gem_Fort-Map.png"),
-        status: "hidden",
-      },
-      {
         name: "Hard Rock Mine",
         es: "Mina Rocosa",
         image: wiki("b/bf/Hard_Rock_Mine-Map.png"),
@@ -52,18 +45,6 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
         es: "Cueva subterránea",
         image: wiki("2/2b/Undermine-Map.png"),
         status: "ready",
-      },
-      {
-        name: "Last Stop",
-        es: "Última parada",
-        image: wiki("e/ea/Last_Stop-Map.png"),
-        status: "hidden",
-      },
-      {
-        name: "Crystal Arcade",
-        es: "Arcade de cristal",
-        image: wiki("0/06/Crystal_Arcade-Map.png"),
-        status: "hidden",
       },
     ],
   },
@@ -90,44 +71,6 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
         es: "Pinball",
         image: wiki("e/e9/Pinball_Dreams-Map.png"),
         status: "ready",
-      },
-      {
-        name: "Triple Dribble",
-        es: "Triple drible",
-        image: wiki("e/e9/Triple_Dribble-Map.png"),
-        status: "hidden",
-      },
-    ],
-  },
-  {
-    name: "Bounty",
-    es: "Caza Estelar",
-    icon: "https://cdn.brawlify.com/game-modes/regular/48000003.png",
-    banner: wiki("9/9e/Canyon-Environment.png"),
-    maps: [
-      {
-        name: "Layer Cake",
-        es: "Crimen Organizado",
-        image: wiki("a/af/Layer_Cake-Map.png"),
-        status: "hidden",
-      },
-      {
-        name: "Hideout",
-        es: "Escondite",
-        image: wiki("9/9d/Hideout-Map.png"),
-        status: "hidden",
-      },
-      {
-        name: "Dry Season",
-        es: "Sequía Sanguinaria",
-        image: wiki("3/3c/Dry_Season-Map.png"),
-        status: "hidden",
-      },
-      {
-        name: "Shooting Star",
-        es: "Tiroteo Estelar",
-        image: wiki("5/51/Shooting_Star-Map.png"),
-        status: "hidden",
       },
     ],
   },
@@ -202,12 +145,6 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
     banner: wiki("1/1c/Skatepark-Environment.png"),
     maps: [
       {
-        name: "Ring of Fire",
-        es: "Pista ardiente",
-        image: wiki("7/7a/Ring_of_Fire-Map.png"),
-        status: "hidden",
-      },
-      {
         name: "Open Business",
         es: "Campo Abierto",
         image: wiki("2/22/Open_Business-Map.png"),
@@ -229,15 +166,11 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
   },
 ];
 
-export const allGameMaps: GameMap[] = MODES.flatMap(({ maps, ...mode }) =>
-  maps.map((map) => ({ ...map, mode })),
+export const gameModes: GameMode[] = MODES;
+
+export const gameMaps: GameMap[] = MODES.flatMap((mode) =>
+  mode.maps.map((map) => ({ ...map, mode })),
 );
-
-/** Mapas que se enseñan en la app. */
-export const gameMaps = allGameMaps.filter((map) => map.status !== "hidden");
-
-/** Modos con algún mapa visible. */
-export const gameModes = [...new Set(gameMaps.map((map) => map.mode))];
 
 /** Nombre de un mapa o de un modo en el idioma activo. */
 export const localName = (
