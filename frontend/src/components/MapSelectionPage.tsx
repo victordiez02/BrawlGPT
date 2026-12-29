@@ -6,9 +6,10 @@ import {
   getModeIcon,
   getTranslatedMode,
   getLocalizedMapName,
+  isMapUnlocked,
   PLACEHOLDER_IMAGE,
 } from "@/lib/maps";
-import { Search } from "lucide-react";
+import { Lock, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 
@@ -129,7 +130,8 @@ const MapSelectionPage: React.FC<MapSelectionPageProps> = ({ onSelectMap }) => {
             type="button"
             key={map.id}
             onClick={() => onSelectMap(map)}
-            className="glass-panel cursor-pointer overflow-hidden text-left transition-all hover:-translate-y-1 hover:shadow-sticker-lg"
+            disabled={!isMapUnlocked(map)}
+            className="glass-panel cursor-pointer overflow-hidden text-left transition-all enabled:hover:-translate-y-1 enabled:hover:shadow-sticker-lg disabled:cursor-not-allowed disabled:opacity-60 disabled:grayscale"
           >
             <div className="relative flex h-48 items-center justify-center overflow-hidden">
               <img
@@ -145,6 +147,14 @@ const MapSelectionPage: React.FC<MapSelectionPageProps> = ({ onSelectMap }) => {
                   className="h-6 w-6"
                 />
               </div>
+              {!isMapUnlocked(map) && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white">
+                  <Lock size={32} className="mb-1" />
+                  <span className="font-brawl text-sm uppercase tracking-wider">
+                    {t("locked")}
+                  </span>
+                </div>
+              )}
             </div>
             <div className="border-t-2 border-foreground bg-card p-3">
               <p className="font-display text-lg font-medium">

@@ -277,6 +277,23 @@ export const gameMaps: GameMap[] = allGameMaps.filter(
   (map) => !excludedMapIds.includes(map.id),
 );
 
+// Mapas con datos en el meta del backend (backend/data/meta/<versión>/meta.json).
+// El resto se muestran bloqueados: al añadir datos de un mapa, añádelo aquí.
+const mapsWithData = new Set([
+  "Hard Rock Mine",
+  "Undermine",
+  "Double Swoosh",
+  "Center Stage",
+  "Pinball Dreams",
+  "Sneaky Fields",
+  "Dueling Beetles",
+  "Parallel Plays",
+  "Open Business",
+]);
+
+export const isMapUnlocked = (map: GameMap): boolean =>
+  mapsWithData.has(map.name);
+
 export function getGameModeByName(modeName: string): GameMode | undefined {
   return gameModes.find(
     (mode) => mode.name === modeName || mode.translatedName === modeName,
