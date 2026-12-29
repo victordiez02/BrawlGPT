@@ -17,12 +17,12 @@ Asistente de drafts para Brawl Stars competitivo con recomendaciones generadas p
 
 
 <p align="center">
-  <img src="https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white" />
+  <img src="https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white" />
   <img src="https://img.shields.io/badge/Vite-5-646cff?logo=vite&logoColor=white" />
   <img src="https://img.shields.io/badge/Tailwind-3-38bdf8?logo=tailwindcss&logoColor=white" />
   <img src="https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white" />
-  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white" />
+  <img src="https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white" />
   <img src="https://img.shields.io/badge/OpenAI-GPT--6%20Luna-412991" />
 </p>
 
@@ -41,12 +41,12 @@ Está formado por dos piezas independientes:
 
 <table>
   <tr>
-    <td><img src="frontend/public/resources/demos/Demo1.png" alt="Landing" /></td>
-    <td><img src="frontend/public/resources/demos/Demo2.png" alt="Draft en progreso" /></td>
+    <td><img src="docs/demos/Demo1.png" alt="Landing" /></td>
+    <td><img src="docs/demos/Demo2.png" alt="Draft en progreso" /></td>
   </tr>
   <tr>
-    <td><img src="frontend/public/resources/demos/Demo3.png" alt="Recomendaciones IA" /></td>
-    <td><img src="frontend/public/resources/demos/Demo4.png" alt="Selección de brawlers" /></td>
+    <td><img src="docs/demos/Demo3.png" alt="Recomendaciones IA" /></td>
+    <td><img src="docs/demos/Demo4.png" alt="Selección de brawlers" /></td>
   </tr>
 </table>
 
@@ -54,14 +54,14 @@ Está formado por dos piezas independientes:
 
 ```
 Frontend (React)
-   │  POST /draft { phase, map, team, banned, picks }
+   │  POST /draft { selected_map, banned_brawlers, picks }
    ▼
 API (FastAPI)
-   │  build_user_message()        → JSON con el estado mínimo del draft
-   │  build_system_instruction()  → reglas específicas de la fase (1-4)
-   │  call_gpt()                  → llamada con esquema JSON estricto
+   │  Deduce la fase y los equipos a partir de los picks
+   │  Construye el prompt con los ficheros YAML
+   │  Pregunta a GPT, que solo puede responder brawlers disponibles
    ▼
-{ gpt_suggestions: [ { brawlers, probability, explanationESP, explanationUSA } ] }
+{ gpt_response: { gpt_suggestions: [ { brawlers, probability, explanationESP, explanationUSA } ] } }
 ```
 
 Cada fase se envía a GPT de forma autocontenida: solo recibe lo accionable (mapa, brawlers disponibles, counters relevantes y picks ya realizados).
@@ -74,20 +74,36 @@ brawlgpt/
 └── backend/    FastAPI + Pydantic v2 + OpenAI GPT
 ```
 
-Cada subproyecto tiene su propio README con detalles técnicos y de despliegue:
+### Prompts y datos del juego
 
-- [frontend/README.md](frontend/README.md)
-- [backend/README.md](backend/README.md)
+Todo lo que lee GPT está en ficheros YAML dentro de `backend/data/`, para poder revisarlo y editarlo sin tocar código:
+
+| Fichero | Contenido |
+| --- | --- |
+| `prompts.yaml` | Las instrucciones: una introducción común, un prompt por fase y las reglas de salida |
+| `meta/<versión>/brawlers.yaml` | Categorías, y tier y counters de cada brawler |
+| `meta/<versión>/maps.yaml` | Picks recomendados y estrategia de cada mapa |
+
+Para leer el prompt exacto de cualquier draft (y enviarlo, si quieres), ejecuta `python -m scripts.main_console` desde `backend/`.
+
+Para desbloquear un mapa, añádelo a `maps.yaml` y pon su `status` a `ready` en `frontend/src/lib/maps.ts`. Los tests comprueban que ambos lados coinciden.
 
 ## Stack
 
 | Capa     | Tecnologías                                              |
 | -------- | -------------------------------------------------------- |
-| Frontend | React 18, TypeScript, Vite, Tailwind, shadcn/ui, i18next |
+| Frontend | React 19, TypeScript, Vite, Tailwind, shadcn/ui, i18next |
 | API      | Python 3.11, FastAPI, Pydantic v2, openai (GPT-6 Luna)   |
-| Deploy   | Render (frontend estático + API en contenedor)           |
+| Deploy   | Vercel (frontend) + Google Cloud Run (API en contenedor) |
 
 ## Desarrollo
+
+Copia `.env.example` como `.env` en `backend/` y `frontend/`, rellena las claves y arranca los dos:
+
+```bash
+uvicorn main:app --reload   # desde backend/, http://localhost:8000
+pnpm dev                    # desde frontend/, http://localhost:8080
+```
 
 Las mismas comprobaciones que ejecuta el CI:
 
@@ -117,24 +133,24 @@ GitHub Actions las lanza en cada pull request y en cada push a `main` (ver `.git
 ```http
 POST /draft
 {
-  "phase": 2,
   "selected_map": "Hard Rock Mine",
   "banned_brawlers": ["Spike", "Crow", "Rico"],
-  "team": "blue",
   "picks": ["Brock"]
 }
 ```
 
 ```json
 {
-  "gpt_suggestions": [
-    {
-      "brawlers": "Maisie + Stu",
-      "probability": 75,
-      "explanationUSA": "Stu's mobility fits the lanes and Maisie keeps constant pressure.",
-      "explanationESP": "La movilidad de Stu encaja con el mapa y Maisie aporta presión constante."
-    }
-  ]
+  "gpt_response": {
+    "gpt_suggestions": [
+      {
+        "brawlers": ["Maisie", "Stu"],
+        "probability": 75,
+        "explanationUSA": "Stu's mobility fits the lanes and Maisie keeps constant pressure.",
+        "explanationESP": "La movilidad de Stu encaja con el mapa y Maisie aporta presión constante."
+      }
+    ]
+  }
 }
 ```
 
