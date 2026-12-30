@@ -7,12 +7,14 @@ import type { SuggestionsState } from "@/hooks/useSuggestions";
 import { useThinkingSteps } from "@/hooks/useThinkingSteps";
 import type { Suggestion } from "@/lib/api";
 import type { Brawler } from "@/lib/brawlers";
+import { TITLE_CIRCUIT } from "@/lib/circuits";
 import { PHASE_TURNS, type Picks } from "@/lib/draft";
 import { showPlaceholder } from "@/lib/images";
 import type { GameMap } from "@/lib/maps";
 import { cn } from "@/lib/utils";
 import AiAvatar from "./AiAvatar";
 import AiThinking from "./AiThinking";
+import CircuitLine from "./CircuitLine";
 
 interface SuggestionsProps {
   state: SuggestionsState;
@@ -68,6 +70,13 @@ const Suggestions = ({
       {/* Por encima de la onda que lanza la calavera al pensar. */}
       <div className="bar relative z-10 flex items-center justify-between gap-3 rounded-t-[9px] px-4 py-3">
         <h2 className="text-lg">{t("ai_recommendations")}</h2>
+        {/* Sobre la barra negra, el cable va en gris. */}
+        <CircuitLine
+          drawing={TITLE_CIRCUIT}
+          isBusy={isLoading}
+          isAlert={mood === "angry"}
+          className="ml-auto hidden h-4 w-11 shrink-0 text-steel sm:block"
+        />
         <ol className="flex gap-1">
           {PHASE_TURNS.map((turns, i) => (
             <li

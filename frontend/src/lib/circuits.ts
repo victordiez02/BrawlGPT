@@ -26,3 +26,37 @@ export const LINE_LOGO_TRACES: Trace[] = [
   { wire: "M110 73V56L106 52V41", node: [106, 40] },
   { wire: "M350 27V44L354 48V61", node: [354, 62] },
 ];
+
+/** Un dibujo suelto, para ponerlo en la página con su propio SVG. */
+export interface CircuitDrawing {
+  viewBox: string;
+  /** Grosor del cable. */
+  width: number;
+  traces: Trace[];
+}
+
+/** Del título del panel de la IA a sus fases. */
+export const TITLE_CIRCUIT: CircuitDrawing = {
+  viewBox: "0 0 44 16",
+  width: 5,
+  traces: [{ wire: "M3 11H16L23 5H37", node: [39, 5] }],
+};
+
+/** Las dos esquinas de la casilla que rellena la IA. */
+export const CORNER_TOP_CIRCUIT: CircuitDrawing = {
+  viewBox: "0 0 40 32",
+  width: 5,
+  traces: [{ wire: "M0 9H12L21 18H28", node: [31, 18] }],
+};
+export const CORNER_BOTTOM_CIRCUIT: CircuitDrawing = {
+  viewBox: "0 0 40 32",
+  width: 5,
+  traces: [{ wire: "M40 23H28L19 14H12", node: [9, 14] }],
+};
+
+/** De un paso de la portada al siguiente. */
+export const STEP_CIRCUIT: CircuitDrawing = {
+  viewBox: "0 0 32 24",
+  width: 5,
+  traces: [{ wire: "M3 17H10L19 7H24", node: [27, 7] }],
+};
