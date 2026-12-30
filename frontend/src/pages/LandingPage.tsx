@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import Logo from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { findBrawler } from "@/lib/brawlers";
 import { cn } from "@/lib/utils";
@@ -24,14 +25,7 @@ const LandingPage = () => {
       <main className="flex flex-1 flex-col">
         <section className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-x-6 px-5 pt-6 lg:grid-cols-[1fr_1.1fr]">
           <div className="flex flex-col items-center text-center lg:pb-14">
-            <motion.img
-              src="/logo.svg"
-              alt="BrawlGPT"
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: "spring", bounce: 0.5, duration: 0.7 }}
-              className="w-full max-w-xs sm:max-w-md lg:max-w-sm xl:max-w-md"
-            />
+            <Logo className="w-full max-w-xs sm:max-w-md lg:max-w-sm xl:max-w-md" />
             {/* Dos líneas en escalera e inclinadas, como los carteles del juego. */}
             <h1 className="mt-5 -rotate-3 text-[clamp(2.1rem,9vw,4rem)] lg:text-[clamp(3rem,4.7vw,4.25rem)]">
               <span className="block sm:-translate-x-8">

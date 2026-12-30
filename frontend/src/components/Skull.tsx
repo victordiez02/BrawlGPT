@@ -1,8 +1,17 @@
 import { motion, type TargetAndTransition } from "motion/react";
+import { cn } from "@/lib/utils";
 
 const INK = "hsl(var(--ink))";
 const BONE = "hsl(var(--primary))";
 const CIRCUITS = ["M18 34H31L38 27H42", "M82 34H69L62 27H58", "M50 13V20"];
+/** Destellos que saltan a su alrededor cuando se pone contenta. */
+const STARS = [
+  [2, 20],
+  [98, 16],
+  [103, 68],
+  [-3, 72],
+  [50, -5],
+];
 
 interface Pose {
   head?: TargetAndTransition;
@@ -20,10 +29,37 @@ const loop = (duration: number) => ({
 });
 
 const POSES = {
-  /** Mira alrededor, tranquila. */
+  /** Flota y mira a los lados, parándose a cada uno. */
   idle: {
-    eyes: { x: [0, -4, -4, 4, 4, 0], transition: loop(5) },
+    head: { y: [0, -3, 0], rotate: [-2, 2, -2], transition: loop(4.5) },
+    eyes: {
+      x: [0, 0, -4, -4, 0, 0, 4, 4, 0],
+      transition: loop(7),
+    },
     frown: -30,
+  },
+  /** Ya tiene los picks: contenta, mirando de vez en cuando hacia ellos. */
+  found: {
+    head: { y: [0, -3, 0], transition: loop(3.5) },
+    eyes: { y: [0, 0, 4, 4, 0, 0], transition: loop(5) },
+    frown: -45,
+  },
+  /** Han elegido una de sus opciones: salta de alegría. */
+  happy: {
+    head: {
+      y: [0, -12, 0, -7, 0],
+      rotate: [0, -10, 10, -4, 0],
+      transition: { duration: 1, ease: "easeInOut" },
+    },
+    frown: -50,
+    jaw: { y: 7 },
+  },
+  /** Algo ha fallado: cabizbaja. */
+  worried: {
+    head: { y: 2, rotate: [4, 7, 4], transition: loop(4) },
+    eyes: { y: 3 },
+    frown: -55,
+    jaw: { y: 3 },
   },
   /** Lee de lado a lado, bajando de línea. */
   read: {
@@ -71,6 +107,9 @@ const POSES = {
 
 export type SkullMood = keyof typeof POSES;
 
+/** Los estados en los que no está pensando. */
+const RESTING: SkullMood[] = ["idle", "found", "worried"];
+
 interface SkullProps {
   mood: SkullMood;
   className?: string;
@@ -80,6 +119,7 @@ interface SkullProps {
 const Skull = ({ mood, className }: SkullProps) => {
   const { head = {}, eyes = {}, frown = 0, jaw = {} }: Pose = POSES[mood];
   const rest = { x: 0, y: 0, rotate: 0, scale: 1 };
+  const isResting = RESTING.includes(mood);
 
   return (
     <svg
@@ -106,18 +146,25 @@ const Skull = ({ mood, className }: SkullProps) => {
           strokeWidth={6}
         />
 
+        {/* La corriente avanza sin parar hacia dentro: despacio en reposo,
+            rápida y brillante al pensar. */}
         <g fill="none" strokeWidth={3.6}>
           {CIRCUITS.map((d) => (
             <g key={d}>
               <path d={d} stroke={INK} />
-              {mood !== "idle" && (
-                <path
-                  d={d}
-                  pathLength={100}
-                  strokeDasharray="30 170"
-                  className="animate-spark stroke-ai"
-                />
-              )}
+              <path
+                d={d}
+                pathLength={100}
+                strokeDasharray={isResting ? "22 28" : "30 20"}
+                strokeWidth={isResting ? 3.6 : 4.8}
+                strokeLinecap="butt"
+                className={cn(
+                  "animate-spark stroke-ai",
+                  isResting
+                    ? "[animation-duration:6s]"
+                    : "drop-shadow-[0_0_3px_hsl(var(--ai))] [animation-duration:0.5s]",
+                )}
+              />
             </g>
           ))}
         </g>
@@ -130,21 +177,55 @@ const Skull = ({ mood, className }: SkullProps) => {
           <path d="M50 63L55 72H45Z" stroke={INK} strokeWidth={2} />
         </g>
 
-        {[32, 68].map((cx) => (
-          <motion.circle
-            key={cx}
-            cx={cx}
-            cy={57}
-            r={4}
-            className="fill-ai"
-            animate={{ ...rest, ...eyes }}
-          />
-        ))}
+        {[32, 68].map((cx) =>
+          mood === "happy" ? (
+            // Ojos cerrados de alegría: ^ ^
+            <path
+              key={cx}
+              d={`M${cx - 6} 60Q${cx} 49 ${cx + 6} 60`}
+              fill="none"
+              strokeWidth={4.5}
+              className="stroke-ai"
+            />
+          ) : (
+            // El parpadeo va por fuera para no pisar el movimiento de la mirada.
+            <g
+              key={cx}
+              className={cn(
+                isResting &&
+                  "origin-center animate-blink [transform-box:fill-box]",
+              )}
+            >
+              <motion.circle
+                cx={cx}
+                cy={57}
+                r={4}
+                className="fill-ai"
+                animate={{ ...rest, ...eyes }}
+              />
+            </g>
+          ),
+        )}
         <g stroke={INK} strokeWidth={6}>
           <motion.path d="M35 39L45 46" animate={{ rotate: frown }} />
           <motion.path d="M65 39L55 46" animate={{ rotate: -frown }} />
         </g>
       </motion.g>
+
+      {mood === "happy" &&
+        STARS.map(([x, y], i) => (
+          <g key={i} transform={`translate(${x} ${y})`}>
+            <motion.path
+              d="M0 -9Q1.5 -1.5 9 0Q1.5 1.5 0 9Q-1.5 1.5 -9 0Q-1.5 -1.5 0 -9Z"
+              className={i % 2 ? "fill-ai" : "fill-primary"}
+              stroke={INK}
+              strokeWidth={2.5}
+              initial={{ scale: 0, rotate: 0 }}
+              animate={{ scale: [0, 1.3, 0], rotate: 90 }}
+              transition={{ duration: 0.8, delay: i * 0.08 }}
+            />
+          </g>
+        ))}
 
       {mood === "idea" && (
         <motion.g

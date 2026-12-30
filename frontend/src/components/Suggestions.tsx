@@ -1,16 +1,18 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Sparkles, TriangleAlert } from "lucide-react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import type { SuggestionsState } from "@/hooks/useSuggestions";
+import { useThinkingSteps } from "@/hooks/useThinkingSteps";
 import type { Suggestion } from "@/lib/api";
 import type { Brawler } from "@/lib/brawlers";
 import { PHASE_TURNS, type Picks } from "@/lib/draft";
 import { showPlaceholder } from "@/lib/images";
 import type { GameMap } from "@/lib/maps";
 import { cn } from "@/lib/utils";
+import AiAvatar from "./AiAvatar";
 import AiThinking from "./AiThinking";
-import Skull from "./Skull";
 
 interface SuggestionsProps {
   state: SuggestionsState;
@@ -22,8 +24,11 @@ interface SuggestionsProps {
   /** Por qué no se puede pedir una recomendación. */
   hint: string;
   onRequest: () => void;
-  onApply: (suggestion: Suggestion) => void;
+  /** Devuelve si la opción ha podido llevarse al draft. */
+  onApply: (suggestion: Suggestion) => boolean;
 }
+
+const CHEER_MS = 1400;
 
 /** Panel de la IA: el botón para pedir recomendaciones y su resultado. */
 const Suggestions = ({
@@ -37,7 +42,30 @@ const Suggestions = ({
   onApply,
 }: SuggestionsProps) => {
   const { t } = useTranslation();
+  const { steps, current } = useThinkingSteps(state, map, picks, bans);
   const isLoading = state.status === "loading";
+  const [cheers, setCheers] = useState({ count: 0, isActive: false });
+  useEffect(() => {
+    if (!cheers.isActive) return;
+    const timer = setTimeout(
+      () => setCheers(({ count }) => ({ count, isActive: false })),
+      CHEER_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [cheers]);
+
+  const apply = (suggestion: Suggestion) => {
+    if (!onApply(suggestion)) return;
+    setCheers(({ count }) => ({ count: count + 1, isActive: true }));
+  };
+  // Con los picks delante, la calavera se hace a un lado para dejarles sitio.
+  const isCompact = state.status === "ready";
+  const mood = {
+    idle: "idle",
+    loading: steps[current].mood,
+    error: "worried",
+    ready: cheers.isActive ? "happy" : "found",
+  } as const;
 
   return (
     <section
@@ -48,7 +76,8 @@ const Suggestions = ({
           "!shadow-[0_0_0_3px_hsl(var(--ai)),0_0_40px_hsl(var(--ai)/0.6)]",
       )}
     >
-      <div className="bar flex items-center justify-between gap-3 px-4 py-3">
+      {/* Por encima de la onda que lanza la calavera al pensar. */}
+      <div className="bar relative z-10 flex items-center justify-between gap-3 px-4 py-3">
         <h2 className="text-lg">{t("ai_recommendations")}</h2>
         <ol className="flex gap-1">
           {PHASE_TURNS.map((turns, i) => (
@@ -73,47 +102,82 @@ const Suggestions = ({
       <div
         aria-live="polite"
         aria-busy={isLoading}
-        className="min-h-0 space-y-4 p-4 lg:overflow-y-auto"
+        className="flex min-h-0 flex-col"
       >
-        {isLoading ? (
-          <AiThinking map={map} picks={picks} bans={bans} />
-        ) : (
-          <>
-            <Button
-              onClick={onRequest}
-              disabled={phase === 0}
-              variant="primary"
-              size="lg"
-              className="w-full"
-            >
-              <Sparkles />
-              {t(phase ? `recommend_phase_${phase}` : "recommend")}
-            </Button>
-            {phase === 0 && <p className="text-center text-sm">{hint}</p>}
-          </>
-        )}
+        {/* La calavera es siempre la misma: cambia de tamaño y de sitio. */}
+        <div
+          className={cn(
+            "flex shrink-0 items-center gap-3 p-4",
+            !isCompact && "flex-col",
+          )}
+        >
+          <motion.div
+            layout
+            transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
+            className={cn(
+              "shrink-0",
+              isCompact ? "size-20" : "size-28 lg:size-36",
+            )}
+          >
+            <AiAvatar
+              mood={mood[state.status]}
+              isThinking={isLoading}
+              cheers={cheers.count}
+              className="size-full"
+            />
+          </motion.div>
 
-        {state.status === "idle" && (
-          <div className="flex items-center gap-4">
-            <Skull mood="idle" className="w-16 shrink-0" />
-            <p className="text-sm text-muted-foreground">{t("ai_idle")}</p>
-          </div>
-        )}
-        {state.status === "error" && (
-          <p className="flex gap-2.5 rounded-md bg-muted p-3 text-sm">
-            <TriangleAlert className="size-5 shrink-0 text-destructive" />
-            {state.message.includes("429")
-              ? t("daily_limit_error")
-              : t("recommendation_error")}
-          </p>
-        )}
-        {state.status === "ready" && (
-          <>
-            <p className="text-sm text-muted-foreground">
-              {t("apply_hint", { phase: state.phase })}
-            </p>
-            {/* En móvil se pasan de lado, para no alejar la lista de brawlers. */}
-            <ol className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:p-0">
+          {!isLoading && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={cn(
+                "flex flex-col items-center gap-3",
+                isCompact ? "min-w-0 flex-1 gap-2" : "w-full",
+              )}
+            >
+              {state.status === "idle" && (
+                <p className="max-w-xs text-balance text-center text-sm text-muted-foreground">
+                  {t("ai_idle")}
+                </p>
+              )}
+              {state.status === "error" && (
+                <p className="flex gap-2.5 rounded-md bg-muted p-3 text-sm">
+                  <TriangleAlert className="size-5 shrink-0 text-destructive" />
+                  {state.message.includes("429")
+                    ? t("daily_limit_error")
+                    : t("recommendation_error")}
+                </p>
+              )}
+              <Button
+                onClick={onRequest}
+                disabled={phase === 0}
+                variant="primary"
+                size="lg"
+                className={cn(
+                  "w-full",
+                  isCompact && "h-11 px-2 text-sm sm:text-base [&_svg]:size-5",
+                )}
+              >
+                <Sparkles />
+                {t(phase ? `recommend_phase_${phase}` : "recommend")}
+              </Button>
+              {state.status === "ready" ? (
+                <p className="text-center text-xs text-muted-foreground">
+                  {phase ? t("apply_hint", { phase: state.phase }) : hint}
+                </p>
+              ) : (
+                phase === 0 && <p className="text-center text-sm">{hint}</p>
+              )}
+            </motion.div>
+          )}
+        </div>
+
+        <div className="min-h-0 px-4 pb-4 empty:hidden lg:overflow-y-auto">
+          {isLoading && <AiThinking steps={steps} current={current} />}
+          {state.status === "ready" && (
+            // En móvil se pasan de lado, para no alejar la lista de brawlers.
+            <ol className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 py-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
               {state.suggestions.map((suggestion, rank) => (
                 <motion.li
                   key={rank}
@@ -133,13 +197,13 @@ const Suggestions = ({
                     isApplied={PHASE_TURNS[state.phase - 1].every(
                       (turn, i) => picks[turn] === suggestion.brawlers[i],
                     )}
-                    onClick={() => onApply(suggestion)}
+                    onClick={() => apply(suggestion)}
                   />
                 </motion.li>
               ))}
             </ol>
-          </>
-        )}
+          )}
+        </div>
       </div>
     </section>
   );

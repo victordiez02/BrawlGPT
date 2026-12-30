@@ -28,10 +28,17 @@ const config: Config = {
       keyframes: {
         // Tira de 9 retratos (el último repite el primero) que gira sin fin.
         reel: { to: { transform: "translateY(-800%)" } },
-        // Chispa que recorre los circuitos de la calavera.
-        spark: {
-          from: { strokeDashoffset: "30" },
-          to: { strokeDashoffset: "-110" },
+        // Corriente que recorre los circuitos de la calavera.
+        spark: { to: { strokeDashoffset: "-100" } },
+        // Parpadeo de la calavera cuando no está pensando.
+        blink: {
+          "0%, 92%, 100%": { transform: "scaleY(1)" },
+          "95%": { transform: "scaleY(0.1)" },
+        },
+        // Resplandor suave de la IA en reposo.
+        halo: {
+          "0%, 100%": { opacity: "0.15" },
+          "50%": { opacity: "0.4" },
         },
         breathe: { "50%": { transform: "scale(1.012, 0.985)" } },
         consider: {
@@ -41,7 +48,9 @@ const config: Config = {
       },
       animation: {
         reel: "reel 1.1s linear infinite",
-        spark: "spark 0.8s linear infinite",
+        spark: "spark 1s linear infinite",
+        blink: "blink 4.5s ease-in-out infinite",
+        halo: "halo 4s ease-in-out infinite",
         breathe: "breathe 2.6s ease-in-out infinite",
         consider: "consider 1.6s linear infinite",
       },

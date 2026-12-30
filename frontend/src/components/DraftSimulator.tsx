@@ -120,17 +120,18 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
   };
 
   const applySuggestion = ({ brawlers }: Suggestion) => {
-    if (ai.state.status !== "ready") return;
+    if (ai.state.status !== "ready") return false;
     const turns = PHASE_TURNS[ai.state.phase - 1];
     // El draft puede haber cambiado desde que se pidió la recomendación.
     const otherPicks = placePicks(picks, turns, []);
     if (brawlers.some((b) => bans.includes(b) || otherPicks.includes(b))) {
       toast.error(t("recommendation_unavailable"));
-      return;
+      return false;
     }
     updatePicks(placePicks(picks, turns, brawlers));
     if (turns.includes(LAST_TURN)) setShowCompletion(true);
     boardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return true;
   };
 
   const showGrid = (mode: ClickMode) => {
