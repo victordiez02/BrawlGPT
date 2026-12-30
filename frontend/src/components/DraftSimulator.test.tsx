@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Toaster } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -165,6 +172,22 @@ describe("DraftSimulator", () => {
 
     expect(view.team("Blue Team")).toEqual(["Shelly", "Poco", "Rosa"]);
     expect(view.team("Red Team")).toEqual(["Brock", "Nita", "Bull"]);
+  });
+
+  it("filters the brawlers by name and brings them back", async () => {
+    const view = setup();
+    const search = screen.getByPlaceholderText("Search brawlers...");
+    const titles = () =>
+      within(screen.getByRole("region", { name: "Brawlers" }))
+        .getAllByRole("heading")
+        .map((heading) => heading.textContent);
+
+    await view.user.type(search, "shel");
+
+    // Comunes y raros comparten fila; el título solo nombra lo que queda.
+    await waitFor(() => expect(titles()).toEqual(["Common"]));
+    await view.user.clear(search);
+    await waitFor(() => expect(titles()[0]).toBe("CommonRare"));
   });
 
   it("bans and unbans with the right button", async () => {

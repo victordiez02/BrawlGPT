@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { motion } from "motion/react";
 import Footer from "./Footer";
 import Header from "./Header";
 
@@ -12,12 +13,14 @@ interface LayoutProps {
 const Layout = ({ children, view }: LayoutProps) => (
   <div className="flex h-dvh flex-col overflow-hidden">
     <Header />
-    <main
+    <motion.main
       key={view}
+      // Para que las animaciones de dentro cuenten con lo desplazado.
+      layoutScroll
       className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
     >
       {children}
-    </main>
+    </motion.main>
     <Footer />
   </div>
 );

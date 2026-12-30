@@ -1,6 +1,7 @@
-import { type Ref, useState } from "react";
+import { type Ref, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Ban, MousePointerClick } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { Segmented } from "@/components/ui/segmented";
 import { Brawler, RARITIES, type Rarity, searchBrawlers } from "@/lib/brawlers";
 import type { Team } from "@/lib/draft";
@@ -14,6 +15,15 @@ type SortOrder = (typeof SORT_ORDERS)[number];
 // Común solo tiene a Shelly: va en la misma fila que Raro, para no gastar una.
 const [common, rare, ...others] = RARITIES;
 const ROWS: Rarity[][] = [[common, rare], ...others.map((rarity) => [rarity])];
+
+/** Cómo entran, salen y se recolocan al filtrar u ordenar. */
+const APPEAR = {
+  layout: "position" as const,
+  initial: { opacity: 0, scale: 0.5 },
+  animate: { opacity: 1, scale: 1 },
+  exit: { opacity: 0, scale: 0.5, transition: { duration: 0.15 } },
+  transition: { type: "spring" as const, bounce: 0.2, duration: 0.45 },
+};
 
 /** Lo que hace el clic en un brawler. */
 export type ClickMode = "pick" | "ban";
@@ -43,25 +53,70 @@ const BrawlerGrid = ({
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [order, setOrder] = useState<SortOrder>("rarity");
+  const listRef = useRef<HTMLDivElement>(null);
+  /** Lo que queda tras filtrar u ordenar se mira desde el principio. */
+  const showFromTop = <T,>(set: (value: T) => void, value: T) => {
+    listRef.current!.scrollTop = 0;
+    set(value);
+  };
 
   const found = searchBrawlers(searchTerm);
   const direction = order === "name_az" ? 1 : -1;
-  const groups = (
+  const rows =
     order === "rarity"
       ? ROWS.map((row) =>
           found.filter((brawler) => row.includes(brawler.rarity)),
         )
-      : [found.sort((a, b) => direction * a.name.localeCompare(b.name))]
-  )
-    .filter((members) => members.length > 0)
-    .map((members) => ({
-      members,
-      /** Las rarezas que encabezan la fila: ninguna al ordenar por nombre. */
-      rarities:
-        order === "rarity"
-          ? [...new Set(members.map((brawler) => brawler.rarity))]
-          : [],
-    }));
+      : [found.sort((a, b) => direction * a.name.localeCompare(b.name))];
+  // Solo se miden las posiciones cuando cambia lo que se ve, no en cada pick.
+  const view = `${order}:${searchTerm.trim().toLowerCase()}`;
+
+  // Todo en una sola cuadrícula, títulos incluidos: así al filtrar cada cosa se
+  // desliza hasta su sitio, cambie o no de fila.
+  const items = rows.flatMap((members, row) => {
+    if (members.length === 0) return [];
+    const cards = members.map((brawler, i) => (
+      <motion.div
+        key={brawler.name}
+        {...APPEAR}
+        layoutDependency={view}
+        className="relative grid min-w-0 hover:z-10"
+      >
+        <BrawlerCard
+          brawler={brawler}
+          banned={bans.includes(brawler)}
+          team={getTeam(brawler)}
+          banMode={mode === "ban"}
+          // Desordenado, para que no parezca un barrido.
+          scanDelay={isScanning ? -((i * 677) % 1600) : null}
+          onClick={() => (mode === "ban" ? onBan : onPick)(brawler)}
+          onBan={() => onBan(brawler)}
+        />
+      </motion.div>
+    ));
+    if (order !== "rarity") return cards;
+
+    const rarities = [...new Set(members.map((brawler) => brawler.rarity))];
+    const title = (
+      <motion.h3
+        key={`title-${ROWS[row][0]}`}
+        {...APPEAR}
+        layoutDependency={view}
+        className="col-span-full mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 pb-0.5 text-lg first:mt-0"
+      >
+        {rarities.map((rarity) => (
+          <span key={rarity} className="flex items-center gap-2">
+            <span
+              aria-hidden
+              className={`h-5 w-3 -skew-x-6 rounded-sm border-2 ${rarityColor[rarity]}`}
+            />
+            {t(`rarity_${rarity}`)}
+          </span>
+        ))}
+      </motion.h3>
+    );
+    return [title, ...cards];
+  });
 
   return (
     <section
@@ -96,14 +151,14 @@ const BrawlerGrid = ({
         />
         <SearchInput
           value={searchTerm}
-          onChange={setSearchTerm}
+          onChange={(value) => showFromTop(setSearchTerm, value)}
           placeholder={t("search_brawlers")}
           className="order-last w-full sm:order-none sm:w-auto sm:flex-1"
         />
         <Segmented
           label={t("sort_by")}
           value={order}
-          onChange={setOrder}
+          onChange={(value) => showFromTop(setOrder, value)}
           options={SORT_ORDERS.map((value) => ({
             value,
             label: t(`sort_${value}`),
@@ -111,46 +166,23 @@ const BrawlerGrid = ({
         />
       </div>
 
-      <div className="min-h-0 space-y-6 p-4 lg:overflow-y-auto lg:pt-3">
-        {groups.map(({ rarities, members }) => (
-          <div key={rarities.join()}>
-            {rarities.length > 0 && (
-              <h3 className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-lg">
-                {rarities.map((rarity) => (
-                  <span key={rarity} className="flex items-center gap-2">
-                    <span
-                      aria-hidden
-                      className={`h-5 w-3 -skew-x-6 rounded-sm border-2 ${rarityColor[rarity]}`}
-                    />
-                    {t(`rarity_${rarity}`)}
-                  </span>
-                ))}
-              </h3>
-            )}
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2.5">
-              {members.map((brawler, i) => (
-                <BrawlerCard
-                  key={brawler.name}
-                  brawler={brawler}
-                  banned={bans.includes(brawler)}
-                  team={getTeam(brawler)}
-                  banMode={mode === "ban"}
-                  // Desordenado, para que no parezca un barrido.
-                  scanDelay={isScanning ? -((i * 677) % 1600) : null}
-                  onClick={() => (mode === "ban" ? onBan : onPick)(brawler)}
-                  onBan={() => onBan(brawler)}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
+      <motion.div
+        ref={listRef}
+        layoutScroll
+        className="min-h-0 p-4 lg:overflow-y-auto lg:pt-3"
+      >
+        <div className="relative grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2.5">
+          <AnimatePresence initial={false} mode="popLayout">
+            {items}
+          </AnimatePresence>
+        </div>
 
         {found.length === 0 && (
           <p className="py-8 text-center text-muted-foreground">
             {t("no_brawlers_found")}
           </p>
         )}
-      </div>
+      </motion.div>
     </section>
   );
 };
