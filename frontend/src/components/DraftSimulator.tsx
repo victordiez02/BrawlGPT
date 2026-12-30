@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { motion } from "motion/react";
 import { toast } from "sonner";
 import { Segmented } from "@/components/ui/segmented";
+import { useReaction } from "@/hooks/useReaction";
 import { useSuggestions } from "@/hooks/useSuggestions";
 import type { Suggestion } from "@/lib/api";
 import type { Brawler } from "@/lib/brawlers";
@@ -13,6 +14,7 @@ import {
   getPhase,
   getSkippedTurns,
   getTeamTurns,
+  ignoresSuggestions,
   LAST_TURN,
   MAX_BANS,
   PHASE_TURNS,
@@ -52,6 +54,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
   /** Turnos que acaba de rellenar la IA: entran con su propia animación. */
   const [aiTurns, setAiTurns] = useState<number[]>([]);
   const ai = useSuggestions();
+  const reaction = useReaction();
 
   // El último pick cierra el draft: primero se ve entrar. Si el draft cambia
   // antes, ya no se abre nada.
@@ -102,7 +105,22 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
       toast.error(t(turn === -1 ? "draft_full_error" : "last_pick_error"));
       return;
     }
-    updatePicks(placePicks(picks, [turn], [brawler]));
+    const next = placePicks(picks, [turn], [brawler]);
+    updatePicks(next);
+
+    // Elegir otra cosa justo donde había recomendado le sienta mal.
+    const { state } = ai;
+    if (
+      state.status === "ready" &&
+      PHASE_TURNS[state.phase - 1].includes(turn) &&
+      ignoresSuggestions(
+        next,
+        state.phase,
+        state.suggestions.map((suggestion) => suggestion.brawlers),
+      )
+    ) {
+      reaction.react("angry");
+    }
   };
 
   const toggleBan = (brawler: Brawler) => {
@@ -291,6 +309,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
               hint={getHint()}
               onRequest={() => ai.request(phase, map, picks, bans)}
               onApply={applySuggestion}
+              reaction={reaction}
             />
           </div>
           <BrawlerGrid

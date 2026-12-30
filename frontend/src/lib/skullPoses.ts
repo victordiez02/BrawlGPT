@@ -57,6 +57,16 @@ const POSES = {
     frown: 22,
     jaw: { y: -1.5 },
   },
+  /** No le han hecho caso: se enfada de verdad. */
+  angry: {
+    head: {
+      x: [0, -7, 7, -6, 6, -3, 3, 0],
+      transition: { duration: 0.8, ease: "easeInOut" },
+    },
+    eyes: { scaleY: 0.55 },
+    frown: 30,
+    jaw: { y: [0, 3, 0, 3, 0], transition: loop(0.4) },
+  },
   /** Algo ha fallado: cabizbaja. */
   worried: {
     head: { y: 2, rotate: [4, 7, 4], transition: loop(4) },

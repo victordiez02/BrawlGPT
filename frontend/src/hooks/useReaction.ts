@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 /** Lo que dura cada reacción de la calavera. */
-const DURATION = { happy: 1400, annoyed: 1000 };
+const DURATION = { happy: 1400, annoyed: 1000, angry: 1600 };
 
 interface State {
   mood: keyof typeof DURATION | null;

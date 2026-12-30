@@ -11,6 +11,8 @@ const CIRCUITS = [
   { wire: "M82 34H69L62 28H57.5", node: [57.5, 28] },
   { wire: "M50 13V21", node: [50, 21] },
 ];
+/** El símbolo de enfado de los cómics. */
+const VEIN = "M-9 -3Q-3 -3 -3 -9M3 -9Q3 -3 9 -3M9 3Q3 3 3 9M-3 9Q-3 3 -9 3";
 /** Destellos que saltan a su alrededor cuando se pone contenta. */
 const STARS = [
   [2, 20],
@@ -36,11 +38,16 @@ const Skull = ({ mood, beat, className }: SkullProps) => {
   const jaw = useSmoothAnimation(pose.jaw, beat);
   const isResting = RESTING.includes(mood);
   const isHappy = mood === "happy";
+  const isAngry = mood === "angry";
+  // Enfadada, las luces se le ponen rojas.
+  const light = isAngry ? "fill-destructive" : "fill-ai";
+  const current = isAngry ? "stroke-destructive" : "stroke-ai";
 
   return (
     <svg
       viewBox="0 0 100 100"
       aria-hidden
+      data-mood={mood}
       className={className}
       overflow="visible"
       strokeLinecap="round"
@@ -77,7 +84,7 @@ const Skull = ({ mood, beat, className }: SkullProps) => {
               <path
                 d={wire}
                 strokeWidth={2.4}
-                className="stroke-ai opacity-40"
+                className={cn(current, "opacity-40")}
               />
               <path
                 d={wire}
@@ -85,7 +92,8 @@ const Skull = ({ mood, beat, className }: SkullProps) => {
                 strokeDasharray="22 28"
                 strokeWidth={2.4}
                 className={cn(
-                  "animate-spark stroke-ai transition-opacity duration-500 [animation-duration:6s]",
+                  "animate-spark transition-opacity duration-500 [animation-duration:6s]",
+                  current,
                   !isResting && "opacity-0",
                 )}
               />
@@ -95,7 +103,11 @@ const Skull = ({ mood, beat, className }: SkullProps) => {
                 strokeDasharray="30 20"
                 strokeWidth={3}
                 className={cn(
-                  "animate-spark stroke-ai drop-shadow-[0_0_2px_hsl(var(--ai))] transition-opacity duration-500 [animation-duration:0.6s]",
+                  "animate-spark transition-opacity duration-500 [animation-duration:0.6s]",
+                  current,
+                  isAngry
+                    ? "drop-shadow-[0_0_2px_hsl(var(--destructive))]"
+                    : "drop-shadow-[0_0_2px_hsl(var(--ai))]",
                   isResting && "opacity-0",
                 )}
               />
@@ -109,7 +121,7 @@ const Skull = ({ mood, beat, className }: SkullProps) => {
               cx={cx}
               cy={cy}
               r={2.3}
-              className={cn("fill-ai", !isResting && "animate-pulse")}
+              className={cn(light, !isResting && "animate-pulse")}
             />
           </g>
         ))}
@@ -134,7 +146,7 @@ const Skull = ({ mood, beat, className }: SkullProps) => {
                 cx={cx}
                 cy={57}
                 r={4}
-                className="fill-ai"
+                className={light}
                 animate={eyes}
               />
             </g>
@@ -155,6 +167,19 @@ const Skull = ({ mood, beat, className }: SkullProps) => {
           <motion.path d="M65 39L55 46" animate={{ rotate: -frown }} />
         </g>
       </motion.g>
+
+      {isAngry && (
+        <g key={beat} transform="translate(90 14)" fill="none">
+          <motion.g
+            initial={{ scale: 0 }}
+            animate={{ scale: [0, 1.5, 1, 1.35, 1, 1.25, 1] }}
+            transition={{ duration: 1.2 }}
+          >
+            <path d={VEIN} stroke={INK} strokeWidth={9} />
+            <path d={VEIN} className="stroke-destructive" strokeWidth={4.5} />
+          </motion.g>
+        </g>
+      )}
 
       {mood === "happy" &&
         STARS.map(([x, y], i) => (

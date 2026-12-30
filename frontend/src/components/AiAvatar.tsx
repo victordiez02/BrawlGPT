@@ -5,12 +5,18 @@ import type { SkullMood } from "@/lib/skullPoses";
 import { cn } from "@/lib/utils";
 import Skull from "./Skull";
 
-/** El bote del medallón al celebrar. */
+/** El bote del medallón al celebrar y su sacudida al enfadarse. */
 const HOP = {
+  x: 0,
   scale: [1, 1.2, 0.95, 1.08, 1],
   transition: { duration: 0.7 },
 };
-const STILL = { scale: 1 };
+const SHAKE = {
+  x: [0, -7, 7, -6, 6, -3, 3, 0],
+  scale: [1, 1.15, 1.1, 1.12, 1],
+  transition: { duration: 0.8 },
+};
+const STILL = { x: 0, scale: 1 };
 
 interface AiAvatarProps {
   mood: SkullMood;
@@ -31,14 +37,23 @@ const AiAvatar = ({
   className,
 }: AiAvatarProps) => {
   const { t } = useTranslation();
-  const hop = useSmoothAnimation(mood === "happy" ? HOP : STILL, beat);
+  const isAngry = mood === "angry";
+  const hop = useSmoothAnimation(
+    isAngry ? SHAKE : mood === "happy" ? HOP : STILL,
+    beat,
+  );
 
   return (
     <motion.div
       animate={hop}
       className={cn("relative flex items-center justify-center", className)}
     >
-      <span className="absolute inset-0 animate-halo rounded-full bg-ai blur-xl" />
+      <span
+        className={cn(
+          "absolute inset-0 animate-halo rounded-full blur-xl transition-colors",
+          isAngry ? "bg-destructive" : "bg-ai",
+        )}
+      />
       {/* Al pensar se enciende poco a poco: el brillo, el aro y luego la onda. */}
       <span
         className={cn(
@@ -61,11 +76,14 @@ const AiAvatar = ({
         )}
       />
       <span className="absolute inset-1.5 rounded-full border-[3px] bg-muted" />
-      {/* La onda de alegría, que se sale de la tarjeta. */}
-      {mood === "happy" && (
+      {/* La onda de alegría o de enfado, que se sale de la tarjeta. */}
+      {(mood === "happy" || isAngry) && (
         <span
           key={beat}
-          className="pointer-events-none absolute inset-0 animate-ping rounded-full border-4 border-ai [animation-fill-mode:forwards] [animation-iteration-count:1]"
+          className={cn(
+            "pointer-events-none absolute inset-0 animate-ping rounded-full border-4 [animation-fill-mode:forwards] [animation-iteration-count:1]",
+            isAngry ? "border-destructive" : "border-ai",
+          )}
         />
       )}
       <Skull mood={mood} beat={beat} className="relative w-[78%]" />

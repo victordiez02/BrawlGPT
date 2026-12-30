@@ -32,6 +32,8 @@ const setup = () => {
     generate: () =>
       user.click(screen.getByRole("button", { name: /^Recommend/ })),
     apply: async (text: string) => user.click(await screen.findByText(text)),
+    mood: () =>
+      container.querySelector("[data-mood]")!.getAttribute("data-mood"),
   };
 };
 
@@ -191,6 +193,45 @@ describe("DraftSimulator", () => {
     expect(
       dialog.getAllByRole("listitem").map((item) => item.textContent),
     ).toEqual(["Bull", "Poco", "Rosa", "Brock", "Nita", "Shelly"]);
+  });
+
+  it("gets angry when another brawler takes a recommended pick", async () => {
+    const view = setup();
+    await view.generate();
+    await screen.findByText("Why Shelly");
+
+    await view.pick("Bull");
+
+    expect(view.mood()).toBe("angry");
+  });
+
+  it("is fine with a recommended brawler, and with any later pick", async () => {
+    const view = setup();
+    await view.generate();
+    await screen.findByText("Why Shelly");
+
+    await view.pick("Colt");
+    expect(view.mood()).toBe("found");
+
+    // El pick 2 ya no es de los que recomendó.
+    await view.pick("Bull");
+    expect(view.mood()).toBe("found");
+  });
+
+  it("gets angry when two recommended pairs are mixed", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      draftResponse(["Colt", "Bull"], ["Brock", "Nita"]),
+    );
+    const view = setup();
+    await view.pick("Shelly");
+    await view.generate();
+    await screen.findByText("Why Colt + Bull");
+
+    await view.pick("Colt");
+    expect(view.mood()).toBe("found");
+    await view.pick("Brock");
+
+    expect(view.mood()).toBe("angry");
   });
 
   it("shows what the AI is looking at while it thinks", async () => {

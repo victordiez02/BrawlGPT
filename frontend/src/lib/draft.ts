@@ -30,6 +30,22 @@ export const getPhase = (picks: Picks): number =>
     ? 0
     : PHASE_TURNS.findIndex(([first]) => first === picks.indexOf(null)) + 1;
 
+/**
+ * Si en las posiciones de una fase hay algo que no encaja con ninguna de las
+ * opciones recomendadas para ella. Con dos picks, mezclar dos opciones tampoco
+ * vale.
+ */
+export const ignoresSuggestions = (
+  picks: Picks,
+  phase: number,
+  options: Brawler[][],
+): boolean => {
+  const placed = PHASE_TURNS[phase - 1].flatMap((turn) => picks[turn] ?? []);
+  return !options.some((option) =>
+    placed.every((brawler) => option.includes(brawler)),
+  );
+};
+
 /** Copia de los picks con `brawlers` colocados en `turns`. */
 export const placePicks = (
   picks: Picks,

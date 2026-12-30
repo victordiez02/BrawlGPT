@@ -24,6 +24,8 @@ interface SuggestionsProps {
   /** Por qué no se puede pedir una recomendación. */
   hint: string;
   onRequest: () => void;
+  /** La reacción de la calavera, que también provoca lo que pasa en el draft. */
+  reaction: ReturnType<typeof useReaction>;
   /** Devuelve si ha cambiado algún pick del draft. */
   onApply: (suggestion: Suggestion) => boolean;
 }
@@ -37,13 +39,12 @@ const Suggestions = ({
   bans,
   hint,
   onRequest,
+  reaction,
   onApply,
 }: SuggestionsProps) => {
   const { t } = useTranslation();
   const { steps, current } = useThinkingSteps(state, map, picks, bans);
   const isLoading = state.status === "loading";
-  const reaction = useReaction();
-
   const apply = (suggestion: Suggestion) => {
     if (onApply(suggestion)) reaction.react("happy");
   };
@@ -97,8 +98,8 @@ const Suggestions = ({
           className={cn(
             "relative flex shrink-0 items-center gap-3 p-4",
             !isCompact && "flex-col",
-            // Celebrando, por encima de las opciones y del título.
-            mood === "happy" && "z-20",
+            // La onda pasa por encima de las opciones y del título.
+            (mood === "happy" || mood === "angry") && "z-20",
           )}
         >
           <motion.div
