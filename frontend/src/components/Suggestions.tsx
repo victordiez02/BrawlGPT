@@ -82,7 +82,7 @@ const Suggestions = ({
       size="lg"
       className={cn(
         "w-full whitespace-nowrap px-2 text-base sm:text-lg [&_svg]:size-5",
-        isCompact && "h-11 text-sm sm:text-sm [&_svg]:size-4",
+        isCompact && "h-10 text-sm sm:text-sm [&_svg]:size-4",
       )}
     >
       <Sparkles />
@@ -101,8 +101,17 @@ const Suggestions = ({
       )}
     >
       {/* Por encima de la onda que lanza la calavera al pensar. */}
-      <div className="bar relative z-10 rounded-t-[9px] px-4 py-3">
-        <h2 className="text-center text-xl">{t("ai_recommendations")}</h2>
+      <div
+        className={cn(
+          "bar relative z-10 rounded-t-[9px] px-4",
+          isCompact ? "py-1.5" : "py-3",
+        )}
+      >
+        <h2 className={cn("text-center", isCompact ? "text-lg" : "text-xl")}>
+          {state.status === "ready"
+            ? t("options_for", { picks: turnPicks(state.phase) })
+            : t("ai_recommendations")}
+        </h2>
       </div>
 
       <div
@@ -116,7 +125,7 @@ const Suggestions = ({
           className={cn(
             "relative flex shrink-0 items-center gap-3 px-4",
             isCompact
-              ? "py-3"
+              ? "py-1.5"
               : "h-44 flex-col justify-center lg:h-[clamp(9rem,26dvh,17rem)]",
             // La onda pasa por encima de las opciones y del título.
             (mood === "happy" || mood === "angry") && "z-20",
@@ -145,7 +154,7 @@ const Suggestions = ({
               className={cn(
                 "relative shrink-0",
                 isCompact
-                  ? "size-20"
+                  ? "size-12"
                   : "size-28 lg:size-[clamp(7rem,21dvh,12rem)]",
               )}
             >
@@ -162,15 +171,19 @@ const Suggestions = ({
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col rounded-b-[9px] lg:overflow-y-auto">
-          <div className="shrink-0 px-4 pb-3 pt-1">
-            <TurnTrack
-              picks={picks}
-              firstPick={firstPick}
-              current={status.phase}
-              isAskable={isAskable}
-              isThinking={isLoading}
-            />
-          </div>
+          {/* Con las opciones delante, el orden de turnos ya se ve en el draft y
+              aquí solo les quitaría sitio. */}
+          {!isCompact && (
+            <div className="shrink-0 px-4 pb-3 pt-1">
+              <TurnTrack
+                picks={picks}
+                firstPick={firstPick}
+                current={status.phase}
+                isAskable={isAskable}
+                isThinking={isLoading}
+              />
+            </div>
+          )}
 
           {state.status === "error" && (
             <p className="mx-4 mb-3 flex shrink-0 gap-2.5 rounded-md bg-muted p-3 text-sm">
@@ -215,16 +228,8 @@ const Suggestions = ({
 
           {state.status === "ready" && (
             <div className="shrink-0 border-t-[3px] bg-muted/50">
-              <div className="px-4 py-2 text-center">
-                <h3 className="text-base">
-                  {t("options_for", { picks: turnPicks(state.phase) })}
-                </h3>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {t("apply_hint")}
-                </p>
-              </div>
               {/* En móvil se pasan de lado, para no alejar la lista de brawlers. */}
-              <ol className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 pt-1 lg:snap-none lg:flex-col lg:overflow-visible">
+              <ol className="flex snap-x snap-mandatory gap-3 overflow-x-auto p-3 lg:snap-none lg:flex-col lg:gap-1.5 lg:overflow-visible lg:p-2">
                 {state.suggestions.map((suggestion, rank) => (
                   <motion.li
                     key={rank}
@@ -288,56 +293,56 @@ const SuggestionCard = ({
       onBlur={() => onPreview(null)}
       aria-pressed={isApplied}
       className={cn(
-        "flex w-full flex-col overflow-hidden rounded-lg border-[3px] bg-muted text-left transition hover:border-ai hover:brightness-110",
+        "relative flex w-full gap-2.5 overflow-hidden rounded-lg border-[3px] bg-muted px-2 pb-1.5 pt-1 text-left transition hover:border-ai hover:brightness-110",
         isApplied && "!border-[#5dff3b]",
       )}
     >
-      <span
-        className={cn(
-          "flex w-full items-center gap-2 px-2.5 py-1.5",
-          MEDALS[rank] ?? "bg-steel",
-        )}
-      >
-        <span className="game-text text-lg">{rank + 1}</span>
-        <span className="game-text min-w-0 flex-1 truncate py-1 text-base">
-          {brawlers.map((brawler) => brawler.name).join(" + ")}
-        </span>
-        {isApplied && (
-          <Check className="size-5 shrink-0 text-ink" strokeWidth={4} />
-        )}
+      <span className="flex shrink-0 flex-col justify-center gap-0.5">
+        {brawlers.map((brawler) => (
+          <img
+            key={brawler.name}
+            src={brawler.image}
+            alt=""
+            onError={showPlaceholder}
+            className={cn(
+              "rounded-md border-2 object-cover",
+              brawlers.length > 1 ? "size-9" : "size-14",
+            )}
+          />
+        ))}
       </span>
-      <span className="flex items-center gap-3 p-3">
-        <span className="flex shrink-0 gap-1.5">
-          {brawlers.map((brawler) => (
-            <img
-              key={brawler.name}
-              src={brawler.image}
-              alt=""
-              onError={showPlaceholder}
-              className="size-14 rounded-md border-2 object-cover"
-            />
-          ))}
-        </span>
-        <span className="flex-1">
-          <span className="flex items-baseline justify-between gap-2">
-            <span className="text-xs text-muted-foreground">
-              {t("win_rate")}
-            </span>
-            <span className="game-text text-2xl">{probability}%</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex items-center gap-2">
+          <span
+            className={cn(
+              "game-text flex size-6 shrink-0 items-center justify-center rounded border-2 text-sm",
+              MEDALS[rank] ?? "bg-steel",
+            )}
+          >
+            {rank + 1}
           </span>
-          <span className="mt-1.5 block h-3 overflow-hidden rounded-sm border-2 bg-ink">
-            <motion.span
-              initial={{ width: 0 }}
-              animate={{ width: `${probability}%` }}
-              transition={{ delay: 0.3 + rank * 0.13, duration: 0.8 }}
-              className="block h-full bg-gradient-to-b from-[#8dff5c] to-[#36b81f]"
-            />
+          <span className="game-text min-w-0 flex-1 py-1 text-base">
+            {brawlers.map((brawler) => brawler.name).join(" + ")}
           </span>
+          {isApplied && (
+            <Check className="size-4 shrink-0 text-[#5dff3b]" strokeWidth={4} />
+          )}
+          <span className="shrink-0 text-[0.65rem] text-muted-foreground max-sm:sr-only">
+            {t("win_rate")}
+          </span>
+          <span className="game-text shrink-0 text-xl">{probability}%</span>
+        </span>
+        <span className="text-[0.8125rem] leading-tight text-muted-foreground">
+          {i18n.language === "es" ? suggestion.es : suggestion.en}
         </span>
       </span>
-      <span className="px-3 pb-3 text-sm leading-snug text-muted-foreground">
-        {i18n.language === "es" ? suggestion.es : suggestion.en}
-      </span>
+      <motion.span
+        aria-hidden
+        initial={{ width: 0 }}
+        animate={{ width: `${probability}%` }}
+        transition={{ delay: 0.3 + rank * 0.13, duration: 0.8 }}
+        className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-[#36b81f] to-[#8dff5c]"
+      />
     </button>
   );
 };

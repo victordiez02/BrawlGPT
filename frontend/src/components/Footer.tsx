@@ -7,7 +7,7 @@ const Footer = () => {
 
   return (
     <footer className="bar relative z-40 shrink-0 border-t-[3px]">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-1 px-4 py-2 text-center text-xs text-white/75 sm:justify-between sm:text-left">
+      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-1 px-4 py-2 text-center text-xs text-white/75 sm:justify-between sm:text-left">
         <p>{t("footer_disclaimer")}</p>
         <nav className="flex flex-wrap justify-center gap-x-6 gap-y-1">
           <span>{t("footer_developer")}</span>

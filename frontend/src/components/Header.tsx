@@ -19,7 +19,7 @@ const Header = () => {
 
   return (
     <header className="bar relative z-40 shrink-0 border-b-[3px] shadow-[0_3px_0_hsl(var(--ink)/0.35)]">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4">
+      <div className="flex h-14 items-center gap-2 px-4">
         {/* La portada ya tiene el logo en grande. */}
         {pathname !== "/" && (
           <Link to="/" aria-label={t("back_to_home")}>

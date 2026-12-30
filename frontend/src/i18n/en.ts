@@ -114,7 +114,6 @@ export const en = {
   picks_two: "picks {{first}} and {{second}}",
   options_for: "Options for {{picks}}",
   thinking_about: "Thinking about {{picks}}",
-  apply_hint: "Hover to preview it in the draft, click to add it.",
   missing_slot: "Missing",
   ai_badge: "AI",
   ai_slot: "The AI can recommend this pick",

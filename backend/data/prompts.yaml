@@ -30,8 +30,8 @@ output: |
   - `suggestions`: exactly 5 different options, from best to worst.
   - `probability`: integer from 0 to 100, the estimated chance of winning the match with
     this option. 50 is an even match; a strong option is well above it.
-  - `en` (English) and `es` (Spanish): 50 words at most. Do not
-    repeat the names of the suggested brawlers or the percentage. Plain text, no markdown.
+  - `en` (English) and `es` (Spanish): 25 words at most, so it can be read at a glance.
+    Do not repeat the names of the suggested brawlers or the percentage. Plain text, no markdown.
     Write for the player: explain what the option does in this map and against these
     enemies, without mentioning the input, its lists or its fields.
 

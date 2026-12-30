@@ -246,7 +246,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="grid gap-4 lg:h-full lg:min-h-[32rem] lg:grid-cols-[19rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] xl:grid-cols-[23rem_minmax(0,1fr)]"
+        className="grid gap-3 lg:h-full lg:min-h-[32rem] lg:grid-cols-[minmax(21rem,31%)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] xl:grid-cols-[minmax(27rem,31%)_minmax(0,1fr)]"
       >
         <div className="order-2 min-h-0 min-w-0 lg:order-none">
           <Suggestions
@@ -263,7 +263,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
           />
         </div>
 
-        <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-4">
+        <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-3">
           <section
             ref={boardRef}
             aria-label={t("current_draft")}

@@ -118,7 +118,6 @@ export const es: Translations = {
   picks_two: "los picks {{first}} y {{second}}",
   options_for: "Opciones para {{picks}}",
   thinking_about: "Pensando {{picks}}",
-  apply_hint: "Pasa por encima para verla en el draft y pulsa para ponerla.",
   missing_slot: "Falta",
   ai_badge: "IA",
   ai_slot: "La IA puede recomendar este pick",
