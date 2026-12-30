@@ -118,6 +118,7 @@ export const en = {
   options_for: "Options for {{picks}}",
   thinking_about: "Thinking about {{picks}}",
   apply_hint: "Hover to preview it in the draft, click to add it.",
+  missing_slot: "Missing",
   ai_badge: "AI",
   ai_slot: "The AI can recommend this pick",
 
@@ -156,7 +157,7 @@ export const en = {
     "Switch the list to Ban, or right-click a brawler. Do it again to remove the ban.",
   help_control_drag: "Drag and Drop",
   help_control_drag_desc:
-    "Drag a pick onto another to swap them, or onto Reset to remove it.",
+    "Drag a pick onto another to swap them, or onto the trash button to remove it. On a phone, hold it for a moment first.",
   help_control_recommendations: "Recommendations",
   help_control_recommendations_desc:
     "Click one to add it to the draft. You can switch to another afterwards.",

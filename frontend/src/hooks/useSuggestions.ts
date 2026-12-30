@@ -6,7 +6,8 @@ import type { GameMap } from "@/lib/maps";
 
 export type SuggestionsState =
   | { status: "idle" }
-  | { status: "loading"; phase: number }
+  // Con el draft que se envió, que puede cambiar mientras responde.
+  | { status: "loading"; phase: number; picks: Picks; bans: Brawler[] }
   | { status: "error"; phase: number; message: string }
   | { status: "ready"; phase: number; suggestions: Suggestion[] };
 
@@ -23,7 +24,7 @@ export const useSuggestions = () => {
   ) => {
     controller.current?.abort();
     const { signal } = (controller.current = new AbortController());
-    setState({ status: "loading", phase });
+    setState({ status: "loading", phase, picks, bans });
 
     let result: SuggestionsState;
     try {

@@ -1,7 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { Check } from "lucide-react";
 import { trackTraces } from "@/lib/circuits";
-import { getTurnTeam, PHASE_TURNS, type Picks, type Team } from "@/lib/draft";
+import {
+  getMissingTurns,
+  getTurnTeam,
+  PHASE_TURNS,
+  type Picks,
+  type Team,
+} from "@/lib/draft";
 import { cn } from "@/lib/utils";
 import CircuitField from "./CircuitField";
 import { teamStyles } from "./styles";
@@ -25,6 +31,7 @@ const TurnTrack = ({
   isThinking,
 }: TurnTrackProps) => {
   const { t } = useTranslation();
+  const missing = getMissingTurns(picks);
 
   return (
     <div className="relative">
@@ -39,6 +46,7 @@ const TurnTrack = ({
         {PHASE_TURNS.map((turns, i) => {
           const team = getTurnTeam(turns[0], firstPick);
           const isCurrent = current === i + 1;
+          const hasMissing = turns.some((turn) => missing.includes(turn));
           return (
             <li
               key={i}
@@ -47,6 +55,7 @@ const TurnTrack = ({
                 "flex min-w-0 flex-col items-center gap-1 rounded-lg border-[3px] bg-muted py-1.5",
                 turns.length > 1 ? "flex-[1.5]" : "flex-1",
                 isCurrent && !isAskable && "border-primary",
+                hasMissing && "border-dashed border-primary",
                 isCurrent &&
                   isAskable &&
                   "border-ai bg-[hsl(var(--glow))] shadow-[0_0_16px_hsl(var(--ai)/0.8)]",
@@ -60,6 +69,8 @@ const TurnTrack = ({
                       "flex size-6 items-center justify-center rounded border-2 text-sm",
                       teamStyles[team].background,
                       !picks[turn] && !isCurrent && "opacity-55",
+                      missing.includes(turn) &&
+                        "border-dashed !border-primary !bg-ink text-primary !opacity-100",
                     )}
                   >
                     {picks[turn] ? (

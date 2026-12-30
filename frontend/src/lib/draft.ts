@@ -24,6 +24,20 @@ export const getSkippedTurns = (picks: Picks): number[] =>
     !pick && picks.slice(turn).some(Boolean) ? [turn] : [],
   );
 
+/**
+ * Huecos que habría que haber rellenado ya: los que tienen algún pick posterior
+ * y los que quedan de un turno empezado.
+ */
+export const getMissingTurns = (picks: Picks): number[] => {
+  const skipped = getSkippedTurns(picks);
+  const halfDone = PHASE_TURNS.filter((turns) =>
+    turns.some((turn) => picks[turn]),
+  ).flat();
+  return picks.flatMap((pick, turn) =>
+    !pick && (skipped.includes(turn) || halfDone.includes(turn)) ? [turn] : [],
+  );
+};
+
 /** De quién es un pick. */
 export const getTurnTeam = (turn: number, firstPick: Team): Team =>
   getTeamTurns(firstPick, firstPick).includes(turn)

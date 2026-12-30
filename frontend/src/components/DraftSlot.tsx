@@ -1,5 +1,4 @@
-import type { RefCallback } from "react";
-import { useDrag, useDrop } from "react-dnd";
+import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { useTranslation } from "react-i18next";
 import { Plus, Sparkle, Sparkles, X } from "lucide-react";
 import { motion } from "motion/react";
@@ -10,11 +9,6 @@ import { cn } from "@/lib/utils";
 import PickTile from "./PickTile";
 import { teamStyles } from "./styles";
 
-export const DRAG_TYPE = "PICK";
-export interface DragItem {
-  turn: number;
-}
-
 interface DraftSlotProps {
   turn: number;
   team: Team;
@@ -23,6 +17,8 @@ interface DraftSlotProps {
   isNext: boolean;
   /** La IA lo puede recomendar ahora: se pinta de morado. */
   isTarget: boolean;
+  /** Habría que haberlo rellenado ya. */
+  isMissing: boolean;
   /** Lo que habría aquí con la opción de la IA que se está mirando. */
   preview?: Brawler;
   /** La IA está eligiendo este pick. */
@@ -31,7 +27,6 @@ interface DraftSlotProps {
   isFromAi: boolean;
   onSelect: () => void;
   onRemove: (turn: number) => void;
-  onMove: (from: number, to: number) => void;
 }
 
 const DraftSlot = ({
@@ -40,45 +35,58 @@ const DraftSlot = ({
   brawler,
   isNext,
   isTarget,
+  isMissing,
   preview,
   isThinking,
   isFromAi,
   onSelect,
   onRemove,
-  onMove,
 }: DraftSlotProps) => {
   const { t } = useTranslation();
   const isLast = turn === LAST_TURN;
 
-  const [{ isDragging }, drag] = useDrag({
-    type: DRAG_TYPE,
-    item: { turn } satisfies DragItem,
-    canDrag: brawler !== null,
-    collect: (monitor) => ({ isDragging: monitor.isDragging() }),
+  const {
+    setNodeRef: dragRef,
+    listeners,
+    isDragging,
+  } = useDraggable({
+    id: `pick-${turn}`,
+    data: { turn },
+    disabled: !brawler,
   });
-  const [{ isOver }, drop] = useDrop({
-    accept: DRAG_TYPE,
-    canDrop: (item: DragItem) => item.turn !== turn && (!isLast || !brawler),
-    drop: (item) => onMove(item.turn, turn),
-    collect: (monitor) => ({ isOver: monitor.isOver() && monitor.canDrop() }),
+  const {
+    setNodeRef: dropRef,
+    isOver,
+    active,
+  } = useDroppable({
+    id: `slot-${turn}`,
+    data: { turn },
+    // Con el último ya puesto, soltar otro encima lo movería de sitio.
+    disabled: isLast && brawler !== null,
   });
+  const isDropTarget = isOver && active?.data.current?.turn !== turn;
 
   return (
     <li className="min-w-0 space-y-1 text-center">
       <div
-        ref={drop as unknown as RefCallback<HTMLDivElement>}
-        className={cn("relative transition-transform", isOver && "scale-105")}
+        ref={dropRef}
+        data-slot={turn}
+        className={cn(
+          "relative rounded-md transition-transform",
+          isDropTarget && "scale-105 ring-[3px] ring-white",
+        )}
       >
         {brawler ? (
           <motion.div
             key={brawler.name}
-            ref={drag as unknown as RefCallback<HTMLDivElement>}
+            ref={dragRef}
+            {...listeners}
             // Los tuyos entran con un rebote; los de la IA, escaneados.
             initial={
               isFromAi ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.7 }
             }
             animate={{
-              opacity: isDragging ? 0.4 : 1,
+              opacity: isDragging ? 0.3 : 1,
               scale: isFromAi ? [1, 1.08, 1] : 1,
             }}
             transition={
@@ -86,7 +94,8 @@ const DraftSlot = ({
                 ? { delay: LANDED, duration: 0.35 }
                 : { type: "spring", bounce: 0.35, duration: 0.45 }
             }
-            className="group relative cursor-grab active:cursor-grabbing"
+            // Sin menú ni selección al dejar el dedo puesto para arrastrar.
+            className="group relative cursor-grab touch-manipulation select-none [-webkit-touch-callout:none]"
           >
             <PickTile brawler={brawler} team={team} />
             {isFromAi && <AiReveal />}
@@ -94,7 +103,10 @@ const DraftSlot = ({
               type="button"
               onClick={() => onRemove(turn)}
               aria-label={t("remove_pick", { name: brawler.name })}
-              className="absolute -right-1 -top-1.5 rounded-full border-2 bg-white p-1 text-ink transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
+              className={cn(
+                "absolute -right-1 -top-1.5 rounded-full border-2 bg-white p-1 text-ink transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0",
+                active && "invisible",
+              )}
             >
               <X className="size-3.5" />
             </button>
@@ -109,6 +121,8 @@ const DraftSlot = ({
               teamStyles[team].slot,
               !isLast && "hover:brightness-125",
               isNext && "border-primary",
+              isMissing &&
+                "border-dashed !border-primary bg-[repeating-linear-gradient(135deg,hsl(var(--primary)/0.28)_0_7px,hsl(var(--ink)/0.65)_7px_14px)]",
               isTarget &&
                 "!border-ai !bg-[hsl(var(--glow)/0.8)] !shadow-[0_0_0_3px_hsl(var(--ink)),0_0_22px_3px_hsl(var(--ai)/0.85)]",
             )}
@@ -128,12 +142,20 @@ const DraftSlot = ({
                 isThinking && "hidden",
               )}
             >
-              {isLast || (isTarget && !isNext) ? (
+              {isMissing ? (
+                <span className="game-text text-3xl !text-primary xl:text-4xl">
+                  ?
+                </span>
+              ) : isLast || (isTarget && !isNext) ? (
                 <Sparkles className="size-5" />
               ) : (
                 <Plus className={cn("size-5", !isNext && "opacity-40")} />
               )}
-              {isLast ? t("ai_pick") : isNext && t("select")}
+              {isLast
+                ? t("ai_pick")
+                : isNext
+                  ? t("select")
+                  : isMissing && t("missing_slot")}
             </span>
           </button>
         )}

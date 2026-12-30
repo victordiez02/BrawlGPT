@@ -28,7 +28,6 @@ interface SuggestionsProps {
   status: TurnStatus;
   map: GameMap;
   picks: Picks;
-  bans: Brawler[];
   firstPick: Team;
   onRequest: () => void;
   onRemove: (turn: number) => void;
@@ -46,7 +45,6 @@ const Suggestions = ({
   status,
   map,
   picks,
-  bans,
   firstPick,
   onRequest,
   onRemove,
@@ -55,7 +53,7 @@ const Suggestions = ({
   onApply,
 }: SuggestionsProps) => {
   const { t } = useTranslation();
-  const { steps, current } = useThinkingSteps(state, map, picks, bans);
+  const { steps, current } = useThinkingSteps(state, map);
   const isLoading = state.status === "loading";
   const isAskable = status.kind === "ready";
   const apply = (suggestion: Suggestion) => {
@@ -112,13 +110,14 @@ const Suggestions = ({
         aria-busy={isLoading}
         className="flex min-h-0 flex-1 flex-col"
       >
-        {/* La calavera es siempre la misma: cambia de tamaño y de sitio. */}
+        {/* La calavera es siempre la misma: cambia de tamaño y de sitio. Su
+            hueco es fijo, para que no se mueva con lo que haya debajo. */}
         <div
           className={cn(
-            "relative flex items-center gap-3 px-4 py-3",
+            "relative flex shrink-0 items-center gap-3 px-4",
             isCompact
-              ? "shrink-0"
-              : "min-h-32 flex-col justify-center lg:flex-1",
+              ? "py-3"
+              : "h-44 flex-col justify-center lg:h-[clamp(9rem,26dvh,17rem)]",
             // La onda pasa por encima de las opciones y del título.
             (mood === "happy" || mood === "angry") && "z-20",
           )}
@@ -140,12 +139,14 @@ const Suggestions = ({
             )}
             <motion.div
               layout
+              // Solo se desliza al apartarse o volver al centro.
+              layoutDependency={isCompact}
               transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
               className={cn(
                 "relative shrink-0",
                 isCompact
                   ? "size-20"
-                  : "size-28 lg:size-[clamp(7rem,23dvh,13rem)]",
+                  : "size-28 lg:size-[clamp(7rem,21dvh,12rem)]",
               )}
             >
               <AiAvatar
@@ -160,13 +161,8 @@ const Suggestions = ({
           {isCompact && <div className="min-w-0 flex-1">{button}</div>}
         </div>
 
-        <div
-          className={cn(
-            "flex flex-col rounded-b-[9px]",
-            isCompact ? "min-h-0 flex-1 lg:overflow-y-auto" : "shrink-0",
-          )}
-        >
-          <div className="shrink-0 space-y-3 px-4 pb-4 pt-1">
+        <div className="flex min-h-0 flex-1 flex-col rounded-b-[9px] lg:overflow-y-auto">
+          <div className="shrink-0 px-4 pb-3 pt-1">
             <TurnTrack
               picks={picks}
               firstPick={firstPick}
@@ -174,33 +170,47 @@ const Suggestions = ({
               isAskable={isAskable}
               isThinking={isLoading}
             />
-            {state.status === "error" && (
-              <p className="flex gap-2.5 rounded-md bg-muted p-3 text-sm">
-                <TriangleAlert className="size-5 shrink-0 text-destructive" />
-                {state.message.includes("429")
-                  ? t("daily_limit_error")
-                  : t("recommendation_error")}
-              </p>
-            )}
-            {/* Con las opciones delante, solo hace falta explicar un bloqueo. */}
-            {!isLoading && !(isCompact && isAskable) && (
-              <TurnMessage
-                status={status}
-                picks={picks}
-                firstPick={firstPick}
-                onRemove={onRemove}
-              />
-            )}
-            {(state.status === "idle" || state.status === "error") && button}
           </div>
 
-          {state.status === "loading" && (
+          {state.status === "error" && (
+            <p className="mx-4 mb-3 flex shrink-0 gap-2.5 rounded-md bg-muted p-3 text-sm">
+              <TriangleAlert className="size-5 shrink-0 text-destructive" />
+              {state.message.includes("429")
+                ? t("daily_limit_error")
+                : t("recommendation_error")}
+            </p>
+          )}
+
+          {state.status === "loading" ? (
             <div className="shrink-0 px-4 pb-4">
               <h3 className="mb-2 text-center text-lg">
                 {t("thinking_about", { picks: turnPicks(state.phase) })}
               </h3>
               <AiThinking steps={steps} current={current} />
             </div>
+          ) : (
+            // Con las opciones delante, solo hace falta explicar un bloqueo.
+            !(isCompact && isAskable) && (
+              // En móvil, con un alto mínimo: así no salta la lista de abajo.
+              <div
+                className={cn(
+                  "shrink-0 px-4 pb-4",
+                  !isCompact && "min-h-40 lg:min-h-0",
+                )}
+              >
+                <TurnMessage
+                  status={status}
+                  picks={picks}
+                  firstPick={firstPick}
+                  onRemove={onRemove}
+                />
+              </div>
+            )
+          )}
+
+          {/* Pegado abajo, para que tampoco se mueva. */}
+          {(state.status === "idle" || state.status === "error") && (
+            <div className="mt-auto shrink-0 px-4 pb-4">{button}</div>
           )}
 
           {state.status === "ready" && (

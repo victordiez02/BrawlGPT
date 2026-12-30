@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Toaster } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,8 +17,34 @@ const setup = () => {
       name,
     );
 
+  const slot = (pick: number) =>
+    container.querySelector<HTMLElement>(`[data-slot="${pick - 1}"]`)!;
+
   return {
     user,
+    slot,
+    /** Arrastra con el ratón el brawler puesto hasta `target`. */
+    drag: async (name: string, target: HTMLElement) => {
+      // jsdom no calcula posiciones: el destino se pone en un sitio conocido.
+      vi.spyOn(target, "getBoundingClientRect").mockReturnValue({
+        ...{ x: 100, y: 0, left: 100, top: 0, right: 200, bottom: 100 },
+        width: 100,
+        height: 100,
+      } as DOMRect);
+      const source = within(
+        screen.getByRole("region", { name: "Current Draft" }),
+      ).getByAltText(name);
+      fireEvent.mouseDown(source, { clientX: 0, clientY: 0 });
+      // Cada movimiento espera a que se midan los destinos.
+      for (const x of [150, 151]) {
+        await act(async () => {
+          fireEvent.mouseMove(document, { clientX: x, clientY: 50 });
+        });
+      }
+      await act(async () => {
+        fireEvent.mouseUp(document);
+      });
+    },
     /** Nombres de los brawlers de un equipo, de izquierda a derecha. */
     team: (name: string) =>
       within(screen.getByRole("group", { name }))
@@ -90,16 +116,47 @@ describe("DraftSimulator", () => {
   it("swaps two picks by dragging", async () => {
     const view = setup();
     await view.pick("Shelly", "Colt");
-    const [blue] = screen.getAllByAltText("Shelly");
-    const [red] = screen.getAllByAltText("Colt");
 
-    fireEvent.dragStart(blue);
-    fireEvent.dragEnter(red);
-    fireEvent.dragOver(red);
-    fireEvent.drop(red);
+    await view.drag("Shelly", view.slot(2));
 
     expect(view.team("Blue Team")).toEqual(["Colt"]);
     expect(view.team("Red Team")).toEqual(["Shelly"]);
+  });
+
+  it("marks the gaps left by moving a pick further on", async () => {
+    const view = setup();
+    await view.pick("Shelly", "Colt");
+
+    await view.drag("Colt", view.slot(5));
+
+    expect(view.team("Blue Team")).toEqual(["Shelly", "Colt"]);
+    for (const pick of [2, 3, 4]) {
+      expect(view.slot(pick)).toHaveTextContent(/\?/);
+    }
+    expect(view.slot(3)).toHaveTextContent("Missing");
+    expect(view.slot(6)).not.toHaveTextContent("?");
+  });
+
+  it("removes a pick dropped on Reset", async () => {
+    const view = setup();
+    await view.pick("Shelly", "Colt");
+
+    await view.drag("Colt", screen.getByRole("button", { name: "Reset" }));
+
+    expect(view.team("Red Team")).toEqual([]);
+    expect(view.team("Blue Team")).toEqual(["Shelly"]);
+  });
+
+  it("does not drop a pick onto a filled last one", async () => {
+    const view = setup();
+    await view.pick("Bull", "Brock", "Nita", "Poco", "Rosa");
+    await view.generate();
+    await view.apply("Why Shelly");
+
+    await view.drag("Bull", view.slot(6));
+
+    expect(view.team("Blue Team")).toEqual(["Bull", "Poco", "Rosa"]);
+    expect(view.team("Red Team")).toEqual(["Brock", "Nita", "Shelly"]);
   });
 
   it("bans and unbans with the right button", async () => {
@@ -251,6 +308,21 @@ describe("DraftSimulator", () => {
         { timeout: 3000 },
       ),
     ).toBeInTheDocument();
+  });
+
+  it("keeps showing what it was asked about if the draft changes", async () => {
+    vi.mocked(fetch).mockReturnValue(new Promise(() => {}));
+    const view = setup();
+    await view.pick("Bull");
+    await view.generate();
+
+    // Con Colt puesto, a quien le toca sería su compañero, no su rival.
+    await view.pick("Colt");
+
+    expect(
+      await screen.findByText("Choosing the best five", {}, { timeout: 4000 }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Matching with Colt")).not.toBeInTheDocument();
   });
 
   it("explains that the daily limit was reached", async () => {

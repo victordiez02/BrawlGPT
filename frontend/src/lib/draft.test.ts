@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { brawlers } from "./brawlers";
 import {
   EMPTY_PICKS,
+  getMissingTurns,
   getPhase,
   getSkippedTurns,
   getTeamTurns,
@@ -78,6 +79,22 @@ describe("getSkippedTurns", () => {
     expect(getSkippedTurns(draft())).toEqual([]);
     expect(getSkippedTurns(draft(0, 1))).toEqual([]);
     expect(getSkippedTurns(draft(0, 2, 5))).toEqual([1, 3, 4]);
+  });
+});
+
+describe("getMissingTurns", () => {
+  it("lists the gaps before the last pick", () => {
+    expect(getMissingTurns(draft(0, 4))).toEqual([1, 2, 3]);
+  });
+
+  it("adds the rest of a half done turn", () => {
+    expect(getMissingTurns(draft(0, 1))).toEqual([2]);
+    expect(getMissingTurns(draft(3))).toEqual([0, 1, 2, 4]);
+  });
+
+  it("is empty between turns", () => {
+    expect(getMissingTurns(draft())).toEqual([]);
+    expect(getMissingTurns(draft(0, 1, 2))).toEqual([]);
   });
 });
 

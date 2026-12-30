@@ -122,6 +122,7 @@ export const es: Translations = {
   options_for: "Opciones para {{picks}}",
   thinking_about: "Pensando {{picks}}",
   apply_hint: "Pasa por encima para verla en el draft y pulsa para ponerla.",
+  missing_slot: "Falta",
   ai_badge: "IA",
   ai_slot: "La IA puede recomendar este pick",
 
@@ -160,7 +161,7 @@ export const es: Translations = {
     "Cambia la lista a Banear o haz clic derecho en un brawler. Repítelo para quitar el baneo.",
   help_control_drag: "Arrastrar y soltar",
   help_control_drag_desc:
-    "Arrastra un pick sobre otro para intercambiarlos, o sobre Reiniciar para quitarlo.",
+    "Arrastra un pick sobre otro para intercambiarlos, o sobre la papelera para quitarlo. En móvil, mantenlo pulsado un momento antes.",
   help_control_recommendations: "Recomendaciones",
   help_control_recommendations_desc:
     "Pulsa una para llevarla al draft. Después puedes cambiarla por otra.",

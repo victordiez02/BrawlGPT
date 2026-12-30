@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { DndProvider } from "react-dnd";
-import { HTML5Backend } from "react-dnd-html5-backend";
+import {
+  DndContext,
+  type DragEndEvent,
+  DragOverlay,
+  MouseSensor,
+  pointerWithin,
+  TouchSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
 import { useTranslation } from "react-i18next";
 import { motion } from "motion/react";
 import { toast } from "sonner";
@@ -11,8 +19,10 @@ import type { Suggestion } from "@/lib/api";
 import type { Brawler } from "@/lib/brawlers";
 import {
   EMPTY_PICKS,
+  getMissingTurns,
   getTeamTurns,
   getTurnStatus,
+  getTurnTeam,
   ignoresSuggestions,
   LAST_TURN,
   MAX_BANS,
@@ -24,13 +34,15 @@ import {
 } from "@/lib/draft";
 import { dividerTraces } from "@/lib/circuits";
 import { showPlaceholder } from "@/lib/images";
+import { cn } from "@/lib/utils";
 import { type GameMap, localName } from "@/lib/maps";
 import Bans from "./Bans";
 import BrawlerGrid, { type ClickMode } from "./BrawlerGrid";
 import CircuitField from "./CircuitField";
 import DraftCompletionDialog from "./DraftCompletionDialog";
 import DraftTeam from "./DraftTeam";
-import ResetButton from "./ResetButton";
+import PickTile from "./PickTile";
+import ResetButton, { TRASH_ID } from "./ResetButton";
 import Suggestions from "./Suggestions";
 import { teamStyles } from "./styles";
 
@@ -56,6 +68,18 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
   const [aiTurns, setAiTurns] = useState<number[]>([]);
   /** La opción de la IA que se está mirando. */
   const [preview, setPreview] = useState<Brawler[] | null>(null);
+  /** Turno del pick que se está arrastrando. */
+  const [dragged, setDragged] = useState<number | null>(null);
+  const [isOverTrash, setIsOverTrash] = useState(false);
+  const sensors = useSensors(
+    // Con unos píxeles de margen, un clic sigue siendo un clic.
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    // En táctil hay que dejar el dedo un momento: así se sigue pudiendo
+    // desplazar la página.
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 200, tolerance: 8 },
+    }),
+  );
   const ai = useSuggestions();
   const reaction = useReaction();
 
@@ -93,6 +117,14 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
 
   const movePick = (from: number, to: number) => {
     updatePicks(placePicks(picks, [from, to], [picks[to], picks[from]]));
+  };
+
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    setDragged(null);
+    const from: number = active.data.current!.turn;
+    if (over?.id === TRASH_ID) return removePick(from);
+    const to: number | undefined = over?.data.current?.turn;
+    if (to !== undefined && to !== from) movePick(from, to);
   };
 
   const removeBan = (brawler: Brawler) => {
@@ -192,8 +224,18 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
       ? preview?.[PHASE_TURNS[ai.state.phase - 1].indexOf(turn)]
       : undefined;
 
+  const missingTurns = getMissingTurns(picks);
+  const draggedPick = dragged === null ? null : picks[dragged];
+
   return (
-    <DndProvider backend={HTML5Backend}>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={pointerWithin}
+      onDragStart={({ active }) => setDragged(active.data.current!.turn)}
+      onDragOver={({ over }) => setIsOverTrash(over?.id === TRASH_ID)}
+      onDragEnd={handleDragEnd}
+      onDragCancel={() => setDragged(null)}
+    >
       {/* En escritorio, la IA a la izquierda y el draft a la derecha, todo a la
           vista. En móvil: draft, IA y brawlers, uno debajo de otro. */}
       <motion.div
@@ -206,7 +248,6 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
             state={ai.state}
             status={status}
             map={map}
-            bans={bans}
             picks={picks}
             firstPick={firstPick}
             onRequest={() => ai.request(status.phase, map, picks, bans)}
@@ -280,7 +321,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
                 <p className="text-sm text-white/75 lg:hidden 2xl:block">
                   {pickCount}/{picks.length} picks
                 </p>
-                <ResetButton onReset={resetDraft} onRemove={removePick} />
+                <ResetButton onReset={resetDraft} />
               </div>
             </div>
 
@@ -307,12 +348,12 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
                     turns={getTeamTurns(team, firstPick)}
                     picks={picks}
                     targetTurns={targetTurns}
+                    missingTurns={missingTurns}
                     getPreview={getPreview}
                     thinkingTurns={thinkingTurns}
                     aiTurns={aiTurns}
                     onSelect={() => showGrid("pick")}
                     onRemove={removePick}
-                    onMove={movePick}
                   />
                 ))}
               </div>
@@ -346,7 +387,26 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
           firstPick={firstPick}
         />
       </motion.div>
-    </DndProvider>
+
+      {/* Lo que sigue al puntero. Fuera del contenedor animado, para que su
+          posición no dependa de él. */}
+      <DragOverlay dropAnimation={null}>
+        {dragged !== null && draggedPick && (
+          // Sobre la papelera se encoge, para que se vea dónde va a caer.
+          <div
+            className={cn(
+              "rotate-3 cursor-grabbing drop-shadow-[0_10px_12px_hsl(var(--ink)/0.6)] transition",
+              isOverTrash && "scale-50 opacity-60",
+            )}
+          >
+            <PickTile
+              brawler={draggedPick}
+              team={getTurnTeam(dragged, firstPick)}
+            />
+          </div>
+        )}
+      </DragOverlay>
+    </DndContext>
   );
 };
 

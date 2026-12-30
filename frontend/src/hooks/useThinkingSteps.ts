@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SkullMood } from "@/lib/skullPoses";
 import type { SuggestionsState } from "@/hooks/useSuggestions";
-import { type Brawler, brawlers } from "@/lib/brawlers";
-import { getTeamTurns, type Picks, TEAMS } from "@/lib/draft";
+import { brawlers } from "@/lib/brawlers";
+import { EMPTY_PICKS, getTeamTurns, TEAMS } from "@/lib/draft";
 import { type GameMap, localName } from "@/lib/maps";
 
 const STEP_MS = 850;
@@ -15,17 +15,14 @@ export interface ThinkingStep {
 
 /**
  * Lo que va haciendo la IA mientras piensa: lo que enseña es lo que de verdad
- * recibe del draft.
+ * recibe del draft, aunque se cambie mientras tanto.
  */
-export const useThinkingSteps = (
-  state: SuggestionsState,
-  map: GameMap,
-  picks: Picks,
-  bans: Brawler[],
-) => {
+export const useThinkingSteps = (state: SuggestionsState, map: GameMap) => {
   const { t, i18n } = useTranslation();
   // El avance es de una petición concreta: la siguiente empieza de cero.
   const [progress, setProgress] = useState({ request: state, step: 0 });
+  const { picks, bans } =
+    state.status === "loading" ? state : { picks: EMPTY_PICKS, bans: [] };
 
   // Da igual qué color empieza: solo importa de qué equipo es el turno.
   const next = picks.indexOf(null);
