@@ -2,7 +2,7 @@ import { type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Ban, MousePointerClick } from "lucide-react";
 import { Segmented } from "@/components/ui/segmented";
-import { Brawler, RARITIES, searchBrawlers } from "@/lib/brawlers";
+import { Brawler, RARITIES, type Rarity, searchBrawlers } from "@/lib/brawlers";
 import type { Team } from "@/lib/draft";
 import BrawlerCard from "./BrawlerCard";
 import SearchInput from "./SearchInput";
@@ -10,6 +10,10 @@ import { rarityColor } from "./styles";
 
 const SORT_ORDERS = ["rarity", "name_az", "name_za"] as const;
 type SortOrder = (typeof SORT_ORDERS)[number];
+
+// Común solo tiene a Shelly: va en la misma fila que Raro, para no gastar una.
+const [common, rare, ...others] = RARITIES;
+const ROWS: Rarity[][] = [[common, rare], ...others.map((rarity) => [rarity])];
 
 /** Lo que hace el clic en un brawler. */
 export type ClickMode = "pick" | "ban";
@@ -42,20 +46,22 @@ const BrawlerGrid = ({
 
   const found = searchBrawlers(searchTerm);
   const direction = order === "name_az" ? 1 : -1;
-  const groups =
+  const groups = (
     order === "rarity"
-      ? RARITIES.map((rarity) => ({
-          rarity,
-          members: found.filter((brawler) => brawler.rarity === rarity),
-        })).filter(({ members }) => members.length > 0)
-      : [
-          {
-            rarity: null,
-            members: found.sort(
-              (a, b) => direction * a.name.localeCompare(b.name),
-            ),
-          },
-        ];
+      ? ROWS.map((row) =>
+          found.filter((brawler) => row.includes(brawler.rarity)),
+        )
+      : [found.sort((a, b) => direction * a.name.localeCompare(b.name))]
+  )
+    .filter((members) => members.length > 0)
+    .map((members) => ({
+      members,
+      /** Las rarezas que encabezan la fila: ninguna al ordenar por nombre. */
+      rarities:
+        order === "rarity"
+          ? [...new Set(members.map((brawler) => brawler.rarity))]
+          : [],
+    }));
 
   return (
     <section
@@ -106,14 +112,19 @@ const BrawlerGrid = ({
       </div>
 
       <div className="min-h-0 space-y-6 p-4 lg:overflow-y-auto lg:pt-3">
-        {groups.map(({ rarity, members }) => (
-          <div key={rarity}>
-            {rarity && (
-              <h3 className="mb-3 flex items-center gap-2 text-lg">
-                <span
-                  className={`h-5 w-3 -skew-x-6 rounded-sm border-2 ${rarityColor[rarity]}`}
-                />
-                {t(`rarity_${rarity}`)}
+        {groups.map(({ rarities, members }) => (
+          <div key={rarities.join()}>
+            {rarities.length > 0 && (
+              <h3 className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-lg">
+                {rarities.map((rarity) => (
+                  <span key={rarity} className="flex items-center gap-2">
+                    <span
+                      aria-hidden
+                      className={`h-5 w-3 -skew-x-6 rounded-sm border-2 ${rarityColor[rarity]}`}
+                    />
+                    {t(`rarity_${rarity}`)}
+                  </span>
+                ))}
               </h3>
             )}
             <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2.5">
