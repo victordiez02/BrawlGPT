@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Sparkles, TriangleAlert } from "lucide-react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import type { SuggestionsState } from "@/hooks/useSuggestions";
 import { useThinkingSteps } from "@/hooks/useThinkingSteps";
@@ -107,7 +107,7 @@ const Suggestions = ({
         {/* La calavera es siempre la misma: cambia de tamaño y de sitio. */}
         <div
           className={cn(
-            "flex shrink-0 items-center gap-3 p-4",
+            "relative flex shrink-0 items-center gap-3 p-4",
             !isCompact && "flex-col",
           )}
         >
@@ -116,7 +116,9 @@ const Suggestions = ({
             transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
             className={cn(
               "shrink-0",
-              isCompact ? "size-20" : "size-28 lg:size-36",
+              isCompact && "size-20",
+              !isCompact && !isLoading && "size-24 lg:size-32",
+              isLoading && "size-28 lg:size-36",
             )}
           >
             <AiAvatar
@@ -127,50 +129,56 @@ const Suggestions = ({
             />
           </motion.div>
 
-          {!isLoading && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={cn(
-                "flex flex-col items-center gap-3",
-                isCompact ? "min-w-0 flex-1 gap-2" : "w-full",
-              )}
-            >
-              {state.status === "idle" && (
-                <p className="max-w-xs text-balance text-center text-sm text-muted-foreground">
-                  {t("ai_idle")}
-                </p>
-              )}
-              {state.status === "error" && (
-                <p className="flex gap-2.5 rounded-md bg-muted p-3 text-sm">
-                  <TriangleAlert className="size-5 shrink-0 text-destructive" />
-                  {state.message.includes("429")
-                    ? t("daily_limit_error")
-                    : t("recommendation_error")}
-                </p>
-              )}
-              <Button
-                onClick={onRequest}
-                disabled={phase === 0}
-                variant="primary"
-                size="lg"
+          {/* popLayout: lo que se va no estorba a la calavera mientras crece. */}
+          <AnimatePresence initial={false} mode="popLayout">
+            {!isLoading && (
+              <motion.div
+                key="controls"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, transition: { duration: 0.2 } }}
                 className={cn(
-                  "w-full",
-                  isCompact && "h-11 px-2 text-sm sm:text-base [&_svg]:size-5",
+                  "flex flex-col items-center gap-3",
+                  isCompact ? "min-w-0 flex-1 gap-2" : "w-full",
                 )}
               >
-                <Sparkles />
-                {t(phase ? `recommend_phase_${phase}` : "recommend")}
-              </Button>
-              {state.status === "ready" ? (
-                <p className="text-center text-xs text-muted-foreground">
-                  {phase ? t("apply_hint", { phase: state.phase }) : hint}
-                </p>
-              ) : (
-                phase === 0 && <p className="text-center text-sm">{hint}</p>
-              )}
-            </motion.div>
-          )}
+                {state.status === "idle" && (
+                  <p className="max-w-xs text-balance text-center text-sm text-muted-foreground">
+                    {t("ai_idle")}
+                  </p>
+                )}
+                {state.status === "error" && (
+                  <p className="flex gap-2.5 rounded-md bg-muted p-3 text-sm">
+                    <TriangleAlert className="size-5 shrink-0 text-destructive" />
+                    {state.message.includes("429")
+                      ? t("daily_limit_error")
+                      : t("recommendation_error")}
+                  </p>
+                )}
+                <Button
+                  onClick={onRequest}
+                  disabled={phase === 0}
+                  variant="primary"
+                  size="lg"
+                  className={cn(
+                    "w-full",
+                    isCompact &&
+                      "h-11 px-2 text-sm sm:text-base [&_svg]:size-5",
+                  )}
+                >
+                  <Sparkles />
+                  {t(phase ? `recommend_phase_${phase}` : "recommend")}
+                </Button>
+                {state.status === "ready" ? (
+                  <p className="text-center text-xs text-muted-foreground">
+                    {phase ? t("apply_hint", { phase: state.phase }) : hint}
+                  </p>
+                ) : (
+                  phase === 0 && <p className="text-center text-sm">{hint}</p>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         <div className="min-h-0 px-4 pb-4 empty:hidden lg:overflow-y-auto">

@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
+import type { SkullMood } from "@/lib/skullPoses";
 import { cn } from "@/lib/utils";
-import Skull, { type SkullMood } from "./Skull";
+import Skull from "./Skull";
 
 interface AiAvatarProps {
   mood: SkullMood;
@@ -22,19 +23,26 @@ const AiAvatar = ({
     transition={{ duration: 0.7 }}
     className={cn("relative flex items-center justify-center", className)}
   >
+    <span className="absolute inset-0 animate-halo rounded-full bg-ai blur-xl" />
+    {/* Al pensar se enciende poco a poco: el brillo, el aro y luego la onda. */}
     <span
       className={cn(
-        "absolute inset-0 rounded-full bg-ai blur-xl",
-        isThinking ? "opacity-40" : "animate-halo",
+        "absolute inset-0 rounded-full bg-ai opacity-0 blur-xl transition-opacity duration-700",
+        isThinking && "opacity-40",
       )}
     />
-    {isThinking && (
-      <span className="absolute inset-0 animate-ping rounded-full bg-ai/25 [animation-duration:1.6s]" />
-    )}
     <span
       className={cn(
-        "absolute inset-0 rounded-full bg-[conic-gradient(transparent_35%,hsl(var(--ai)))] transition-opacity duration-500",
-        isThinking ? "animate-spin [animation-duration:1.1s]" : "opacity-0",
+        "absolute inset-0 opacity-0 transition-opacity delay-500 duration-700",
+        isThinking && "opacity-100",
+      )}
+    >
+      <span className="block size-full animate-ping rounded-full bg-ai/25 [animation-duration:1.6s]" />
+    </span>
+    <span
+      className={cn(
+        "absolute inset-0 animate-spin rounded-full bg-[conic-gradient(transparent_35%,hsl(var(--ai)))] opacity-0 transition-opacity duration-700 [animation-duration:1.1s]",
+        isThinking && "opacity-100",
       )}
     />
     <span className="absolute inset-1.5 rounded-full border-[3px] bg-muted" />
@@ -44,7 +52,7 @@ const AiAvatar = ({
         className="absolute inset-0 animate-ping rounded-full border-4 border-ai [animation-fill-mode:forwards] [animation-iteration-count:1]"
       />
     )}
-    <Skull key={`skull-${cheers}`} mood={mood} className="relative w-[78%]" />
+    <Skull mood={mood} beat={cheers} className="relative w-[78%]" />
   </motion.div>
 );
 

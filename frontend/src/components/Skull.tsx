@@ -1,4 +1,6 @@
-import { motion, type TargetAndTransition } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useSmoothAnimation } from "@/hooks/useSmoothAnimation";
+import { POSE, RESTING, type SkullMood } from "@/lib/skullPoses";
 import { cn } from "@/lib/utils";
 
 const INK = "hsl(var(--ink))";
@@ -18,113 +20,22 @@ const STARS = [
   [50, -5],
 ];
 
-interface Pose {
-  head?: TargetAndTransition;
-  /** Las pupilas, que son las luces de los ojos. */
-  eyes?: TargetAndTransition;
-  /** Cuánto se inclinan las cejas: más es más enfado. */
-  frown?: number;
-  jaw?: TargetAndTransition;
-}
-
-const loop = (duration: number) => ({
-  duration,
-  repeat: Infinity,
-  ease: "easeInOut" as const,
-});
-
-const POSES = {
-  /** Flota y mira a los lados, parándose a cada uno. */
-  idle: {
-    head: { y: [0, -3, 0], rotate: [-2, 2, -2], transition: loop(4.5) },
-    eyes: {
-      x: [0, 0, -4, -4, 0, 0, 4, 4, 0],
-      transition: loop(7),
-    },
-    frown: -30,
-  },
-  /** Ya tiene los picks: contenta, mirando de vez en cuando hacia ellos. */
-  found: {
-    head: { y: [0, -3, 0], transition: loop(3.5) },
-    eyes: { y: [0, 0, 4, 4, 0, 0], transition: loop(5) },
-    frown: -45,
-  },
-  /** Han elegido una de sus opciones: salta de alegría. */
-  happy: {
-    head: {
-      y: [0, -12, 0, -7, 0],
-      rotate: [0, -10, 10, -4, 0],
-      transition: { duration: 1, ease: "easeInOut" },
-    },
-    frown: -50,
-    jaw: { y: 7 },
-  },
-  /** Algo ha fallado: cabizbaja. */
-  worried: {
-    head: { y: 2, rotate: [4, 7, 4], transition: loop(4) },
-    eyes: { y: 3 },
-    frown: -55,
-    jaw: { y: 3 },
-  },
-  /** Lee de lado a lado, bajando de línea. */
-  read: {
-    head: { rotate: [-3, 3, -3], transition: loop(1.2) },
-    eyes: { x: [-6, 6, -6, 6], y: [-3, -3, 3, 3], transition: loop(1.2) },
-    frown: -20,
-  },
-  /** Niega con la cabeza. */
-  reject: {
-    head: { x: [0, -8, 8, -8, 0], transition: loop(0.7) },
-    frown: 12,
-    jaw: { y: 0 },
-  },
-  /** Se agacha y acecha. */
-  hunt: {
-    head: { rotate: -8, y: [3, 6, 3], transition: loop(0.8) },
-    eyes: { x: [-6, -3, -6], y: 3, scale: 0.8, transition: loop(0.8) },
-    frown: 18,
-  },
-  /** Asiente. */
-  match: {
-    head: { y: [-3, 6, -3], transition: loop(0.6) },
-    eyes: { scale: 1.3 },
-    frown: -45,
-    jaw: { y: 4 },
-  },
-  /** Los ojos dan vueltas mientras masculla. */
-  compare: {
-    head: { rotate: [-2, 2, -2], transition: loop(0.3) },
-    eyes: {
-      x: [0, 6, 0, -6, 0],
-      y: [-5, 0, 5, 0, -5],
-      transition: { ...loop(0.55), ease: "linear" },
-    },
-    jaw: { y: [0, 4, 0], transition: loop(0.3) },
-  },
-  /** Se le enciende la bombilla. */
-  idea: {
-    head: { y: [0, -7, 0], rotate: 5, transition: loop(0.75) },
-    eyes: { y: -5, scale: 1.4 },
-    frown: -55,
-    jaw: { y: 6 },
-  },
-} satisfies Record<string, Pose>;
-
-export type SkullMood = keyof typeof POSES;
-
-/** Los estados en los que no está pensando. */
-const RESTING: SkullMood[] = ["idle", "found", "worried"];
-
 interface SkullProps {
   mood: SkullMood;
+  /** Cambia para repetir el movimiento desde el principio. */
+  beat?: number;
   className?: string;
 }
 
 /** La calavera del logo (public/favicon.svg), con vida. */
-const Skull = ({ mood, className }: SkullProps) => {
-  const { head = {}, eyes = {}, frown = 0, jaw = {} }: Pose = POSES[mood];
-  const rest = { x: 0, y: 0, rotate: 0, scale: 1 };
+const Skull = ({ mood, beat, className }: SkullProps) => {
+  const pose = POSE[mood];
+  const { frown } = pose;
+  const head = useSmoothAnimation(pose.head, beat);
+  const eyes = useSmoothAnimation(pose.eyes, beat);
+  const jaw = useSmoothAnimation(pose.jaw, beat);
   const isResting = RESTING.includes(mood);
+  const isHappy = mood === "happy";
 
   return (
     <svg
@@ -135,8 +46,8 @@ const Skull = ({ mood, className }: SkullProps) => {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <motion.g key={`head-${mood}`} animate={{ ...rest, ...head }}>
-        <motion.g animate={{ ...rest, ...jaw }} stroke={INK}>
+      <motion.g animate={head}>
+        <motion.g animate={jaw} stroke={INK}>
           <path
             d="M33 76H67V92A4 4 0 0 1 63 96H37A4 4 0 0 1 33 92Z"
             fill={BONE}
@@ -208,23 +119,15 @@ const Skull = ({ mood, className }: SkullProps) => {
           <path d="M50 63L55 72H45Z" stroke={INK} strokeWidth={2} />
         </g>
 
-        {[32, 68].map((cx) =>
-          mood === "happy" ? (
-            // Ojos cerrados de alegría: ^ ^
-            <path
-              key={cx}
-              d={`M${cx - 6} 60Q${cx} 49 ${cx + 6} 60`}
-              fill="none"
-              strokeWidth={4.5}
-              className="stroke-ai"
-            />
-          ) : (
-            // El parpadeo va por fuera para no pisar el movimiento de la mirada.
+        {[32, 68].map((cx) => (
+          <g key={cx}>
+            {/* El parpadeo va por fuera para no pisar el movimiento de la mirada. */}
             <g
-              key={cx}
               className={cn(
+                "transition-opacity",
                 isResting &&
                   "origin-center animate-blink [transform-box:fill-box]",
+                isHappy && "opacity-0",
               )}
             >
               <motion.circle
@@ -232,11 +135,21 @@ const Skull = ({ mood, className }: SkullProps) => {
                 cy={57}
                 r={4}
                 className="fill-ai"
-                animate={{ ...rest, ...eyes }}
+                animate={eyes}
               />
             </g>
-          ),
-        )}
+            {/* Ojos cerrados de alegría: ^ ^ */}
+            <path
+              d={`M${cx - 6} 60Q${cx} 49 ${cx + 6} 60`}
+              fill="none"
+              strokeWidth={4.5}
+              className={cn(
+                "stroke-ai transition-opacity",
+                !isHappy && "opacity-0",
+              )}
+            />
+          </g>
+        ))}
         <g stroke={INK} strokeWidth={6}>
           <motion.path d="M35 39L45 46" animate={{ rotate: frown }} />
           <motion.path d="M65 39L55 46" animate={{ rotate: -frown }} />
@@ -258,25 +171,28 @@ const Skull = ({ mood, className }: SkullProps) => {
           </g>
         ))}
 
-      {mood === "idea" && (
-        <motion.g
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: "spring", bounce: 0.6, duration: 0.6 }}
-          stroke={INK}
-          strokeWidth={3.5}
-        >
-          <path d="M86 12H96V19H86Z" fill="#cfd6e6" />
-          <path
-            d="M86 12C86 7 80 5 80 -3A11 11 0 0 1 102 -3C102 5 96 7 96 12Z"
-            fill="#fff27a"
-          />
-          <path
-            d="M91 -22V-28M73 -14L69 -18M109 -14L113 -18"
-            className="animate-pulse stroke-primary"
-          />
-        </motion.g>
-      )}
+      <AnimatePresence>
+        {mood === "idea" && (
+          <motion.g
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0, transition: { duration: 0.2 } }}
+            transition={{ type: "spring", bounce: 0.6, duration: 0.6 }}
+            stroke={INK}
+            strokeWidth={3.5}
+          >
+            <path d="M86 12H96V19H86Z" fill="#cfd6e6" />
+            <path
+              d="M86 12C86 7 80 5 80 -3A11 11 0 0 1 102 -3C102 5 96 7 96 12Z"
+              fill="#fff27a"
+            />
+            <path
+              d="M91 -22V-28M73 -14L69 -18M109 -14L113 -18"
+              className="animate-pulse stroke-primary"
+            />
+          </motion.g>
+        )}
+      </AnimatePresence>
     </svg>
   );
 };

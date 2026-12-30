@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { SkullMood } from "@/components/Skull";
+import type { SkullMood } from "@/lib/skullPoses";
 import type { SuggestionsState } from "@/hooks/useSuggestions";
 import { type Brawler, brawlers } from "@/lib/brawlers";
 import { getTeamTurns, type Picks, TEAMS } from "@/lib/draft";
