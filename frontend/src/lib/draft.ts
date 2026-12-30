@@ -8,7 +8,6 @@ export type Picks = readonly (Brawler | null)[];
 
 export const EMPTY_PICKS: Picks = Array(6).fill(null);
 export const MAX_BANS = 6;
-/** El último pick no se elige a mano: es el que recomienda la IA. */
 export const LAST_TURN = 5;
 
 /** Turnos que se eligen en cada una de las 4 fases. */

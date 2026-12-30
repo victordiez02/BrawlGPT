@@ -48,13 +48,10 @@ export const es: Translations = {
 
   // Current draft
   undo: "Deshacer",
-  ai_pick: "Pick de la IA",
   remove_pick: "Quitar a {{name}} del draft",
-  last_pick_error: "El último pick lo elige la IA: pide una recomendación",
   draft_full_error: "El draft está completo: quita antes un pick",
   current_draft: "Draft actual",
   reset: "Reiniciar",
-  select: "Elegir",
   pick_label: "Pick {{number}}",
   max_bans_error: "No puedes banear más de 6 brawlers",
   draft_reset: "Draft reiniciado",

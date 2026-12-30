@@ -14,6 +14,9 @@ export const teamStyles = {
   },
 };
 
+/** Forma de las casillas del draft, llenas o vacías. */
+export const tileShape = "aspect-[6/5] short:aspect-[3/2]";
+
 /** Colores de cada rareza en el juego. */
 export const rarityColor: Record<Rarity, string> = {
   Common: "bg-[#94d7f4]",

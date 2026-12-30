@@ -45,13 +45,10 @@ export const en = {
 
   // Current draft
   undo: "Undo",
-  ai_pick: "AI pick",
   remove_pick: "Remove {{name}} from the draft",
-  last_pick_error: "The AI chooses the last pick: ask for a recommendation",
   draft_full_error: "The draft is full: remove a pick first",
   current_draft: "Current Draft",
   reset: "Reset",
-  select: "Select",
   pick_label: "Pick {{number}}",
   max_bans_error: "You can't ban more than 6 brawlers",
   draft_reset: "Draft reset",

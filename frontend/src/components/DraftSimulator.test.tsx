@@ -46,9 +46,9 @@ const setup = () => {
       });
     },
     /** Nombres de los brawlers de un equipo, de izquierda a derecha. */
-    team: (name: string) =>
-      within(screen.getByRole("group", { name }))
-        .queryAllByRole("img")
+    team: (name: string, options?: { hidden: boolean }) =>
+      within(screen.getByRole("group", { name, ...options }))
+        .queryAllByRole("img", options)
         .map((img) => img.getAttribute("alt")),
     pick: async (...names: string[]) => {
       for (const name of names) await user.click(inGrid(name));
@@ -105,12 +105,20 @@ describe("DraftSimulator", () => {
     ).toBeInTheDocument();
   });
 
-  it("does not let the last pick be chosen by hand", async () => {
+  it("lets the last pick be chosen by hand, which completes the draft", async () => {
     const view = setup();
 
     await view.pick("Shelly", "Colt", "Bull", "Brock", "Nita", "Poco");
 
-    expect(screen.getByText("5/6 picks")).toBeInTheDocument();
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(view.team("Red Team", { hidden: true })).toContain("Poco");
+  });
+
+  it("has nothing to click in the empty slots", () => {
+    const view = setup();
+
+    expect(within(view.slot(1)).queryByRole("button")).not.toBeInTheDocument();
+    expect(view.slot(6)).toHaveTextContent(/^$/);
   });
 
   it("swaps two picks by dragging", async () => {
@@ -147,7 +155,7 @@ describe("DraftSimulator", () => {
     expect(view.team("Blue Team")).toEqual(["Shelly"]);
   });
 
-  it("does not drop a pick onto a filled last one", async () => {
+  it("swaps with the last pick too", async () => {
     const view = setup();
     await view.pick("Bull", "Brock", "Nita", "Poco", "Rosa");
     await view.generate();
@@ -155,8 +163,8 @@ describe("DraftSimulator", () => {
 
     await view.drag("Bull", view.slot(6));
 
-    expect(view.team("Blue Team")).toEqual(["Bull", "Poco", "Rosa"]);
-    expect(view.team("Red Team")).toEqual(["Brock", "Nita", "Shelly"]);
+    expect(view.team("Blue Team")).toEqual(["Shelly", "Poco", "Rosa"]);
+    expect(view.team("Red Team")).toEqual(["Brock", "Nita", "Bull"]);
   });
 
   it("bans and unbans with the right button", async () => {

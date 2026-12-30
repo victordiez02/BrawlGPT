@@ -1,13 +1,13 @@
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { useTranslation } from "react-i18next";
-import { Plus, Sparkle, Sparkles, X } from "lucide-react";
+import { Sparkle, Sparkles, X } from "lucide-react";
 import { motion } from "motion/react";
 import { type Brawler, brawlers } from "@/lib/brawlers";
-import { LAST_TURN, type Team } from "@/lib/draft";
+import type { Team } from "@/lib/draft";
 import { showPlaceholder } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import PickTile from "./PickTile";
-import { teamStyles } from "./styles";
+import { teamStyles, tileShape } from "./styles";
 
 interface DraftSlotProps {
   turn: number;
@@ -25,7 +25,6 @@ interface DraftSlotProps {
   isThinking: boolean;
   /** Lo acaba de poner la IA. */
   isFromAi: boolean;
-  onSelect: () => void;
   onRemove: (turn: number) => void;
 }
 
@@ -39,12 +38,9 @@ const DraftSlot = ({
   preview,
   isThinking,
   isFromAi,
-  onSelect,
   onRemove,
 }: DraftSlotProps) => {
   const { t } = useTranslation();
-  const isLast = turn === LAST_TURN;
-
   const {
     setNodeRef: dragRef,
     listeners,
@@ -61,8 +57,6 @@ const DraftSlot = ({
   } = useDroppable({
     id: `slot-${turn}`,
     data: { turn },
-    // Con el último ya puesto, soltar otro encima lo movería de sitio.
-    disabled: isLast && brawler !== null,
   });
   const isDropTarget = isOver && active?.data.current?.turn !== turn;
 
@@ -112,14 +106,11 @@ const DraftSlot = ({
             </button>
           </motion.div>
         ) : (
-          <button
-            type="button"
-            onClick={onSelect}
-            disabled={isLast}
+          <div
             className={cn(
-              "tile flex aspect-[6/5] w-full items-center justify-center transition short:aspect-[3/2]",
+              "tile flex w-full items-center justify-center transition",
+              tileShape,
               teamStyles[team].slot,
-              !isLast && "hover:brightness-125",
               isNext && "border-primary",
               isMissing &&
                 "border-dashed !border-primary bg-[repeating-linear-gradient(135deg,hsl(var(--primary)/0.28)_0_7px,hsl(var(--ink)/0.65)_7px_14px)]",
@@ -136,28 +127,16 @@ const DraftSlot = ({
                 )}
               />
             )}
-            <span
-              className={cn(
-                "game-text relative flex flex-col items-center gap-1.5 text-sm sm:text-base lg:text-xs xl:text-base",
-                isThinking && "hidden",
-              )}
-            >
-              {isMissing ? (
+            {/* Vacía no dice nada: solo se avisa de la que falta. */}
+            {isMissing && (
+              <span className="game-text relative flex flex-col items-center gap-1.5 text-sm lg:text-xs xl:text-base">
                 <span className="game-text text-3xl !text-primary xl:text-4xl">
                   ?
                 </span>
-              ) : isLast || (isTarget && !isNext) ? (
-                <Sparkles className="size-5" />
-              ) : (
-                <Plus className={cn("size-5", !isNext && "opacity-40")} />
-              )}
-              {isLast
-                ? t("ai_pick")
-                : isNext
-                  ? t("select")
-                  : isMissing && t("missing_slot")}
-            </span>
-          </button>
+                {t("missing_slot")}
+              </span>
+            )}
+          </div>
         )}
         {isTarget && (
           <span

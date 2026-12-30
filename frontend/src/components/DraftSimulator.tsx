@@ -46,8 +46,9 @@ import ResetButton, { TRASH_ID } from "./ResetButton";
 import Suggestions from "./Suggestions";
 import { teamStyles } from "./styles";
 
-/** Lo que tarda en verse entrar un pick de la IA. */
+/** Lo que tarda en verse entrar un pick: los de la IA, escaneados, más. */
 const REVEAL_MS = 1500;
+const LAND_MS = 600;
 
 interface DraftSimulatorProps {
   map: GameMap;
@@ -64,6 +65,8 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
   const [bans, setBans] = useState<Brawler[]>([]);
   const [clickMode, setClickMode] = useState<ClickMode>("pick");
   const [showCompletion, setShowCompletion] = useState(false);
+  /** El draft que se acaba de completar: al momento se felicita. */
+  const [completed, setCompleted] = useState<Picks | null>(null);
   /** Turnos que acaba de rellenar la IA: entran con su propia animación. */
   const [aiTurns, setAiTurns] = useState<number[]>([]);
   /** La opción de la IA que se está mirando. */
@@ -83,13 +86,14 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
   const ai = useSuggestions();
   const reaction = useReaction();
 
-  // El último pick cierra el draft: primero se ve entrar. Si el draft cambia
-  // antes, ya no se abre nada.
+  // Primero se ve entrar el pick que cierra el draft. Si el draft cambia antes,
+  // ya no se abre nada.
   useEffect(() => {
-    if (!aiTurns.includes(LAST_TURN)) return;
-    const timer = setTimeout(() => setShowCompletion(true), REVEAL_MS);
+    if (completed !== picks) return;
+    const delay = aiTurns.length > 0 ? REVEAL_MS : LAND_MS;
+    const timer = setTimeout(() => setShowCompletion(true), delay);
     return () => clearTimeout(timer);
-  }, [aiTurns]);
+  }, [completed, picks, aiTurns]);
 
   const status = getTurnStatus(picks);
   const pickCount = picks.filter(Boolean).length;
@@ -101,6 +105,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
 
   const updatePicks = (next: Picks) => {
     setPicks(next);
+    if (next.every(Boolean) && !picks.every(Boolean)) setCompleted(next);
     setAiTurns([]);
     // La recomendación deja de valer si cambia algún pick anterior a su fase.
     if (ai.state.status !== "idle") {
@@ -136,8 +141,8 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
     if (picks.includes(brawler)) return removePick(picks.indexOf(brawler));
 
     const turn = picks.indexOf(null);
-    if (turn === -1 || turn === LAST_TURN) {
-      toast.error(t(turn === -1 ? "draft_full_error" : "last_pick_error"));
+    if (turn === -1) {
+      toast.error(t("draft_full_error"));
       return;
     }
     const next = placePicks(picks, [turn], [brawler]);
@@ -208,8 +213,8 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
     return true;
   };
 
-  const showGrid = (mode: ClickMode) => {
-    setClickMode(mode);
+  const startBanning = () => {
+    setClickMode("ban");
     gridRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
@@ -310,11 +315,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
                     {bans.length}/{MAX_BANS}
                   </span>
                 </p>
-                <Bans
-                  bans={bans}
-                  onAdd={() => showGrid("ban")}
-                  onRemove={removeBan}
-                />
+                <Bans bans={bans} onAdd={startBanning} onRemove={removeBan} />
               </div>
 
               <div className="ml-auto flex items-center gap-3">
@@ -352,7 +353,6 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
                     getPreview={getPreview}
                     thinkingTurns={thinkingTurns}
                     aiTurns={aiTurns}
-                    onSelect={() => showGrid("pick")}
                     onRemove={removePick}
                   />
                 ))}

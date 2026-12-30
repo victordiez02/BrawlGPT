@@ -19,7 +19,6 @@ interface DraftTeamProps {
   aiTurns: number[];
   /** El brawler que pondría en un pick la opción que se está mirando. */
   getPreview: (turn: number) => Brawler | undefined;
-  onSelect: () => void;
   onRemove: (turn: number) => void;
 }
 
