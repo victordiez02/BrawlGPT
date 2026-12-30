@@ -77,6 +77,33 @@ export const plugTraces = (width: number, height: number): Trace[] => {
   ];
 };
 
+/**
+ * Las pistas de dentro del botón de la IA: dos entran por cada lado y acaban
+ * junto al texto, como las de la frente de la calavera.
+ */
+export const buttonTraces = (width: number, height: number): Trace[] => {
+  // En los botones estrechos no caben sin pisar el texto.
+  if (width < 300) return [];
+  const [high, low] = [height * 0.3, height * 0.7];
+  const bend = height * 0.14;
+  /** Lo que se meten desde el borde: la de arriba, un poco más. */
+  const [long, short] = [Math.min(width * 0.16, 64), width * 0.11];
+  const side = (edge: number, inward: 1 | -1, delay: number): Trace[] =>
+    [
+      { y: high, turn: bend, length: long },
+      { y: low, turn: -bend, length: short },
+    ].map(({ y, turn, length }, i) => {
+      const corner = edge + inward * length * 0.45;
+      const end = edge + inward * length;
+      return {
+        wire: `M${edge} ${y}H${corner}l${inward * bend} ${turn}H${end}`,
+        node: [end, y + turn],
+        delay: delay + i * 2,
+      };
+    });
+  return [...side(0, 1, 0), ...side(width, -1, 1)];
+};
+
 /** El cable que une los turnos del draft, de izquierda a derecha. */
 export const trackTraces = (width: number, height: number): Trace[] => [
   { wire: `M0 ${height / 2}H${width}` },

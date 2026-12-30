@@ -72,11 +72,8 @@ export const en = {
   rarity_Legendary: "Legendary",
 
   // AI recommendations
-  recommend: "Recommend picks",
-  recommend_phase_1: "Recommend pick 1",
-  recommend_phase_2: "Recommend picks 2 and 3",
-  recommend_phase_3: "Recommend picks 4 and 5",
-  recommend_phase_4: "Recommend the last pick",
+  recommend: "Recommend with AI",
+  recommend_for: "for {{picks}}",
   poke_skull: "Poke the skull",
   think_map: "Studying {{map}}",
   think_bans: "Bans ruled out: {{total}}",
@@ -143,7 +140,7 @@ export const en = {
     "Select brawlers for both teams following the indicated draft order.",
   help_step_generate: "Ask for a recommendation",
   help_step_generate_desc:
-    "The purple slots are the ones the AI will recommend. Press the golden button as the turn starts.",
+    "The purple slots are the ones the AI will recommend. Press “Recommend with AI” as the turn starts.",
   help_controls: "Controls",
   help_control_left_click: "Click",
   help_control_left_click_desc:

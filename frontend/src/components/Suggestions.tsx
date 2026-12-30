@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Check, Sparkles, TriangleAlert } from "lucide-react";
+import { Check, TriangleAlert } from "lucide-react";
 import { motion } from "motion/react";
-import { Button } from "@/components/ui/button";
 import { useReaction } from "@/hooks/useReaction";
 import type { SuggestionsState } from "@/hooks/useSuggestions";
 import { useThinkingSteps } from "@/hooks/useThinkingSteps";
@@ -19,6 +18,7 @@ import type { GameMap } from "@/lib/maps";
 import { cn } from "@/lib/utils";
 import AiAvatar from "./AiAvatar";
 import AiThinking from "./AiThinking";
+import AskButton from "./AskButton";
 import CircuitField from "./CircuitField";
 import TurnMessage from "./TurnMessage";
 import TurnTrack from "./TurnTrack";
@@ -75,19 +75,15 @@ const Suggestions = ({
   };
 
   const button = (
-    <Button
+    <AskButton
+      picks={isAskable ? turnPicks(status.phase) : undefined}
+      // Con las opciones de este turno delante, lo que toca es elegir una.
+      isHighlighted={
+        isAskable && !(state.status === "ready" && state.phase === status.phase)
+      }
+      isCompact={isCompact}
       onClick={onRequest}
-      disabled={!isAskable}
-      variant="primary"
-      size="lg"
-      className={cn(
-        "w-full whitespace-nowrap px-2 text-base sm:text-lg [&_svg]:size-5",
-        isCompact && "h-10 text-sm sm:text-sm [&_svg]:size-4",
-      )}
-    >
-      <Sparkles />
-      {t(isAskable ? `recommend_phase_${status.phase}` : "recommend")}
-    </Button>
+    />
   );
 
   return (

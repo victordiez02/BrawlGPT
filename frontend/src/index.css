@@ -4,7 +4,8 @@
 
 /* Sistema de diseño, a partir de los menús de Brawl Stars: fondos vivos con
    calaveras, barras negras, bordes de tinta y letra blanca con contorno.
-   El amarillo es para la acción principal y el magenta para la IA. */
+   El amarillo es para la acción principal y el magenta para la IA, incluido
+   el botón que la llama. */
 
 @layer base {
   :root {

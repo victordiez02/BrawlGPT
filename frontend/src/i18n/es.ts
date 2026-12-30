@@ -75,11 +75,8 @@ export const es: Translations = {
   rarity_Legendary: "Legendario",
 
   // AI recommendations
-  recommend: "Recomendar picks",
-  recommend_phase_1: "Recomendar pick 1",
-  recommend_phase_2: "Recomendar picks 2 y 3",
-  recommend_phase_3: "Recomendar picks 4 y 5",
-  recommend_phase_4: "Recomendar el último pick",
+  recommend: "Recomendar con IA",
+  recommend_for: "para {{picks}}",
   poke_skull: "Molestar a la calavera",
   think_map: "Estudiando {{map}}",
   think_bans: "Baneos descartados: {{total}}",
@@ -147,7 +144,7 @@ export const es: Translations = {
     "Selecciona brawlers para ambos equipos siguiendo el orden de draft.",
   help_step_generate: "Pide una recomendación",
   help_step_generate_desc:
-    "Las casillas moradas son las que la IA va a recomendar. Pulsa el botón dorado al empezar el turno.",
+    "Las casillas moradas son las que la IA va a recomendar. Pulsa «Recomendar con IA» al empezar el turno.",
   help_controls: "Controles",
   help_control_left_click: "Clic",
   help_control_left_click_desc:

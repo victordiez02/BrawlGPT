@@ -396,7 +396,9 @@ describe("DraftSimulator", () => {
     );
 
     expect(
-      screen.getByRole("button", { name: "Recommend picks 2 and 3" }),
+      screen.getByRole("button", {
+        name: "Recommend with AI for picks 2 and 3",
+      }),
     ).toBeEnabled();
   });
 
