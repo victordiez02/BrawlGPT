@@ -47,6 +47,16 @@ const POSES = {
     frown: -45,
     jaw: { y: 3 },
   },
+  /** La han tocado: frunce el ceño, entorna los ojos y niega. */
+  annoyed: {
+    head: {
+      x: [0, -2.5, 2.5, -1.5, 1.5, 0],
+      transition: { duration: 0.5, ease: "easeInOut" },
+    },
+    eyes: { scaleY: 0.45 },
+    frown: 22,
+    jaw: { y: -1.5 },
+  },
   /** Algo ha fallado: cabizbaja. */
   worried: {
     head: { y: 2, rotate: [4, 7, 4], transition: loop(4) },
@@ -108,9 +118,15 @@ const POSES = {
 export type SkullMood = keyof typeof POSES;
 
 /** Los estados en los que no está pensando. */
-export const RESTING: SkullMood[] = ["idle", "found", "happy", "worried"];
+export const RESTING: SkullMood[] = [
+  "idle",
+  "found",
+  "happy",
+  "annoyed",
+  "worried",
+];
 
-const REST = { x: 0, y: 0, rotate: 0, scale: 1 };
+const REST = { x: 0, y: 0, rotate: 0, scale: 1, scaleY: 1 };
 
 /** La postura completa, con lo que no mueve vuelto a su sitio. */
 const complete = ({ head, eyes, jaw, frown = 0 }: Pose) => ({

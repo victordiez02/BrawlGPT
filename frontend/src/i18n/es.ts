@@ -85,6 +85,7 @@ export const es: Translations = {
   recommend_phase_2: "Recomendar picks 2 y 3",
   recommend_phase_3: "Recomendar picks 4 y 5",
   recommend_phase_4: "Recomendar el último pick",
+  poke_skull: "Molestar a la calavera",
   ai_idle:
     "La IA mirará el mapa, los baneos y los picks que haya, y propondrá cinco opciones.",
   think_map: "Estudiando {{map}}",

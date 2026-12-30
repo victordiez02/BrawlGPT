@@ -82,6 +82,7 @@ export const en = {
   recommend_phase_2: "Recommend picks 2 and 3",
   recommend_phase_3: "Recommend picks 4 and 5",
   recommend_phase_4: "Recommend the last pick",
+  poke_skull: "Poke the skull",
   ai_idle:
     "The AI will look at the map, the bans and the picks so far, and suggest five options.",
   think_map: "Studying {{map}}",

@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Sparkles, TriangleAlert } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
+import { useReaction } from "@/hooks/useReaction";
 import type { SuggestionsState } from "@/hooks/useSuggestions";
 import { useThinkingSteps } from "@/hooks/useThinkingSteps";
 import type { Suggestion } from "@/lib/api";
@@ -28,8 +28,6 @@ interface SuggestionsProps {
   onApply: (suggestion: Suggestion) => boolean;
 }
 
-const CHEER_MS = 900;
-
 /** Panel de la IA: el botón para pedir recomendaciones y su resultado. */
 const Suggestions = ({
   state,
@@ -44,28 +42,18 @@ const Suggestions = ({
   const { t } = useTranslation();
   const { steps, current } = useThinkingSteps(state, map, picks, bans);
   const isLoading = state.status === "loading";
-  const [cheers, setCheers] = useState({ count: 0, isActive: false });
-  useEffect(() => {
-    if (!cheers.isActive) return;
-    const timer = setTimeout(
-      () => setCheers(({ count }) => ({ count, isActive: false })),
-      CHEER_MS,
-    );
-    return () => clearTimeout(timer);
-  }, [cheers]);
+  const reaction = useReaction();
 
   const apply = (suggestion: Suggestion) => {
-    if (!onApply(suggestion)) return;
-    setCheers(({ count }) => ({ count: count + 1, isActive: true }));
+    if (onApply(suggestion)) reaction.react("happy");
   };
   // Con los picks delante, la calavera se hace a un lado para dejarles sitio.
   const isCompact = state.status === "ready";
-  const mood = {
-    idle: "idle",
-    loading: steps[current].mood,
-    error: "worried",
-    ready: cheers.isActive ? "happy" : "found",
-  } as const;
+  const calm = { idle: "idle", error: "worried", ready: "found" } as const;
+  const mood =
+    state.status === "loading"
+      ? steps[current].mood
+      : (reaction.mood ?? calm[state.status]);
 
   return (
     <section
@@ -122,9 +110,10 @@ const Suggestions = ({
             )}
           >
             <AiAvatar
-              mood={mood[state.status]}
+              mood={mood}
               isThinking={isLoading}
-              cheers={cheers.count}
+              beat={reaction.beat}
+              onPoke={() => reaction.react("annoyed")}
               className="size-full"
             />
           </motion.div>
