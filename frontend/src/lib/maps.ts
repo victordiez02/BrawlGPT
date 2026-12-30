@@ -23,6 +23,10 @@ export interface GameMap {
 const wiki = (path: string) =>
   `https://static.wikia.nocookie.net/brawlstars/images/${path}`;
 
+/** Los planos miden 1472×2240: se piden reducidos, que pesan la cuarta parte. */
+const plan = (path: string) =>
+  `${wiki(path)}/revision/latest/scale-to-width-down/600`;
+
 const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
   {
     name: "Gem Grab",
@@ -34,19 +38,19 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
       {
         name: "Double Swoosh",
         es: "Brrrum Brrrum",
-        image: wiki("3/3e/Double_Swoosh-Map.png"),
+        image: plan("3/3e/Double_Swoosh-Map.png"),
         status: "ready",
       },
       {
         name: "Hard Rock Mine",
         es: "Mina Rocosa",
-        image: wiki("b/bf/Hard_Rock_Mine-Map.png"),
+        image: plan("b/bf/Hard_Rock_Mine-Map.png"),
         status: "ready",
       },
       {
         name: "Undermine",
         es: "Cueva subterránea",
-        image: wiki("2/2b/Undermine-Map.png"),
+        image: plan("2/2b/Undermine-Map.png"),
         status: "ready",
       },
     ],
@@ -61,19 +65,19 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
       {
         name: "Sneaky Fields",
         es: "Campos furtivos",
-        image: wiki("1/10/Sneaky_Fields-Map.png"),
+        image: plan("1/10/Sneaky_Fields-Map.png"),
         status: "ready",
       },
       {
         name: "Center Stage",
         es: "Palco central",
-        image: wiki("8/82/Center_Stage-Map.png"),
+        image: plan("8/82/Center_Stage-Map.png"),
         status: "ready",
       },
       {
         name: "Pinball Dreams",
         es: "Pinball",
-        image: wiki("e/e9/Pinball_Dreams-Map.png"),
+        image: plan("e/e9/Pinball_Dreams-Map.png"),
         status: "ready",
       },
     ],
@@ -88,25 +92,25 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
       {
         name: "Cool Box",
         es: "Caja Confidencial",
-        image: wiki("5/5f/Cool_Box-Map.png"),
+        image: plan("5/5f/Cool_Box-Map.png"),
         status: "locked",
       },
       {
         name: "Super Center",
         es: "Centro Congelado",
-        image: wiki("2/21/Super_Center-Map.png"),
+        image: plan("2/21/Super_Center-Map.png"),
         status: "locked",
       },
       {
         name: "Sendero Starr",
         es: "Sendero Starr",
-        image: wiki("c/cb/Starr_Garden-Map.png"),
+        image: plan("c/cb/Starr_Garden-Map.png"),
         status: "locked",
       },
       {
         name: "Below Zero",
         es: "Temperatura Tumultuosa",
-        image: wiki("d/d6/Below_Zero-Map.png"),
+        image: plan("d/d6/Below_Zero-Map.png"),
         status: "locked",
       },
     ],
@@ -121,25 +125,25 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
       {
         name: "Out in the Open",
         es: "A la intemperie",
-        image: wiki("8/8c/Out_in_the_Open-Map.png"),
+        image: plan("8/8c/Out_in_the_Open-Map.png"),
         status: "locked",
       },
       {
         name: "Flaring Phoenix",
         es: "Fénix en llamas",
-        image: wiki("c/cf/Flaring_Phoenix-Map.png"),
+        image: plan("c/cf/Flaring_Phoenix-Map.png"),
         status: "locked",
       },
       {
         name: "New Horizons",
         es: "Nuevos horizontes",
-        image: wiki("5/5d/New_Horizons-Map.png"),
+        image: plan("5/5d/New_Horizons-Map.png"),
         status: "locked",
       },
       {
         name: "Belle's Rock",
         es: "Roca de Belle",
-        image: wiki("b/b5/Belle%27s_Rock-Map.png"),
+        image: plan("b/b5/Belle%27s_Rock-Map.png"),
         status: "locked",
       },
     ],
@@ -154,19 +158,19 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
       {
         name: "Open Business",
         es: "Campo Abierto",
-        image: wiki("2/22/Open_Business-Map.png"),
+        image: plan("2/22/Open_Business-Map.png"),
         status: "ready",
       },
       {
         name: "Dueling Beetles",
         es: "Duelo de Escarabajos",
-        image: wiki("5/51/Dueling_Beetles-Map.png"),
+        image: plan("5/51/Dueling_Beetles-Map.png"),
         status: "ready",
       },
       {
         name: "Parallel Plays",
         es: "Estrategias Paralelas",
-        image: "https://media.brawltime.ninja/maps/15000293.webp",
+        image: "https://brawltime.ninja/media/maps/15000293.webp",
         status: "ready",
       },
     ],

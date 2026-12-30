@@ -33,7 +33,7 @@ import {
   TEAMS,
 } from "@/lib/draft";
 import { dividerTraces } from "@/lib/circuits";
-import { showPlaceholder } from "@/lib/images";
+import { preloadImages, showPlaceholder } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import { type GameMap, localName } from "@/lib/maps";
 import Bans from "./Bans";
@@ -85,6 +85,12 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
   );
   const ai = useSuggestions();
   const reaction = useReaction();
+
+  // Los retratos grandes del final, según se eligen.
+  useEffect(
+    () => preloadImages(picks.flatMap((pick) => pick?.model ?? [])),
+    [picks],
+  );
 
   // Primero se ve entrar el pick que cierra el draft. Si el draft cambia antes,
   // ya no se abre nada.

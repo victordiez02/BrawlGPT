@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import * as ToggleGroup from "@radix-ui/react-toggle-group";
 import { Lock } from "lucide-react";
 import { motion } from "motion/react";
-import { showPlaceholder } from "@/lib/images";
+import { brawlers } from "@/lib/brawlers";
+import { preloadImages, showPlaceholder } from "@/lib/images";
 import {
   type GameMap,
   gameMaps,
@@ -37,6 +38,13 @@ const MapSelection = ({
   const { t, i18n } = useTranslation();
   const [mode, setMode] = useState(initialMode);
   const [searchTerm, setSearchTerm] = useState("");
+
+  // Mientras se elige mapa se van bajando los de los otros modos y los retratos
+  // del draft, para que al llegar ya estén.
+  useEffect(
+    () => preloadImages([...gameMaps, ...brawlers].map(({ image }) => image)),
+    [],
+  );
 
   // Al buscar se miran los mapas de todos los modos, primero los jugables.
   const search = searchTerm.trim().toLowerCase();
