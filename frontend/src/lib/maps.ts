@@ -116,7 +116,7 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
     es: "Noqueo",
     color: "#f7831b",
     icon: "https://cdn.brawlify.com/game-modes/regular/48000020.png",
-    banner: "https://cdn-fankit.brawlify.com/banner_map_23.png",
+    banner: wiki("0/09/Canyon-Environment.png"),
     maps: [
       {
         name: "Out in the Open",

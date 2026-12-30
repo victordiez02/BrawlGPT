@@ -28,8 +28,10 @@ export const en = {
   maps_locked: "Not available yet",
   maps_locked_desc:
     "There is no data for these maps yet, so the AI can't recommend picks.",
-  all_modes: "All Modes",
   no_maps_found: "No maps found",
+  map_count: "{{total}} maps",
+  coming_soon: "Coming soon",
+  play_here: "Play here",
 
   // Draft setup
   side_blue: "Blue",

@@ -31,8 +31,10 @@ export const es: Translations = {
   maps_locked: "Aún no disponibles",
   maps_locked_desc:
     "Todavía no hay datos de estos mapas, así que la IA no puede recomendar picks.",
-  all_modes: "Todos los modos",
   no_maps_found: "No se encontraron mapas",
+  map_count: "{{total}} mapas",
+  coming_soon: "Pronto",
+  play_here: "Jugar aquí",
 
   // Draft setup
   side_blue: "Azul",

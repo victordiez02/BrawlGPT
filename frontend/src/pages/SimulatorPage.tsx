@@ -6,6 +6,12 @@ import type { GameMap } from "@/lib/maps";
 
 const SimulatorPage = () => {
   const [map, setMap] = useState<GameMap | null>(null);
+  const [lastMap, setLastMap] = useState<GameMap>();
+
+  const selectMap = (next: GameMap) => {
+    setMap(next);
+    setLastMap(next);
+  };
 
   return (
     <Layout view={map?.name ?? "maps"}>
@@ -13,7 +19,7 @@ const SimulatorPage = () => {
         {map ? (
           <DraftSimulator map={map} onChangeMap={() => setMap(null)} />
         ) : (
-          <MapSelection onSelect={setMap} />
+          <MapSelection initialMode={lastMap?.mode} onSelect={selectMap} />
         )}
       </div>
     </Layout>
