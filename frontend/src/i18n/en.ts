@@ -11,7 +11,7 @@ export const en = {
   landing_step_2_desc: "Add the bans and picks from both teams as they happen.",
   landing_step_3_title: "Ask the AI",
   landing_step_3_desc:
-    "Get five options, each with an estimated win rate and the reason behind it.",
+    "Get four options, each with an estimated win rate and the reason behind it.",
   cta_button: "Start a draft",
 
   // Common
@@ -80,7 +80,7 @@ export const en = {
   think_rivals: "Looking for counters to {{names}}",
   think_allies: "Matching with {{names}}",
   think_compare: "Comparing {{total}} brawlers",
-  think_write: "Choosing the best five",
+  think_write: "Choosing the best four",
   recommendation_error:
     "The recommendation could not be generated. Try again in a few seconds.",
   ai_recommendations: "AI recommendations",

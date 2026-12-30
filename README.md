@@ -10,13 +10,13 @@ An AI assistant for Brawl Stars competitive drafts: tell it the map, the bans an
 
 **English** · [Español](README_ESP.md)
 
-<img src="docs/demos/en/draft.webp" alt="The AI studies the draft, suggests five pairs and one of them is placed on the board" width="100%" />
+<img src="docs/demos/en/draft.webp" alt="The AI studies the draft, suggests four pairs and one of them is placed on the board" width="100%" />
 
 </div>
 
 ## 🎮 What it does
 
-You copy the draft of your match as it happens. Whenever it is your team's turn, the AI proposes **five options**, each with an estimated win rate and a short explanation. One click puts an option on the board.
+You copy the draft of your match as it happens. Whenever it is your team's turn, the AI proposes **four options**, each with an estimated win rate and a short explanation. One click puts an option on the board.
 
 <table>
   <tr>
@@ -51,7 +51,7 @@ sequenceDiagram
     W->>A: Map, bans and picks in order
     Note over A: Checks the names<br/>Works out the phase and the teams<br/>Builds the prompt from YAML files
     A->>G: Prompt + strict JSON schema
-    G-->>A: 5 options
+    G-->>A: 4 options
     A-->>W: Brawlers, win rate and explanation
 ```
 
@@ -89,7 +89,7 @@ available_brawlers: # 82 in total
   - { name: Amber, tier: A, categories: Control }
 ```
 
-And the first of the five options it answered:
+And the first of the four options it answered:
 
 ```json
 {

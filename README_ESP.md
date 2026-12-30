@@ -10,13 +10,13 @@ Un asistente con IA para los drafts competitivos de Brawl Stars: dile el mapa, l
 
 [English](README.md) · **Español**
 
-<img src="docs/demos/es/draft.webp" alt="La IA estudia el draft, propone cinco parejas y una de ellas pasa al tablero" width="100%" />
+<img src="docs/demos/es/draft.webp" alt="La IA estudia el draft, propone cuatro parejas y una de ellas pasa al tablero" width="100%" />
 
 </div>
 
 ## 🎮 Qué hace
 
-Vas copiando el draft de tu partida según ocurre. Cuando le toca a tu equipo, la IA propone **cinco opciones**, cada una con su victoria estimada y una explicación corta. Con un clic, la opción pasa al tablero.
+Vas copiando el draft de tu partida según ocurre. Cuando le toca a tu equipo, la IA propone **cuatro opciones**, cada una con su victoria estimada y una explicación corta. Con un clic, la opción pasa al tablero.
 
 <table>
   <tr>
@@ -51,7 +51,7 @@ sequenceDiagram
     W->>A: Mapa, baneos y picks en orden
     Note over A: Comprueba los nombres<br/>Deduce la fase y los equipos<br/>Monta el prompt con los YAML
     A->>G: Prompt + esquema JSON estricto
-    G-->>A: 5 opciones
+    G-->>A: 4 opciones
     A-->>W: Brawlers, victoria estimada y porqué
 ```
 
@@ -89,7 +89,7 @@ available_brawlers: # 82 en total
   - { name: Amber, tier: A, categories: Control }
 ```
 
-Y la primera de las cinco opciones que respondió:
+Y la primera de las cuatro opciones que respondió:
 
 ```json
 {

@@ -27,7 +27,7 @@ intro: |
 
 output: |
   OUTPUT
-  - `suggestions`: exactly 5 different options, from best to worst.
+  - `suggestions`: exactly 4 different options, from best to worst.
   - `probability`: integer from 0 to 100, the estimated chance of winning the match with
     this option. 50 is an even match; a strong option is well above it.
   - `en` (English) and `es` (Spanish): 25 words at most, so it can be read at a glance.

@@ -37,8 +37,8 @@ def _response_schema(prompt: DraftPrompt) -> dict[str, Any]:
         suggestions={
             "type": "array",
             "items": _object(**suggestion),
-            "minItems": 5,
-            "maxItems": 5,
+            "minItems": 4,
+            "maxItems": 4,
         }
     )
 

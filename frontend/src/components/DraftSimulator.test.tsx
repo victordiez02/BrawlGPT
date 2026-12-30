@@ -351,7 +351,7 @@ describe("DraftSimulator", () => {
     await view.pick("Colt");
 
     expect(
-      await screen.findByText("Choosing the best five", {}, { timeout: 4000 }),
+      await screen.findByText("Choosing the best four", {}, { timeout: 4000 }),
     ).toBeInTheDocument();
     expect(screen.queryByText("Matching with Colt")).not.toBeInTheDocument();
   });

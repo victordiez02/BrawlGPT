@@ -14,7 +14,7 @@ export const es: Translations = {
     "Añade los baneos y los picks de los dos equipos según salgan.",
   landing_step_3_title: "Pregunta a la IA",
   landing_step_3_desc:
-    "Recibes cinco opciones, cada una con su victoria estimada y el porqué.",
+    "Recibes cuatro opciones, cada una con su victoria estimada y el porqué.",
   cta_button: "Empezar un draft",
 
   // Common
@@ -83,7 +83,7 @@ export const es: Translations = {
   think_rivals: "Buscando cómo frenar a {{names}}",
   think_allies: "Buscando sinergia con {{names}}",
   think_compare: "Comparando {{total}} brawlers",
-  think_write: "Eligiendo las cinco mejores",
+  think_write: "Eligiendo las cuatro mejores",
   recommendation_error:
     "No se ha podido generar la recomendación. Vuelve a intentarlo en unos segundos.",
   ai_recommendations: "La IA recomienda",
