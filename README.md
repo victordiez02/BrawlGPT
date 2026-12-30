@@ -7,8 +7,6 @@
 An AI assistant for Brawl Stars competitive drafts: tell it the map, the bans and the picks,<br />and it tells you which brawler to take next, and why.
 
 <a href="https://brawl-gpt.vercel.app/"><img src="https://img.shields.io/badge/▶_Open_the_app-FBCD29?style=for-the-badge" alt="Open the app" /></a>
-&nbsp;
-<a href="https://brawlgpt-backend-762078704585.europe-west1.run.app/docs"><img src="https://img.shields.io/badge/API_docs-00A779?style=for-the-badge" alt="API docs" /></a>
 
 **English** · [Español](README_ESP.md)
 
@@ -127,7 +125,7 @@ Everything GPT reads is in plain YAML, so you can review and edit it without tou
 
 ## 🚀 Run it locally
 
-You need Python 3.11+, Node 24, [pnpm](https://pnpm.io/), `make` and an OpenAI API key.
+You need Python 3.12+, Node 24, [pnpm](https://pnpm.io/), `make` and an OpenAI API key.
 
 ```bash
 cp backend/.env.example backend/.env     # put your OpenAI key here
@@ -138,7 +136,7 @@ make back       # API → http://localhost:8000/docs
 make front      # web → http://localhost:8080   (in another terminal)
 ```
 
-`make test`, `make lint` and `make format` check both parts. [GitHub Actions](.github/workflows) also checks formatting, the production build and the Docker image on every pull request.
+`make test`, `make lint` and `make format` check both parts. [GitHub Actions](.github/workflows) also checks formatting and the production build on every pull request.
 
 <details>
 <summary><b>Without <code>make</code></b></summary>
@@ -177,7 +175,7 @@ BrawlGPT/
 | | Built with | Hosted on |
 |---|---|---|
 | **Frontend** | React 19 · TypeScript · Vite · Tailwind · shadcn/ui · Motion · i18next | Vercel |
-| **Backend** | Python 3.11 · FastAPI · Pydantic v2 · OpenAI Structured Outputs | Google Cloud Run |
+| **Backend** | Python 3.12 · FastAPI · Pydantic v2 · OpenAI Structured Outputs | Vercel |
 
 ---
 
