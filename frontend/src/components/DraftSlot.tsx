@@ -7,7 +7,7 @@ import type { Team } from "@/lib/draft";
 import { showPlaceholder } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import PickTile from "./PickTile";
-import { teamStyles, tileShape } from "./styles";
+import { slotWidth, teamStyles, tileShape } from "./styles";
 
 interface DraftSlotProps {
   turn: number;
@@ -67,6 +67,7 @@ const DraftSlot = ({
         data-slot={turn}
         className={cn(
           "relative rounded-md transition-transform",
+          slotWidth,
           isDropTarget && "scale-105 ring-[3px] ring-white",
         )}
       >

@@ -20,7 +20,7 @@ const PickTile = ({ brawler, team }: PickTileProps) => (
     />
     <p
       aria-hidden
-      className="game-text absolute -inset-x-2 bottom-0 truncate px-4 py-1.5 text-center text-sm sm:text-lg"
+      className="game-text absolute -inset-x-2 bottom-0 truncate px-3 py-1.5 text-center text-sm lg:text-xs xl:text-base"
     >
       {brawler.name}
     </p>

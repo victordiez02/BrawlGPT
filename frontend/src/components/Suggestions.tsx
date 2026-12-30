@@ -121,7 +121,7 @@ const Suggestions = ({
           className={cn(
             "relative flex shrink-0 items-center justify-center px-4",
             isCompact
-              ? "h-28 lg:h-[clamp(6.5rem,17dvh,10rem)]"
+              ? "h-28 lg:h-[clamp(6.5rem,19dvh,14rem)]"
               : "h-44 lg:h-[clamp(9rem,26dvh,17rem)]",
             // La onda pasa por encima de las opciones y del título.
             (mood === "happy" || mood === "angry") && "z-20",
@@ -142,7 +142,7 @@ const Suggestions = ({
             className={cn(
               "relative shrink-0",
               isCompact
-                ? "size-24 lg:size-[clamp(6rem,15dvh,9rem)]"
+                ? "size-24 lg:size-[clamp(6rem,17dvh,12rem)]"
                 : "size-28 lg:size-[clamp(7rem,21dvh,12rem)]",
             )}
           >

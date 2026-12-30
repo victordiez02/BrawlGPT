@@ -248,11 +248,12 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
       onDragCancel={() => setDragged(null)}
     >
       {/* En escritorio, la IA a la izquierda y el draft a la derecha, todo a la
-          vista. En móvil: draft, IA y brawlers, uno debajo de otro. */}
+          vista y centrado: en pantallas anchas se ve el fondo a los lados. En
+          móvil: draft, IA y brawlers, uno debajo de otro. */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="grid gap-3 lg:h-full lg:min-h-[32rem] lg:grid-cols-[minmax(21rem,31%)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] xl:grid-cols-[minmax(27rem,31%)_minmax(0,1fr)]"
+        className="grid gap-3 lg:h-full lg:min-h-[32rem] lg:grid-cols-[minmax(21rem,31%)_minmax(0,clamp(50rem,108dvh,60rem))] lg:grid-rows-[minmax(0,1fr)] lg:justify-center lg:gap-4 xl:grid-cols-[clamp(27rem,31vw,31rem)_minmax(0,clamp(50rem,108dvh,60rem))]"
       >
         <div className="order-2 min-h-0 min-w-0 lg:order-none">
           <Suggestions
@@ -275,7 +276,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
             aria-label={t("current_draft")}
             className="panel order-1 shrink-0"
           >
-            <div className="bar flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2">
+            <div className="bar flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-1.5">
               <button
                 type="button"
                 onClick={onChangeMap}
@@ -285,7 +286,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
                   src={map.image}
                   alt=""
                   onError={showPlaceholder}
-                  className="h-12 w-10 rounded-md bg-steel object-cover"
+                  className="h-11 w-9 rounded-md bg-steel object-cover"
                 />
                 <span>
                   <span className="game-text block text-xl">
@@ -332,7 +333,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
               </div>
             </div>
 
-            <div className="arena px-4 pb-2 pt-3 sm:px-5">
+            <div className="arena px-4 pb-2 pt-2 sm:px-5">
               <img
                 src={map.mode.banner}
                 alt=""

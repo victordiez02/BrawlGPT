@@ -15,10 +15,12 @@ export const teamStyles = {
 };
 
 /** Forma de las casillas del draft, llenas o vacías. */
-// En escritorio la altura sale de la pantalla, no del ancho: con casillas anchas
-// el draft no le quita sitio a la lista de brawlers.
-export const tileShape =
-  "aspect-[6/5] lg:aspect-auto lg:h-[clamp(4.75rem,11dvh,9.5rem)]";
+export const tileShape = "aspect-square";
+
+/** Ancho máximo de una casilla y, al ser cuadrada, también su alto. */
+// En escritorio sale del alto de la pantalla: así el draft no le quita sitio a
+// la lista de brawlers.
+export const slotWidth = "mx-auto w-full lg:max-w-[clamp(5rem,15dvh,9rem)]";
 
 /** Colores de cada rareza en el juego. */
 export const rarityColor: Record<Rarity, string> = {

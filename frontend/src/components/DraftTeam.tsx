@@ -46,7 +46,7 @@ const DraftTeam = ({
     <div role="group" aria-label={name}>
       <div
         className={cn(
-          "mb-2.5 flex items-center gap-3",
+          "mb-2 flex items-center gap-3",
           team === "red" && "flex-row-reverse",
         )}
       >
