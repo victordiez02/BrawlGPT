@@ -7,8 +7,8 @@ const INK = "hsl(var(--ink))";
 const BONE = "hsl(var(--primary))";
 /** Cables de la frente y el nodo en el que acaba cada uno. */
 const CIRCUITS = [
-  { wire: "M18 34H31L38 27H44", node: [44, 27] },
-  { wire: "M82 34H69L62 27H56", node: [56, 27] },
+  { wire: "M18 34H31L38 28H42.5", node: [42.5, 28] },
+  { wire: "M82 34H69L62 28H57.5", node: [57.5, 28] },
   { wire: "M50 13V21", node: [50, 21] },
 ];
 /** Destellos que saltan a su alrededor cuando se pone contenta. */
@@ -71,19 +71,19 @@ const Skull = ({ mood, beat, className }: SkullProps) => {
               <path
                 d={wire}
                 stroke={INK}
-                strokeWidth={4}
+                strokeWidth={6}
                 strokeLinecap="round"
               />
               <path
                 d={wire}
-                strokeWidth={1.6}
+                strokeWidth={2.4}
                 className="stroke-ai opacity-40"
               />
               <path
                 d={wire}
                 pathLength={100}
                 strokeDasharray="22 28"
-                strokeWidth={1.6}
+                strokeWidth={2.4}
                 className={cn(
                   "animate-spark stroke-ai transition-opacity duration-500 [animation-duration:6s]",
                   !isResting && "opacity-0",
@@ -93,7 +93,7 @@ const Skull = ({ mood, beat, className }: SkullProps) => {
                 d={wire}
                 pathLength={100}
                 strokeDasharray="30 20"
-                strokeWidth={2.2}
+                strokeWidth={3}
                 className={cn(
                   "animate-spark stroke-ai drop-shadow-[0_0_2px_hsl(var(--ai))] transition-opacity duration-500 [animation-duration:0.6s]",
                   isResting && "opacity-0",
@@ -104,11 +104,11 @@ const Skull = ({ mood, beat, className }: SkullProps) => {
         </g>
         {CIRCUITS.map(({ wire, node: [cx, cy] }) => (
           <g key={wire}>
-            <circle cx={cx} cy={cy} r={3.8} fill={INK} />
+            <circle cx={cx} cy={cy} r={4.8} fill={INK} />
             <circle
               cx={cx}
               cy={cy}
-              r={1.8}
+              r={2.3}
               className={cn("fill-ai", !isResting && "animate-pulse")}
             />
           </g>
