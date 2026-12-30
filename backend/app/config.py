@@ -24,5 +24,8 @@ ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 
+# La define Vercel en sus despliegues.
+ON_VERCEL = os.getenv("VERCEL") == "1"
+
 META_VERSION = os.getenv("META_VERSION", "mar2025")
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")

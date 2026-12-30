@@ -42,6 +42,20 @@ def test_the_limit_starts_again_every_day(monkeypatch):
     assert post_draft().status_code == 200
 
 
+def test_on_vercel_each_visitor_has_their_own_limit(monkeypatch):
+    monkeypatch.setattr(config, "ON_VERCEL", True)
+    monkeypatch.setattr(config, "DAILY_LIMIT_PER_IP", 1)
+
+    statuses = [
+        client.post(
+            "/draft", json=DRAFT, headers={"x-vercel-forwarded-for": ip}
+        ).status_code
+        for ip in ("203.0.113.1", "203.0.113.1", "203.0.113.2")
+    ]
+
+    assert statuses == [200, 429, 200]
+
+
 @pytest.mark.parametrize(
     "picks",
     [[], ["Spike"], ["Spike", "Crow", "Bea"], ["Spike", "Crow", "Bea", "Poco", "Rico"]],
