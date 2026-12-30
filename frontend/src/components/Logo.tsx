@@ -1,7 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { motion } from "motion/react";
 import { useReaction } from "@/hooks/useReaction";
+import { LINE_LOGO_TRACES, LOGO_TRACES, SKULL_TRACES } from "@/lib/circuits";
 import { cn } from "@/lib/utils";
+import Circuit from "./Circuit";
 import Skull from "./Skull";
 
 /**
@@ -21,6 +23,13 @@ const Logo = ({ className }: { className?: string }) => {
     >
       <span className="absolute left-[65%] top-[51%] aspect-square w-[23%] animate-halo rounded-full bg-ai blur-xl" />
       <img src="/logo-words.svg" alt="BrawlGPT" className="relative w-full" />
+      <svg
+        viewBox="0 0 720 360"
+        aria-hidden
+        className="pointer-events-none absolute inset-0 w-full"
+      >
+        <Circuit traces={LOGO_TRACES} width={9} />
+      </svg>
       <button
         type="button"
         onClick={() => reaction.react("annoyed")}
@@ -36,5 +45,23 @@ const Logo = ({ className }: { className?: string }) => {
     </motion.div>
   );
 };
+
+/** El logo en una línea, el de la cabecera, con sus cables encendidos. */
+export const LineLogo = ({ className }: { className?: string }) => (
+  <span className={cn("relative block", className)}>
+    <img src="/logo-line.svg" alt="BrawlGPT" className="h-full" />
+    <svg
+      viewBox="0 0 536 96"
+      aria-hidden
+      className="pointer-events-none absolute inset-0 size-full"
+    >
+      <Circuit traces={LINE_LOGO_TRACES} width={3.5} />
+      {/* La calavera, donde la pone el archivo. */}
+      <g transform="translate(2 5) scale(.86)">
+        <Circuit traces={SKULL_TRACES} />
+      </g>
+    </svg>
+  </span>
+);
 
 export default Logo;

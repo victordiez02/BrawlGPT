@@ -8,6 +8,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import HelpDialog from "./HelpDialog";
+import { LineLogo } from "./Logo";
 
 const Header = () => {
   const { t, i18n } = useTranslation();
@@ -20,7 +21,7 @@ const Header = () => {
         {/* La portada ya tiene el logo en grande. */}
         {pathname !== "/" && (
           <Link to="/" aria-label={t("back_to_home")}>
-            <img src="/logo-line.svg" alt="BrawlGPT" className="h-9 sm:h-10" />
+            <LineLogo className="h-9 sm:h-10" />
           </Link>
         )}
         <span className="flex-1" />
