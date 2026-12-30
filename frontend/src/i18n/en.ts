@@ -1,17 +1,17 @@
 export const en = {
   // Landing page
-  landing_subtitle_1:
-    "Advanced AI analyzes your draft and recommends the best strategy in real-time.",
-  landing_subtitle_2:
-    "Simulate selections, perform bans, and get optimal picks for each match.",
-  landing_step_1_title: "Configure Your Draft",
-  landing_step_1_desc: "Select your map and team to get started.",
-  landing_step_2_title: "Ban Strategically",
-  landing_step_2_desc:
-    "Remove up to 6 brawlers from the pool to refine your strategies.",
-  landing_step_3_title: "Get AI Recommendations",
-  landing_step_3_desc: "Receive optimal pick recommendations in seconds.",
-  cta_button: "Try BrawlGPT",
+  landing_title: "Win the match in the draft",
+  landing_subtitle:
+    "Add the map, the bans and each team's picks. The AI tells you which brawler to choose and why.",
+  landing_step_1_title: "Pick your map",
+  landing_step_1_desc:
+    "Each map favors different brawlers. The AI takes that into account.",
+  landing_step_2_title: "Copy the draft",
+  landing_step_2_desc: "Add the bans and picks from both teams as they happen.",
+  landing_step_3_title: "Ask the AI",
+  landing_step_3_desc:
+    "Get five options, each with an estimated win rate and the reason behind it.",
+  cta_button: "Start a draft",
 
   // Common
   back_to_home: "Back to Home",
@@ -22,54 +22,53 @@ export const en = {
   not_found_desc: "This draft does not exist in any brawl.",
 
   // Map selection
-  select_map_first: "Select a map first",
-  search: "Search...",
+  select_map: "Which map are you playing?",
+  search_maps: "Search maps...",
+  game_mode: "Game mode",
+  maps_locked: "Not available yet",
+  maps_locked_desc:
+    "There is no data for these maps yet, so the AI can't recommend picks.",
   all_modes: "All Modes",
   no_maps_found: "No maps found",
-  locked: "Locked",
 
   // Draft setup
-  battle_setup: "Battle Setup",
+  side_blue: "Blue",
+  side_red: "Red",
+  add_ban: "Ban a brawler",
   phase_label: "Phase {{number}}",
-  map: "Map",
   change_map: "Change map",
-  first_pick: "First Pick",
-  who_picks_first: "Who picks first?",
+  first_pick: "First pick",
   team_blue: "Blue Team",
   team_red: "Red Team",
   bans: "Bans",
-  banned_brawlers: "Banned Brawlers",
-  search_to_ban: "Search to ban...",
-  no_banned_brawlers: "No banned brawlers",
   remove_ban: "Remove the ban of {{name}}",
 
   // Current draft
+  undo: "Undo",
+  ai_pick: "AI pick",
+  remove_pick: "Remove {{name}} from the draft",
+  last_pick_error: "The AI chooses the last pick: ask for a recommendation",
+  draft_full_error: "The draft is full: remove a pick first",
   current_draft: "Current Draft",
   reset: "Reset",
   select: "Select",
   pick_label: "Pick {{number}}",
-  generate_best_option: "Generate Best Option",
-  generate_phase_1: "Generate the best option for the first phase (FIRST PICK)",
-  generate_phase_2: "Generate the best option for the second phase",
-  generate_phase_3: "Generate the best option for the third phase",
-  generate_phase_4: "Generate the best option for the last phase (LAST PICK)",
-  select_pick: "Select the brawler for pick {{number}}",
-  missing_picks: "Incorrect pick order. Missing: {{picks}}",
-  brawler_removed: "{{name}} removed from the draft",
-  brawler_banned: "{{name}} banned",
-  brawler_unbanned: "Ban of {{name}} removed",
+  select_pick: "Add pick {{number}} to continue",
+  missing_picks: "Fill the skipped picks first: {{picks}}",
   max_bans_error: "You can't ban more than 6 brawlers",
-  max_picks_error: "You can't select more than 5 brawlers",
   draft_reset: "Draft reset",
 
   // Brawler list
-  select_brawlers: "Select Brawlers",
+  brawlers: "Brawlers",
+  click_mode: "What a click does",
+  mode_pick: "Pick",
+  mode_ban: "Ban",
   search_brawlers: "Search brawlers...",
   no_brawlers_found: "No brawlers found",
   sort_by: "Sort by",
-  sort_rarity: "By rarity",
-  sort_name_az: "Name (A-Z)",
-  sort_name_za: "Name (Z-A)",
+  sort_rarity: "Rarity",
+  sort_name_az: "A–Z",
+  sort_name_za: "Z–A",
   rarity_Common: "Common",
   rarity_Rare: "Rare",
   "rarity_Super Rare": "Super Rare",
@@ -78,35 +77,35 @@ export const en = {
   rarity_Legendary: "Legendary",
 
   // AI recommendations
-  ai_recommendations: "AI Recommendations",
-  toggle_recommendations: "Show or hide the recommendations",
-  phase_top: "Phase {{phase}} · Top {{total}}",
-  generating_ai_recommendation:
-    "Analyzing draft and generating recommendations...",
-  this_might_take_a_moment: "This might take a moment",
-  error_generating_recommendation:
-    "Error generating the recommendation. Try again.",
-  daily_limit_error: "Daily limit reached. Come back tomorrow.",
-  best_pick: "Best Pick",
-  best_combination: "Best Combination",
-  win_rate: "Win rate",
+  recommend: "Recommend picks",
+  recommend_phase_1: "Recommend pick 1",
+  recommend_phase_2: "Recommend picks 2 and 3",
+  recommend_phase_3: "Recommend picks 4 and 5",
+  recommend_phase_4: "Recommend the last pick",
+  ai_idle:
+    "The AI will look at the map, the bans and the picks so far, and suggest five options.",
+  analyzing: "Analyzing the draft...",
+  apply_hint: "Phase {{phase}}. Click an option to add it to the draft.",
+  recommendation_error:
+    "The recommendation could not be generated. Try again in a few seconds.",
+  ai_recommendations: "AI recommendations",
+  daily_limit_error:
+    "You've used today's recommendations. Come back tomorrow for more.",
+  win_rate: "est. win rate",
   recommendation_unavailable:
     "That recommendation is no longer valid: a brawler is banned or already picked",
 
   // Draft completion
-  draft_completed: "Draft Completed!",
-  draft_completion_message:
-    "Here's the final draft configuration for your match.",
+  back_to_draft: "Back to the draft",
+  draft_completed: "Draft completed",
   good_luck: "Good luck in your match!",
 
   // Help
   help: "Help",
   help_title: "How does BrawlGPT work?",
-  help_subtitle: "A complete guide to using the AI-powered draft simulator",
-  help_ai: "Advanced Artificial Intelligence",
   help_ai_desc:
     "BrawlGPT uses an artificial intelligence model (OpenAI GPT) to analyze your draft and generate optimal pick recommendations in real-time.",
-  help_steps: "Basic Usage",
+  help_steps: "How to use it",
   help_step_map: "Select a map",
   help_step_map_desc:
     "Recommendations are based on the most effective brawlers for that specific map.",
@@ -119,46 +118,40 @@ export const en = {
   help_step_simulate: "Simulate the current draft",
   help_step_simulate_desc:
     "Select brawlers for both teams following the indicated draft order.",
-  help_step_generate: "Generate recommendations",
+  help_step_generate: "Ask for a recommendation",
   help_step_generate_desc:
-    "Press the golden button to have the AI analyze the current draft.",
-  help_controls: "Interactive Controls",
-  help_control_left_click: "Left Click",
+    "Press the golden button and the AI will analyze the current draft.",
+  help_controls: "Controls",
+  help_control_left_click: "Click",
   help_control_left_click_desc:
     "Add a brawler to the draft. Click it again to remove it.",
-  help_control_right_click: "Right Click",
+  help_control_right_click: "Ban",
   help_control_right_click_desc:
-    "Ban a brawler so it's not available in the draft, or remove its ban.",
+    "Switch the list to Ban, or right-click a brawler. Do it again to remove the ban.",
   help_control_drag: "Drag and Drop",
   help_control_drag_desc:
-    "Drag brawlers within the draft to rearrange them or to the trash can to remove them.",
-  help_control_recommendations: "AI Recommendations",
+    "Drag a pick onto another to swap them, or onto Reset to remove it.",
+  help_control_recommendations: "Recommendations",
   help_control_recommendations_desc:
-    "The recommendations panel can be collapsed or expanded.",
+    "Click one to add it to the draft. You can switch to another afterwards.",
   help_phases: "Draft Phases",
   help_phase_1: "Recommendation for the first pick",
   help_phase_2: "Best combinations for picks 2 and 3",
   help_phase_3: "Best combinations for picks 4 and 5",
   help_phase_4: "Recommendation for the last pick",
-  help_tips: "Pro Tips",
+  help_tips: "Good to know",
   help_tip_percentage:
     "The win rate is an estimate by the AI based on the draft, not a real statistic.",
-  help_tip_medals:
-    "Gold, silver, and bronze highlight the top three recommended options.",
-  help_tip_apply:
-    "Click on any AI recommendation to automatically apply it to your draft!",
-  help_tip_reset: "Use the trash can to reset the draft completely.",
+  help_tip_reset:
+    "If you reset the draft by mistake, you can undo it from the notice.",
   help_tip_experiment:
     "Experiment with different scenarios to better understand counterpick strategies.",
 
   // Footer
-  footer_copyright:
-    "© 2025 BrawlGPT - Fan-made tool for non-commercial purposes.",
-  footer_developer: "Developed by <strong>Víctor Díez</strong>",
+  footer_developer: "Made by Víctor Díez",
   footer_contact: "Contact",
-  footer_github: "Available on GitHub",
   footer_disclaimer:
-    "BrawlGPT is not an official Supercell tool and is not affiliated with them in any way.",
+    "Free fan-made tool. BrawlGPT is not affiliated with or endorsed by Supercell.",
 };
 
 export type Translations = typeof en;

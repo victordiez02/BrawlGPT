@@ -108,7 +108,7 @@ To unlock a map, add it to `maps.yaml` and set its `status` to `ready` in `front
 
 | Layer | Technologies |
 |---------|---------|
-| Frontend | React 19, TypeScript, Vite, Tailwind, shadcn/ui, i18next |
+| Frontend | React 19, TypeScript, Vite, Tailwind, shadcn/ui, Motion, i18next |
 | Backend | Python 3.11, FastAPI, Pydantic v2, OpenAI GPT |
 | Deployment | Vercel (frontend) + Google Cloud Run (containerized API) |
 

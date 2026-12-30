@@ -92,7 +92,7 @@ Para desbloquear un mapa, añádelo a `maps.yaml` y pon su `status` a `ready` en
 
 | Capa     | Tecnologías                                              |
 | -------- | -------------------------------------------------------- |
-| Frontend | React 19, TypeScript, Vite, Tailwind, shadcn/ui, i18next |
+| Frontend | React 19, TypeScript, Vite, Tailwind, shadcn/ui, Motion, i18next |
 | API      | Python 3.11, FastAPI, Pydantic v2, openai (GPT-6 Luna)   |
 | Deploy   | Vercel (frontend) + Google Cloud Run (API en contenedor) |
 

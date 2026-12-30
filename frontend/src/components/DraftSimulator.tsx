@@ -1,18 +1,10 @@
-import { type ReactNode, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import { useTranslation } from "react-i18next";
-import {
-  Ban,
-  Flag,
-  Info,
-  type LucideIcon,
-  Map as MapIcon,
-  Shield,
-  Swords,
-} from "lucide-react";
+import { motion } from "motion/react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Segmented } from "@/components/ui/segmented";
 import { useSuggestions } from "@/hooks/useSuggestions";
 import type { Suggestion } from "@/lib/api";
 import type { Brawler } from "@/lib/brawlers";
@@ -29,17 +21,15 @@ import {
   type Team,
   TEAMS,
 } from "@/lib/draft";
-import type { GameMap } from "@/lib/maps";
-import { cn } from "@/lib/utils";
+import { showPlaceholder } from "@/lib/images";
+import { type GameMap, localName } from "@/lib/maps";
 import Bans from "./Bans";
-import BrawlerGrid from "./BrawlerGrid";
+import BrawlerGrid, { type ClickMode } from "./BrawlerGrid";
 import DraftCompletionDialog from "./DraftCompletionDialog";
 import DraftTeam from "./DraftTeam";
-import PanelHeader from "./PanelHeader";
-import SelectedMap from "./SelectedMap";
+import ResetButton from "./ResetButton";
 import Suggestions from "./Suggestions";
-import TeamSelector from "./TeamSelector";
-import TrashCan from "./TrashCan";
+import { teamStyles } from "./teamStyles";
 
 interface DraftSimulatorProps {
   map: GameMap;
@@ -47,12 +37,14 @@ interface DraftSimulatorProps {
 }
 
 const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
-  const { t } = useTranslation();
-  const draftRef = useRef<HTMLDivElement>(null);
+  const { t, i18n } = useTranslation();
+  const boardRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLElement>(null);
 
   const [firstPick, setFirstPick] = useState<Team>("blue");
   const [picks, setPicks] = useState(EMPTY_PICKS);
   const [bans, setBans] = useState<Brawler[]>([]);
+  const [clickMode, setClickMode] = useState<ClickMode>("pick");
   const [showCompletion, setShowCompletion] = useState(false);
   const ai = useSuggestions();
 
@@ -76,7 +68,6 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
   };
 
   const removePick = (turn: number) => {
-    toast.info(t("brawler_removed", { name: picks[turn]?.name }));
     updatePicks(placePicks(picks, [turn], [null]));
   };
 
@@ -86,7 +77,6 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
 
   const removeBan = (brawler: Brawler) => {
     setBans(bans.filter((banned) => banned !== brawler));
-    toast.info(t("brawler_unbanned", { name: brawler.name }));
   };
 
   const togglePick = (brawler: Brawler) => {
@@ -95,7 +85,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
 
     const turn = picks.indexOf(null);
     if (turn === -1 || turn === LAST_TURN) {
-      toast.error(t("max_picks_error"));
+      toast.error(t(turn === -1 ? "draft_full_error" : "last_pick_error"));
       return;
     }
     updatePicks(placePicks(picks, [turn], [brawler]));
@@ -108,32 +98,44 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
       return;
     }
     setBans([...bans, brawler]);
+    if (bans.length + 1 === MAX_BANS) setClickMode("pick");
     if (picks.includes(brawler)) {
       updatePicks(placePicks(picks, [picks.indexOf(brawler)], [null]));
     }
-    toast.info(t("brawler_banned", { name: brawler.name }));
   };
 
   const resetDraft = () => {
     setPicks(EMPTY_PICKS);
     setBans([]);
     ai.reset();
-    toast.info(t("draft_reset"));
+    toast(t("draft_reset"), {
+      action: {
+        label: t("undo"),
+        onClick: () => {
+          setPicks(picks);
+          setBans(bans);
+        },
+      },
+    });
   };
 
-  const applySuggestion = ({ brawlers }: Suggestion): boolean => {
-    if (ai.state.status !== "ready") return false;
+  const applySuggestion = ({ brawlers }: Suggestion) => {
+    if (ai.state.status !== "ready") return;
     const turns = PHASE_TURNS[ai.state.phase - 1];
     // El draft puede haber cambiado desde que se pidió la recomendación.
     const otherPicks = placePicks(picks, turns, []);
     if (brawlers.some((b) => bans.includes(b) || otherPicks.includes(b))) {
       toast.error(t("recommendation_unavailable"));
-      return false;
+      return;
     }
     updatePicks(placePicks(picks, turns, brawlers));
     if (turns.includes(LAST_TURN)) setShowCompletion(true);
-    draftRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    return true;
+    boardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+
+  const showGrid = (mode: ClickMode) => {
+    setClickMode(mode);
+    gridRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
   /** Por qué no se puede pedir una recomendación. */
@@ -150,87 +152,127 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="mx-auto w-full max-w-6xl animate-fade-in px-4">
-        <section className="glass-panel mb-6 overflow-hidden">
-          <PanelHeader icon={Flag} title={t("battle_setup")}>
-            <ol className="hidden gap-2 md:flex">
-              {PHASE_TURNS.map((turns, i) => (
-                <li
-                  key={i}
-                  className={cn(
-                    "rounded-full border-[3px] border-foreground bg-white/85 px-2.5 py-1 font-brawl text-xs uppercase text-slate-600 shadow-sticker-sm",
-                    turns.every((turn) => picks[turn]) &&
-                      "bg-emerald-400 text-emerald-950",
-                    phase === i + 1 && "bg-brawl-gold text-amber-950",
-                  )}
-                >
-                  {t("phase_label", { number: i + 1 })}
-                </li>
-              ))}
-            </ol>
-          </PanelHeader>
-          <div className="grid gap-4 p-4 md:grid-cols-3 md:gap-6">
-            <SetupSection icon={MapIcon} label={t("map")}>
-              <SelectedMap map={map} onChange={onChangeMap} />
-            </SetupSection>
-            <SetupSection icon={Shield} label={t("first_pick")}>
-              <TeamSelector selected={firstPick} onSelect={setFirstPick} />
-            </SetupSection>
-            <SetupSection icon={Ban} label={t("bans")}>
-              <Bans bans={bans} onToggle={toggleBan} />
-            </SetupSection>
-          </div>
-        </section>
-
-        <section className="glass-panel mb-6 overflow-hidden" ref={draftRef}>
-          <PanelHeader icon={Swords} title={t("current_draft")}>
-            <div className="flex items-center gap-2">
-              <span className="hidden rounded-full border-[3px] border-foreground bg-brawl-gold px-3 py-1 font-brawl text-xs uppercase tracking-wider text-amber-950 shadow-sticker-sm sm:inline">
-                {pickCount}/{picks.length} picks
-              </span>
-              <TrashCan onReset={resetDraft} onRemove={removePick} />
-            </div>
-          </PanelHeader>
-          <div className="grid gap-4 p-4 md:grid-cols-2">
-            {TEAMS.map((team) => (
-              <DraftTeam
-                key={team}
-                team={team}
-                turns={getTeamTurns(team, firstPick)}
-                picks={picks}
-                onRemove={removePick}
-                onMove={movePick}
-              />
-            ))}
-          </div>
-          <div className="border-t-[3px] border-foreground bg-accent/10 p-4">
-            <Button
-              onClick={() => ai.request(phase, map, picks, bans)}
-              disabled={phase === 0 || ai.state.status === "loading"}
-              variant="ai"
-              size="lg"
-              className="h-auto min-h-12 w-full whitespace-normal"
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="space-y-4"
+      >
+        <section
+          ref={boardRef}
+          aria-label={t("current_draft")}
+          className="panel scroll-mt-20 overflow-hidden"
+        >
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 p-3">
+            <button
+              type="button"
+              onClick={onChangeMap}
+              className="group flex items-center gap-3 rounded-lg text-left"
             >
-              <Swords />
-              {t(phase ? `generate_phase_${phase}` : "generate_best_option")}
-            </Button>
-            {phase === 0 && (
-              <p className="mt-3 flex items-center justify-center gap-1.5 font-brawl text-xs uppercase tracking-wider">
-                <Info size={14} />
-                {getHint()}
+              <img
+                src={map.image}
+                alt=""
+                onError={showPlaceholder}
+                className="h-12 w-10 rounded-md bg-arena object-cover"
+              />
+              <span>
+                <span className="block font-display text-lg leading-tight">
+                  {localName(map, i18n.language)}
+                </span>
+                <span className="text-sm text-highlight underline-offset-4 group-hover:underline">
+                  {t("change_map")}
+                </span>
+              </span>
+            </button>
+
+            <div className="flex items-center gap-2.5">
+              <p className="text-sm text-muted-foreground">{t("first_pick")}</p>
+              <Segmented
+                label={t("first_pick")}
+                value={firstPick}
+                onChange={setFirstPick}
+                options={TEAMS.map((team) => ({
+                  value: team,
+                  label: t(`side_${team}`),
+                  active: {
+                    pill: teamStyles[team].background,
+                    text: "text-white",
+                  },
+                }))}
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <p className="text-sm text-muted-foreground">
+                {t("bans")}{" "}
+                <span className="tabular-nums">
+                  {bans.length}/{MAX_BANS}
+                </span>
               </p>
-            )}
+              <Bans
+                bans={bans}
+                onAdd={() => showGrid("ban")}
+                onRemove={removeBan}
+              />
+            </div>
+
+            <div className="ml-auto flex items-center gap-3">
+              <p className="text-sm tabular-nums text-muted-foreground">
+                {pickCount}/{picks.length} picks
+              </p>
+              <ResetButton onReset={resetDraft} onRemove={removePick} />
+            </div>
+          </div>
+
+          <div className="arena p-4 sm:px-6">
+            <img
+              src={map.mode.banner}
+              alt=""
+              className="absolute inset-0 -z-20 size-full scale-110 object-cover opacity-50"
+            />
+            <div className="grid gap-5 md:grid-cols-2 md:gap-16">
+              {TEAMS.map((team) => (
+                <DraftTeam
+                  key={team}
+                  team={team}
+                  turns={getTeamTurns(team, firstPick)}
+                  picks={picks}
+                  onSelect={() => showGrid("pick")}
+                  onRemove={removePick}
+                  onMove={movePick}
+                />
+              ))}
+            </div>
+            <span
+              aria-hidden
+              className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 font-display text-3xl md:block"
+            >
+              VS
+            </span>
           </div>
         </section>
 
-        <Suggestions state={ai.state} onApply={applySuggestion} />
-
-        <BrawlerGrid
-          bans={bans}
-          getTeam={getTeam}
-          onPick={togglePick}
-          onBan={toggleBan}
-        />
+        {/* En escritorio, el resto ocupa lo que queda de pantalla. */}
+        <div className="grid gap-4 lg:h-[max(28rem,calc(100dvh-25.5rem))] lg:grid-cols-[1fr_24rem]">
+          <div className="min-h-0 min-w-0 lg:order-last lg:grid">
+            <Suggestions
+              state={ai.state}
+              phase={phase}
+              picks={picks}
+              hint={getHint()}
+              onRequest={() => ai.request(phase, map, picks, bans)}
+              onApply={applySuggestion}
+            />
+          </div>
+          <BrawlerGrid
+            ref={gridRef}
+            mode={clickMode}
+            onModeChange={setClickMode}
+            bans={bans}
+            getTeam={getTeam}
+            onPick={togglePick}
+            onBan={toggleBan}
+          />
+        </div>
 
         <DraftCompletionDialog
           isOpen={showCompletion}
@@ -238,28 +280,9 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
           picks={picks}
           firstPick={firstPick}
         />
-      </div>
+      </motion.div>
     </DndProvider>
   );
 };
-
-interface SetupSectionProps {
-  icon: LucideIcon;
-  label: string;
-  children: ReactNode;
-}
-
-const SetupSection = ({ icon: Icon, label, children }: SetupSectionProps) => (
-  <div>
-    <h3 className="mb-3 flex items-center gap-2 text-xs uppercase tracking-widest text-foreground/80">
-      <span className="rounded-md border-2 border-foreground bg-brawl-gold p-1 shadow-sticker-sm">
-        <Icon size={12} className="text-amber-950" />
-      </span>
-      {label}
-      <span className="h-[2px] flex-1 rounded-full bg-gradient-to-r from-foreground/40 to-transparent" />
-    </h3>
-    {children}
-  </div>
-);
 
 export default DraftSimulator;

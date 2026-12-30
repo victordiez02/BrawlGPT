@@ -1,11 +1,12 @@
 import type { RefCallback } from "react";
 import { useDrag, useDrop } from "react-dnd";
 import { useTranslation } from "react-i18next";
-import { Lock } from "lucide-react";
+import { Plus, Sparkles, X } from "lucide-react";
+import { motion } from "motion/react";
 import type { Brawler } from "@/lib/brawlers";
 import { LAST_TURN, type Team } from "@/lib/draft";
 import { cn } from "@/lib/utils";
-import BrawlerCard from "./BrawlerCard";
+import PickTile from "./PickTile";
 import { teamStyles } from "./teamStyles";
 
 export const DRAG_TYPE = "PICK";
@@ -19,25 +20,22 @@ interface DraftSlotProps {
   brawler: Brawler | null;
   /** Es el siguiente pick que toca. */
   isNext: boolean;
+  onSelect: () => void;
   onRemove: (turn: number) => void;
   onMove: (from: number, to: number) => void;
 }
-
-const scrollToBrawlerGrid = () =>
-  document
-    .querySelector(".brawler-grid")
-    ?.scrollIntoView({ behavior: "smooth" });
 
 const DraftSlot = ({
   turn,
   team,
   brawler,
   isNext,
+  onSelect,
   onRemove,
   onMove,
 }: DraftSlotProps) => {
   const { t } = useTranslation();
-  const isLocked = turn === LAST_TURN && !brawler;
+  const isLast = turn === LAST_TURN;
 
   const [{ isDragging }, drag] = useDrag({
     type: DRAG_TYPE,
@@ -47,50 +45,67 @@ const DraftSlot = ({
   });
   const [{ isOver }, drop] = useDrop({
     accept: DRAG_TYPE,
-    canDrop: (item: DragItem) => item.turn !== turn && !isLocked,
+    canDrop: (item: DragItem) => item.turn !== turn && (!isLast || !!brawler),
     drop: (item) => onMove(item.turn, turn),
     collect: (monitor) => ({ isOver: monitor.isOver() && monitor.canDrop() }),
   });
 
   return (
-    <div className="flex flex-col items-center space-y-2">
+    <li className="min-w-0 space-y-1.5 text-center">
       <div
         ref={drop as unknown as RefCallback<HTMLDivElement>}
-        className={cn(
-          "aspect-square w-full",
-          teamStyles[team].slot,
-          isNext && !isLocked && "animate-pulse-soft ring-2 ring-yellow-400",
-          isOver && "ring-2 ring-white",
-          isLocked && "opacity-70",
-        )}
+        className={cn("transition-transform", isOver && "scale-105")}
       >
         {brawler ? (
-          <div
+          <motion.div
+            key={brawler.name}
             ref={drag as unknown as RefCallback<HTMLDivElement>}
-            className={cn("h-full w-full", isDragging && "opacity-50")}
-            onContextMenu={(event) => {
-              event.preventDefault();
-              onRemove(turn);
-            }}
+            initial={{ opacity: 0, scale: 0.7 }}
+            animate={{ opacity: isDragging ? 0.4 : 1, scale: 1 }}
+            transition={{ type: "spring", bounce: 0.35, duration: 0.45 }}
+            className="group relative cursor-grab active:cursor-grabbing"
           >
-            <BrawlerCard brawler={brawler} team={team} fill />
-          </div>
+            <PickTile brawler={brawler} team={team} />
+            <button
+              type="button"
+              onClick={() => onRemove(turn)}
+              aria-label={t("remove_pick", { name: brawler.name })}
+              className="absolute -right-1 -top-1.5 rounded-full bg-white p-1 text-arena shadow transition focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0"
+            >
+              <X className="size-3.5" />
+            </button>
+          </motion.div>
         ) : (
           <button
             type="button"
-            className="flex h-full w-full flex-col items-center justify-center font-display text-sm"
-            onClick={scrollToBrawlerGrid}
-            disabled={isLocked}
+            onClick={onSelect}
+            disabled={isLast}
+            className={cn(
+              "tile flex aspect-[6/5] w-full items-center justify-center font-display text-sm ring-2 transition",
+              teamStyles[team].slot,
+              !isLast && "hover:brightness-125",
+              isLast && "text-primary",
+              isNext && "ring-primary",
+            )}
           >
-            {isLocked && <Lock size={24} className="mb-1" />}
-            {isLocked ? t("locked") : isNext && t("select")}
+            {isNext && (
+              <span className="absolute -inset-x-3 inset-y-0 animate-pulse bg-primary/20" />
+            )}
+            <span className="relative flex flex-col items-center gap-1">
+              {isLast ? (
+                <Sparkles className="size-5" />
+              ) : (
+                <Plus className={cn("size-5", !isNext && "opacity-40")} />
+              )}
+              {isLast ? t("ai_pick") : isNext && t("select")}
+            </span>
           </button>
         )}
       </div>
-      <span className="w-full truncate text-center font-display text-xs font-medium text-muted-foreground">
+      <p className="text-xs font-medium text-white/75">
         {t("pick_label", { number: turn + 1 })}
-      </span>
-    </div>
+      </p>
+    </li>
   );
 };
 

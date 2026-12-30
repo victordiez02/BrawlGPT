@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Toaster } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "@/i18n";
 import { gameMaps } from "@/lib/maps";
@@ -20,9 +21,7 @@ const setup = () => {
     user,
     /** Nombres de los brawlers de un equipo, de izquierda a derecha. */
     team: (name: string) =>
-      within(
-        screen.getByRole("heading", { name }).parentElement!.parentElement!,
-      )
+      within(screen.getByRole("group", { name }))
         .queryAllByRole("img")
         .map((img) => img.getAttribute("alt")),
     pick: async (...names: string[]) => {
@@ -31,10 +30,8 @@ const setup = () => {
     ban: (name: string) =>
       user.pointer({ keys: "[MouseRight]", target: inGrid(name) }),
     generate: () =>
-      user.click(screen.getByRole("button", { name: /^Generate/ })),
+      user.click(screen.getByRole("button", { name: /^Recommend/ })),
     apply: async (text: string) => user.click(await screen.findByText(text)),
-    expand: () =>
-      user.click(screen.getByRole("button", { name: /recommendations/ })),
   };
 };
 
@@ -60,13 +57,11 @@ describe("DraftSimulator", () => {
     const view = setup();
 
     await view.pick("Shelly", "Colt");
-    await view.user.click(screen.getByRole("button", { name: "Red Team" }));
+    await view.user.click(screen.getByRole("radio", { name: "Red" }));
 
     expect(view.team("Red Team")).toEqual(["Shelly"]);
     expect(view.team("Blue Team")).toEqual(["Colt"]);
-    expect(
-      screen.getByText("Select the brawler for pick 3"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Add pick 3 to continue")).toBeInTheDocument();
   });
 
   it("removes a pick with a second click and says which one is missing", async () => {
@@ -76,7 +71,7 @@ describe("DraftSimulator", () => {
 
     expect(screen.getByText("1/6 picks")).toBeInTheDocument();
     expect(
-      screen.getByText("Incorrect pick order. Missing: 1"),
+      screen.getByText("Fill the skipped picks first: 1"),
     ).toBeInTheDocument();
   });
 
@@ -107,10 +102,36 @@ describe("DraftSimulator", () => {
     const view = setup();
 
     await view.ban("Shelly");
-    expect(screen.getByText(/Banned Brawlers \(1\/6\)/)).toBeInTheDocument();
+    expect(screen.getByText("1/6")).toBeInTheDocument();
 
     await view.ban("Shelly");
-    expect(screen.getByText(/Banned Brawlers \(0\/6\)/)).toBeInTheDocument();
+    expect(screen.getByText("0/6")).toBeInTheDocument();
+  });
+
+  it("bans with a click in ban mode, up to six brawlers", async () => {
+    const view = setup();
+
+    await view.user.click(screen.getByRole("radio", { name: "Ban" }));
+    await view.pick("Shelly", "Colt", "Bull", "Brock", "Nita", "Poco");
+    expect(screen.getByText("6/6")).toBeInTheDocument();
+
+    // Con los seis baneos puestos, el clic vuelve a elegir.
+    await view.pick("Rosa");
+    expect(view.team("Blue Team")).toEqual(["Rosa"]);
+  });
+
+  it("restores the draft when the reset is undone", async () => {
+    render(<Toaster />);
+    const view = setup();
+    await view.pick("Shelly");
+    await view.ban("Bull");
+
+    await view.user.click(screen.getByRole("button", { name: "Reset" }));
+    expect(screen.getByText("0/6 picks")).toBeInTheDocument();
+    await view.user.click(await screen.findByRole("button", { name: "Undo" }));
+
+    expect(view.team("Blue Team")).toEqual(["Shelly"]);
+    expect(screen.getByText("1/6")).toBeInTheDocument();
   });
 
   it("moves a picked brawler to the bans with the right button", async () => {
@@ -120,7 +141,7 @@ describe("DraftSimulator", () => {
     await view.ban("Shelly");
 
     expect(screen.getByText("0/6 picks")).toBeInTheDocument();
-    expect(screen.getByText(/Banned Brawlers \(1\/6\)/)).toBeInTheDocument();
+    expect(screen.getByText("1/6")).toBeInTheDocument();
   });
 
   it("applies a recommendation to the pick it was asked for", async () => {
@@ -128,7 +149,6 @@ describe("DraftSimulator", () => {
     await view.generate();
 
     await view.apply("Why Shelly");
-    await view.expand();
     await view.apply("Why Colt");
 
     // Cambiar de opinión sustituye el primer pick; no rellena el segundo.
@@ -176,14 +196,14 @@ describe("DraftSimulator", () => {
 
     await view.generate();
 
-    expect(await screen.findByText(/Daily limit reached/)).toBeInTheDocument();
+    expect(await screen.findByText(/Come back tomorrow/)).toBeInTheDocument();
   });
 
   it("shows the draft in Spanish", async () => {
     await i18n.changeLanguage("es");
     setup();
 
-    for (const english of ["Battle Setup", "Map", "First Pick", "Bans"]) {
+    for (const english of ["Change map", "First pick", "Bans", "Blue"]) {
       expect(screen.queryByText(english)).not.toBeInTheDocument();
     }
   });

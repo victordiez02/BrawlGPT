@@ -1,24 +1,29 @@
 import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 interface SearchInputProps {
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
+  className?: string;
 }
 
-const SearchInput = ({ value, onChange, placeholder }: SearchInputProps) => (
-  <div className="relative">
-    <Search
-      size={16}
-      className="absolute inset-y-0 left-3 my-auto text-muted-foreground"
-    />
-    <input
-      type="text"
+const SearchInput = ({
+  value,
+  onChange,
+  placeholder,
+  className,
+}: SearchInputProps) => (
+  <div className={cn("relative", className)}>
+    <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground" />
+    <Input
+      type="search"
       value={value}
       onChange={(event) => onChange(event.target.value)}
       placeholder={placeholder}
       aria-label={placeholder}
-      className="w-full rounded-lg border-2 border-foreground bg-card py-2 pl-10 pr-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+      className="pl-9"
     />
   </div>
 );

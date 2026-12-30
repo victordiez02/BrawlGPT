@@ -3,7 +3,6 @@ import DraftSimulator from "@/components/DraftSimulator";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import MapSelection from "@/components/MapSelection";
-import Toolbar from "@/components/Toolbar";
 import type { GameMap } from "@/lib/maps";
 
 const SimulatorPage = () => {
@@ -11,14 +10,13 @@ const SimulatorPage = () => {
 
   const changeMap = (next: GameMap | null) => {
     setMap(next);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo(0, 0);
   };
 
   return (
-    <div className="app-shell min-h-screen">
+    <div className="flex min-h-dvh flex-col">
       <Header />
-      <Toolbar showHelp />
-      <main className="container mx-auto">
+      <main className="mx-auto w-full max-w-7xl px-4 py-4">
         {map ? (
           <DraftSimulator map={map} onChangeMap={() => changeMap(null)} />
         ) : (

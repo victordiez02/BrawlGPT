@@ -1,16 +1,18 @@
 import type { RefCallback } from "react";
 import { useDrop } from "react-dnd";
 import { useTranslation } from "react-i18next";
+import { Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { DRAG_TYPE, type DragItem } from "./DraftSlot";
 
-interface TrashCanProps {
+interface ResetButtonProps {
   onReset: () => void;
   onRemove: (turn: number) => void;
 }
 
-/** Al pulsarla reinicia el draft; al soltar un pick encima, lo quita. */
-const TrashCan = ({ onReset, onRemove }: TrashCanProps) => {
+/** Al pulsarlo reinicia el draft; al soltar un pick encima, lo quita. */
+const ResetButton = ({ onReset, onRemove }: ResetButtonProps) => {
   const { t } = useTranslation();
   const [{ isOver, isDragging }, drop] = useDrop({
     accept: DRAG_TYPE,
@@ -23,24 +25,18 @@ const TrashCan = ({ onReset, onRemove }: TrashCanProps) => {
   });
 
   return (
-    <button
+    <Button
       ref={drop as unknown as RefCallback<HTMLButtonElement>}
-      type="button"
       onClick={onReset}
-      title={t("reset")}
       className={cn(
-        "rounded-full p-3 transition-all duration-300 hover:scale-110 hover:bg-destructive/20",
-        isDragging && "scale-110 animate-pulse-soft bg-destructive/20",
-        isOver && "-rotate-12",
+        isDragging && "border-dashed border-destructive text-destructive",
+        isOver && "scale-110 bg-destructive/15",
       )}
     >
-      <img
-        src="/resources/trashIcon.png"
-        alt={t("reset")}
-        className="h-12 w-12 drop-shadow"
-      />
-    </button>
+      <Trash2 />
+      {t("reset")}
+    </Button>
   );
 };
 
-export default TrashCan;
+export default ResetButton;
