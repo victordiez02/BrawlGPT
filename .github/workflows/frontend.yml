@@ -46,3 +46,6 @@ jobs:
           cache-dependency-path: frontend/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm run ${{ matrix.script }}
+        env:
+          # Vite no compila sin ella; aquí no se llama a la API.
+          VITE_BRAWLGPT_API_URL: https://api.example

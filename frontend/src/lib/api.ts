@@ -14,8 +14,10 @@ export interface DraftResponse {
   suggestions: (Omit<Suggestion, "brawlers"> & { brawlers: string[] })[];
 }
 
-const API_URL =
-  import.meta.env.VITE_BRAWLGPT_API_URL || "http://localhost:8000";
+/** En desarrollo responde Vite, que lo reenvía a la API (vite.config.ts). */
+const API_URL = import.meta.env.DEV
+  ? "/api"
+  : import.meta.env.VITE_BRAWLGPT_API_URL;
 const MAX_ATTEMPTS = 3;
 
 /** Despierta el servidor, que se apaga cuando nadie lo usa. */
