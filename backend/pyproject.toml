@@ -2,7 +2,7 @@
 # Pylance (VS Code) lee también [tool.pyright], así que el editor y el CI coinciden.
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py312"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -11,5 +11,5 @@ addopts = "-q"
 
 [tool.pyright]
 include = ["app", "scripts", "tests", "main.py"]
-pythonVersion = "3.11"
+pythonVersion = "3.12"
 typeCheckingMode = "standard"

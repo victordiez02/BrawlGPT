@@ -1,0 +1,16 @@
+# Vercel solo necesita el código, los datos en uso y requirements.txt.
+.env*
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Desarrollo y tests
+scripts/
+tests/
+requirements-dev.txt
+# Solo configura herramientas: así Vercel instala requirements.txt.
+pyproject.toml
+
+# Meta anterior: la API usa la de META_VERSION.
+data/meta/feb2025/

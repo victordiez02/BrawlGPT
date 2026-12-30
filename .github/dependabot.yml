@@ -25,14 +25,3 @@ updates:
     groups:
       actions:
         patterns: ["*"]
-
-  - package-ecosystem: docker
-    directory: /backend
-    schedule:
-      interval: weekly
-    ignore:
-      # La versión de Python se sube a mano, a la vez que en el workflow.
-      - dependency-name: python
-        update-types:
-          - version-update:semver-major
-          - version-update:semver-minor
