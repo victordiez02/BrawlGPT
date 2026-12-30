@@ -1,7 +1,7 @@
 import type { RefCallback } from "react";
 import { useDrag, useDrop } from "react-dnd";
 import { useTranslation } from "react-i18next";
-import { Plus, Sparkles, X } from "lucide-react";
+import { Plus, Sparkle, Sparkles, X } from "lucide-react";
 import { motion } from "motion/react";
 import { type Brawler, brawlers } from "@/lib/brawlers";
 import { LAST_TURN, type Team } from "@/lib/draft";
@@ -67,9 +67,18 @@ const DraftSlot = ({
             key={brawler.name}
             ref={drag as unknown as RefCallback<HTMLDivElement>}
             // Los tuyos entran con un rebote; los de la IA, escaneados.
-            initial={isFromAi ? false : { opacity: 0, scale: 0.7 }}
-            animate={{ opacity: isDragging ? 0.4 : 1, scale: 1 }}
-            transition={{ type: "spring", bounce: 0.35, duration: 0.45 }}
+            initial={
+              isFromAi ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.7 }
+            }
+            animate={{
+              opacity: isDragging ? 0.4 : 1,
+              scale: isFromAi ? [1, 1.08, 1] : 1,
+            }}
+            transition={
+              isFromAi
+                ? { delay: LANDED, duration: 0.35 }
+                : { type: "spring", bounce: 0.35, duration: 0.45 }
+            }
             className="group relative cursor-grab active:cursor-grabbing"
           >
             <PickTile brawler={brawler} team={team} />
@@ -123,35 +132,69 @@ const DraftSlot = ({
   );
 };
 
-const SCAN = { duration: 0.7, delay: 0.1, ease: "easeInOut" as const };
+const SCAN = { duration: 0.8, delay: 0.1, ease: "easeInOut" as const };
+/** Cuándo acaba de recorrer la casilla. */
+const LANDED = SCAN.delay + SCAN.duration;
+const SPARKS = [
+  "-left-2 -top-2 size-6",
+  "-right-3 top-1/4 size-5",
+  "-bottom-2 left-1/4 size-4",
+];
 
 /**
- * Una línea de la IA recorre la casilla y va descubriendo el retrato; al
- * terminar, el borde se queda un momento encendido.
+ * Una línea de la IA recorre la casilla descubriendo el retrato y, al llegar
+ * abajo, la casilla da un fogonazo con destellos.
  */
 const AiReveal = () => (
-  <span
-    aria-hidden
-    className="pointer-events-none absolute inset-0 -skew-x-6 overflow-hidden rounded-md"
-  >
+  <span aria-hidden className="pointer-events-none absolute inset-0">
+    {/* El halo va aparte, para que no lo recorte la casilla. */}
     <motion.span
-      initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
-      animate={{ clipPath: "inset(100% 0% 0% 0%)" }}
-      transition={SCAN}
-      className="absolute inset-0 bg-muted"
+      initial={{ opacity: 0, scale: 1 }}
+      animate={{ opacity: [0, 1, 0], scale: [1, 1.08, 1.2] }}
+      transition={{ delay: LANDED, duration: 0.6 }}
+      className="absolute inset-0 -skew-x-6 rounded-md border-[3px] border-ai shadow-[0_0_24px_4px_hsl(var(--ai))]"
     />
-    <motion.span
-      initial={{ top: "0%", opacity: 1 }}
-      animate={{ top: "100%", opacity: [1, 1, 0] }}
-      transition={SCAN}
-      className="absolute inset-x-0 h-[3px] bg-ai shadow-[0_0_12px_3px_hsl(var(--ai))]"
-    />
-    <motion.span
-      initial={{ opacity: 1 }}
-      animate={{ opacity: 0 }}
-      transition={{ delay: 0.8, duration: 0.7 }}
-      className="absolute inset-0 rounded-md border-[3px] border-ai shadow-[inset_0_0_16px_hsl(var(--ai))]"
-    />
+    <span className="absolute inset-0 -skew-x-6 overflow-hidden rounded-md">
+      <motion.span
+        initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
+        animate={{ clipPath: "inset(100% 0% 0% 0%)" }}
+        transition={SCAN}
+        className="absolute inset-0 bg-muted"
+      />
+      {/* La línea y su estela. */}
+      <motion.span
+        initial={{ top: "0%", opacity: 1 }}
+        animate={{ top: "100%", opacity: [1, 1, 0] }}
+        transition={SCAN}
+        className="absolute inset-x-0"
+      >
+        <span className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-ai/70 to-transparent" />
+        <span className="absolute inset-x-0 -top-0.5 h-1 bg-white shadow-[0_0_16px_6px_hsl(var(--ai))]" />
+      </motion.span>
+      <motion.span
+        initial={{ opacity: 0 }}
+        animate={{ opacity: [0, 0.45, 0] }}
+        transition={{ delay: LANDED, duration: 0.4 }}
+        className="absolute inset-0 bg-ai"
+      />
+      <motion.span
+        initial={{ opacity: 1 }}
+        animate={{ opacity: 0 }}
+        transition={{ delay: LANDED + 0.2, duration: 0.8 }}
+        className="absolute inset-0 rounded-md border-[3px] border-ai shadow-[inset_0_0_18px_hsl(var(--ai))]"
+      />
+    </span>
+    {SPARKS.map((position, i) => (
+      <motion.span
+        key={position}
+        initial={{ scale: 0, rotate: 0 }}
+        animate={{ scale: [0, 1.2, 0], rotate: 90 }}
+        transition={{ delay: LANDED + i * 0.08, duration: 0.6 }}
+        className={cn("absolute", position)}
+      >
+        <Sparkle className="size-full fill-ai text-white" />
+      </motion.span>
+    ))}
   </span>
 );
 

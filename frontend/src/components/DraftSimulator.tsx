@@ -32,7 +32,7 @@ import Suggestions from "./Suggestions";
 import { teamStyles } from "./styles";
 
 /** Lo que tarda en verse entrar un pick de la IA. */
-const REVEAL_MS = 1100;
+const REVEAL_MS = 1500;
 
 interface DraftSimulatorProps {
   map: GameMap;
