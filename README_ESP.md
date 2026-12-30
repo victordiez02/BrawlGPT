@@ -1,5 +1,5 @@
 <p align="center">
-<img src="frontend/public/favicon.ico" alt="BrawlGPT" width="100" />
+<img src="frontend/public/logo.svg" alt="BrawlGPT" width="320" />
 </p>
 
 <h1 align="center">BrawlGPT</h1>
@@ -34,7 +34,7 @@ BrawlGPT analiza el estado de un draft de Brawl Stars (mapa, baneos, picks por e
 
 Está formado por dos piezas independientes:
 
-- **Frontend** — SPA en React + TypeScript con drag & drop, i18n (es/en), tema claro/oscuro y diseño inspirado en la estética del juego.
+- **Frontend** — SPA en React + TypeScript con drag & drop, i18n (es/en) y diseño inspirado en la estética del juego.
 - **API** — Servicio en FastAPI que construye el payload por fase y lo envía a **GPT-6 Luna** (OpenAI) con Structured Outputs (un esquema JSON estricto) que garantiza respuestas JSON validadas.
 
 ## Demo

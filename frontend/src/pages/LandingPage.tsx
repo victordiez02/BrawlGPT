@@ -25,7 +25,7 @@ const LandingPage = () => {
         <section className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-x-6 px-5 pt-6 lg:grid-cols-[1fr_1.1fr]">
           <div className="flex flex-col items-center text-center lg:pb-14">
             <motion.img
-              src="/resources/Logo.webp"
+              src="/logo.svg"
               alt="BrawlGPT"
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}

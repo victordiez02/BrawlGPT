@@ -1,8 +1,6 @@
 import type { ComponentProps } from "react";
-import { useTheme } from "next-themes";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
-import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -13,9 +11,7 @@ import HelpDialog from "./HelpDialog";
 
 const Header = () => {
   const { t, i18n } = useTranslation();
-  const { resolvedTheme, setTheme } = useTheme();
   const { pathname } = useLocation();
-  const isDark = resolvedTheme === "dark";
   const language = i18n.language === "es" ? "es" : "en";
 
   return (
@@ -24,7 +20,7 @@ const Header = () => {
         {/* La portada ya tiene el logo en grande. */}
         {pathname !== "/" && (
           <Link to="/" aria-label={t("back_to_home")}>
-            <img src="/resources/Logo.webp" alt="BrawlGPT" className="h-11" />
+            <img src="/logo-line.svg" alt="BrawlGPT" className="h-9 sm:h-10" />
           </Link>
         )}
         <span className="flex-1" />
@@ -39,12 +35,6 @@ const Header = () => {
             className="w-5 rounded-sm"
           />
           {language.toUpperCase()}
-        </HeaderButton>
-        <HeaderButton
-          label={t("toggle_theme")}
-          onClick={() => setTheme(isDark ? "light" : "dark")}
-        >
-          {isDark ? <Sun /> : <Moon />}
         </HeaderButton>
       </div>
     </header>

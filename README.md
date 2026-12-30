@@ -1,5 +1,5 @@
 <p align="center">
-<img src="frontend/public/favicon.ico" alt="BrawlGPT" width="100" />
+<img src="frontend/public/logo.svg" alt="BrawlGPT" width="320" />
 </p>
 
 <h1 align="center">BrawlGPT</h1>
@@ -32,7 +32,7 @@ BrawlGPT analyzes the current state of a competitive Brawl Stars draft (map, ban
 
 The application consists of two independent components:
 
-- **Frontend** — React + TypeScript single-page application featuring drag-and-drop interactions, internationalization (English and Spanish), light/dark themes, and a game-inspired interface.
+- **Frontend** — React + TypeScript single-page application featuring drag-and-drop interactions, internationalization (English and Spanish), and a game-inspired interface.
 - **API** — FastAPI service that builds phase-specific prompts and communicates with OpenAI's GPT-6 Luna using Structured Outputs (a strict JSON schema) to guarantee validated and structured JSON responses.
 
 ---

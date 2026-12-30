@@ -20,7 +20,6 @@ export const es: Translations = {
   // Common
   back_to_home: "Volver al inicio",
   close: "Cerrar",
-  toggle_theme: "Cambiar tema",
   toggle_language: "Cambiar idioma",
   not_found_title: "¡Mapa no encontrado!",
   not_found_desc: "Este draft no existe en ningún brawl.",

@@ -6,6 +6,7 @@ import { type Brawler, brawlers } from "@/lib/brawlers";
 import { getTeamTurns, type Picks, TEAMS } from "@/lib/draft";
 import { type GameMap, localName } from "@/lib/maps";
 import { cn } from "@/lib/utils";
+import Skull, { type SkullMood } from "./Skull";
 
 const STEP_MS = 850;
 
@@ -32,14 +33,29 @@ const AiThinking = ({ map, picks, bans }: AiThinkingProps) => {
   const allies = names(true);
   const picked = picks.filter(Boolean).length;
 
-  const steps = [
-    t("think_map", { map: localName(map, i18n.language) }),
-    bans.length > 0 && t("think_bans", { total: bans.length }),
-    rivals && t("think_rivals", { names: rivals }),
-    allies && t("think_allies", { names: allies }),
-    t("think_compare", { total: brawlers.length - bans.length - picked }),
-    t("think_write"),
-  ].filter(Boolean);
+  const steps: { mood: SkullMood; text: string }[] = [
+    {
+      mood: "read",
+      text: t("think_map", { map: localName(map, i18n.language) }),
+    },
+  ];
+  if (bans.length > 0) {
+    steps.push({
+      mood: "reject",
+      text: t("think_bans", { total: bans.length }),
+    });
+  }
+  if (rivals) {
+    steps.push({ mood: "hunt", text: t("think_rivals", { names: rivals }) });
+  }
+  if (allies) {
+    steps.push({ mood: "match", text: t("think_allies", { names: allies }) });
+  }
+  const available = brawlers.length - bans.length - picked;
+  steps.push(
+    { mood: "compare", text: t("think_compare", { total: available }) },
+    { mood: "idea", text: t("think_write") },
+  );
   const last = steps.length - 1;
 
   useEffect(() => {
@@ -52,25 +68,21 @@ const AiThinking = ({ map, picks, bans }: AiThinkingProps) => {
   }, [last]);
 
   return (
-    <div className="flex flex-col items-center gap-5 py-2">
-      <div className="relative flex size-32 items-center justify-center">
+    <div className="flex flex-col items-center gap-5 pt-5">
+      <div className="relative flex size-36 items-center justify-center">
         <span className="absolute inset-0 animate-ping rounded-full bg-ai/25 [animation-duration:1.6s]" />
         <span className="absolute inset-0 animate-spin rounded-full bg-[conic-gradient(transparent_35%,hsl(var(--ai)))] [animation-duration:1.1s]" />
         <span className="absolute inset-1.5 rounded-full border-[3px] bg-muted" />
-        <img
-          src="/resources/IconoApp.png"
-          alt=""
-          className="relative w-20 animate-breathe [animation-duration:0.8s]"
-        />
+        <Skull mood={steps[current].mood} className="relative w-28" />
       </div>
-      <ol className="w-full space-y-2 text-sm">
-        {steps.slice(0, current + 1).map((step, i) => (
+      <ol className="w-full space-y-1 text-sm">
+        {steps.slice(0, current + 1).map(({ text }, i) => (
           <motion.li
             key={i}
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             className={cn(
-              "flex items-center gap-2.5 rounded-md px-3 py-2",
+              "flex items-center gap-2.5 rounded-md px-3 py-1",
               i === current ? "bg-ai/25" : "text-muted-foreground",
             )}
           >
@@ -82,7 +94,7 @@ const AiThinking = ({ map, picks, bans }: AiThinkingProps) => {
             ) : (
               <span className="mx-0.5 size-3 shrink-0 animate-pulse rounded-full bg-ai" />
             )}
-            {step}
+            {text}
           </motion.li>
         ))}
       </ol>

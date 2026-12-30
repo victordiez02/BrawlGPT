@@ -17,7 +17,6 @@ export const en = {
   // Common
   back_to_home: "Back to Home",
   close: "Close",
-  toggle_theme: "Toggle theme",
   toggle_language: "Switch language",
   not_found_title: "Map not found!",
   not_found_desc: "This draft does not exist in any brawl.",

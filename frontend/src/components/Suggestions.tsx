@@ -10,6 +10,7 @@ import { showPlaceholder } from "@/lib/images";
 import type { GameMap } from "@/lib/maps";
 import { cn } from "@/lib/utils";
 import AiThinking from "./AiThinking";
+import Skull from "./Skull";
 
 interface SuggestionsProps {
   state: SuggestionsState;
@@ -93,7 +94,10 @@ const Suggestions = ({
         )}
 
         {state.status === "idle" && (
-          <p className="text-sm text-muted-foreground">{t("ai_idle")}</p>
+          <div className="flex items-center gap-4">
+            <Skull mood="idle" className="w-16 shrink-0" />
+            <p className="text-sm text-muted-foreground">{t("ai_idle")}</p>
+          </div>
         )}
         {state.status === "error" && (
           <p className="flex gap-2.5 rounded-md bg-muted p-3 text-sm">

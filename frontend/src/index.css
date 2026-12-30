@@ -8,12 +8,12 @@
 
 @layer base {
   :root {
-    /* Azul, como la lista de brawlers del juego. */
-    --glow: 211 100% 56%;
-    --background: 224 86% 38%;
-    --card: 225 74% 30%;
-    --muted: 227 70% 22%;
-    --muted-foreground: 214 100% 88%;
+    /* Morado, como el Brawl Pass. */
+    --glow: 266 88% 52%;
+    --background: 259 78% 23%;
+    --card: 259 60% 21%;
+    --muted: 259 62% 14%;
+    --muted-foreground: 262 100% 90%;
 
     --foreground: 0 0% 100%;
     --ink: 232 45% 7%;
@@ -23,15 +23,6 @@
     --destructive: 354 100% 66%;
     --team-blue: 212 100% 50%;
     --team-red: 354 86% 54%;
-  }
-
-  .dark {
-    /* Morado, como el Brawl Pass. */
-    --glow: 266 88% 52%;
-    --background: 259 78% 23%;
-    --card: 259 60% 21%;
-    --muted: 259 62% 14%;
-    --muted-foreground: 262 100% 90%;
   }
 
   * {
