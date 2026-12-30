@@ -184,7 +184,10 @@ describe("DraftSimulator", () => {
     await view.generate();
     await view.apply("Why Shelly");
 
-    const dialog = within(await screen.findByRole("dialog"));
+    // Sale después de ver entrar el pick.
+    const dialog = within(
+      await screen.findByRole("dialog", {}, { timeout: 3000 }),
+    );
     expect(
       dialog.getAllByRole("listitem").map((item) => item.textContent),
     ).toEqual(["Bull", "Poco", "Rosa", "Brock", "Nita", "Shelly"]);

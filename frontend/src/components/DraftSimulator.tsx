@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import { useTranslation } from "react-i18next";
@@ -31,6 +31,9 @@ import ResetButton from "./ResetButton";
 import Suggestions from "./Suggestions";
 import { teamStyles } from "./styles";
 
+/** Lo que tarda en verse entrar un pick de la IA. */
+const REVEAL_MS = 1100;
+
 interface DraftSimulatorProps {
   map: GameMap;
   onChangeMap: () => void;
@@ -46,7 +49,17 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
   const [bans, setBans] = useState<Brawler[]>([]);
   const [clickMode, setClickMode] = useState<ClickMode>("pick");
   const [showCompletion, setShowCompletion] = useState(false);
+  /** Turnos que acaba de rellenar la IA: entran con su propia animación. */
+  const [aiTurns, setAiTurns] = useState<number[]>([]);
   const ai = useSuggestions();
+
+  // El último pick cierra el draft: primero se ve entrar. Si el draft cambia
+  // antes, ya no se abre nada.
+  useEffect(() => {
+    if (!aiTurns.includes(LAST_TURN)) return;
+    const timer = setTimeout(() => setShowCompletion(true), REVEAL_MS);
+    return () => clearTimeout(timer);
+  }, [aiTurns]);
 
   const phase = getPhase(picks);
   const pickCount = picks.filter(Boolean).length;
@@ -58,6 +71,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
 
   const updatePicks = (next: Picks) => {
     setPicks(next);
+    setAiTurns([]);
     // La recomendación deja de valer si cambia algún pick anterior a su fase.
     if (ai.state.status !== "idle") {
       const [start] = PHASE_TURNS[ai.state.phase - 1];
@@ -106,6 +120,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
 
   const resetDraft = () => {
     setPicks(EMPTY_PICKS);
+    setAiTurns([]);
     setBans([]);
     ai.reset();
     toast(t("draft_reset"), {
@@ -128,11 +143,16 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
       toast.error(t("recommendation_unavailable"));
       return false;
     }
-    const hasChanged = turns.some((turn, i) => picks[turn] !== brawlers[i]);
-    updatePicks(placePicks(picks, turns, brawlers));
-    if (turns.includes(LAST_TURN)) setShowCompletion(true);
     boardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    return hasChanged;
+
+    const changed = turns.filter((turn, i) => picks[turn] !== brawlers[i]);
+    if (changed.length === 0) {
+      if (turns.includes(LAST_TURN)) setShowCompletion(true);
+      return false;
+    }
+    updatePicks(placePicks(picks, turns, brawlers));
+    setAiTurns(changed);
+    return true;
   };
 
   const showGrid = (mode: ClickMode) => {
@@ -243,6 +263,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
                   turns={getTeamTurns(team, firstPick)}
                   picks={picks}
                   thinkingTurns={thinkingTurns}
+                  aiTurns={aiTurns}
                   onSelect={() => showGrid("pick")}
                   onRemove={removePick}
                   onMove={movePick}

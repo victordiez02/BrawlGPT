@@ -22,6 +22,8 @@ interface DraftSlotProps {
   isNext: boolean;
   /** La IA está eligiendo este pick. */
   isThinking: boolean;
+  /** Lo acaba de poner la IA. */
+  isFromAi: boolean;
   onSelect: () => void;
   onRemove: (turn: number) => void;
   onMove: (from: number, to: number) => void;
@@ -33,6 +35,7 @@ const DraftSlot = ({
   brawler,
   isNext,
   isThinking,
+  isFromAi,
   onSelect,
   onRemove,
   onMove,
@@ -63,12 +66,14 @@ const DraftSlot = ({
           <motion.div
             key={brawler.name}
             ref={drag as unknown as RefCallback<HTMLDivElement>}
-            initial={{ opacity: 0, scale: 0.7 }}
+            // Los tuyos entran con un rebote; los de la IA, escaneados.
+            initial={isFromAi ? false : { opacity: 0, scale: 0.7 }}
             animate={{ opacity: isDragging ? 0.4 : 1, scale: 1 }}
             transition={{ type: "spring", bounce: 0.35, duration: 0.45 }}
             className="group relative cursor-grab active:cursor-grabbing"
           >
             <PickTile brawler={brawler} team={team} />
+            {isFromAi && <AiReveal />}
             <button
               type="button"
               onClick={() => onRemove(turn)}
@@ -117,6 +122,38 @@ const DraftSlot = ({
     </li>
   );
 };
+
+const SCAN = { duration: 0.7, delay: 0.1, ease: "easeInOut" as const };
+
+/**
+ * Una línea de la IA recorre la casilla y va descubriendo el retrato; al
+ * terminar, el borde se queda un momento encendido.
+ */
+const AiReveal = () => (
+  <span
+    aria-hidden
+    className="pointer-events-none absolute inset-0 -skew-x-6 overflow-hidden rounded-md"
+  >
+    <motion.span
+      initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
+      animate={{ clipPath: "inset(100% 0% 0% 0%)" }}
+      transition={SCAN}
+      className="absolute inset-0 bg-muted"
+    />
+    <motion.span
+      initial={{ top: "0%", opacity: 1 }}
+      animate={{ top: "100%", opacity: [1, 1, 0] }}
+      transition={SCAN}
+      className="absolute inset-x-0 h-[3px] bg-ai shadow-[0_0_12px_3px_hsl(var(--ai))]"
+    />
+    <motion.span
+      initial={{ opacity: 1 }}
+      animate={{ opacity: 0 }}
+      transition={{ delay: 0.8, duration: 0.7 }}
+      className="absolute inset-0 rounded-md border-[3px] border-ai shadow-[inset_0_0_16px_hsl(var(--ai))]"
+    />
+  </span>
+);
 
 /** Retratos girando, como una tragaperras, mientras la IA decide. */
 const Reel = ({ turn }: { turn: number }) => {
