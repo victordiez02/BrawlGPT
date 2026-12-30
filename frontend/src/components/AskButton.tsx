@@ -21,8 +21,8 @@ const AskButton = ({
   onClick,
 }: AskButtonProps) => {
   const { t } = useTranslation();
-  // En compacto, repetir la pregunta no necesita decir otra vez para qué picks.
-  const showPicks = picks && (!isCompact || isHighlighted);
+  // En pequeño va liso: repetir la pregunta no necesita decir para qué picks.
+  const showDetails = picks && !isCompact;
 
   return (
     <div className="relative">
@@ -41,7 +41,7 @@ const AskButton = ({
           isCompact ? "h-12" : "h-[4.5rem]",
         )}
       >
-        {!isCompact && picks && (
+        {showDetails && (
           <CircuitField
             draw={buttonTraces}
             width={5}
@@ -59,7 +59,7 @@ const AskButton = ({
           >
             {t("recommend")}
           </span>{" "}
-          {showPicks && (
+          {showDetails && (
             <span className={isCompact ? "text-xs" : "text-sm"}>
               {t("recommend_for", { picks })}
             </span>

@@ -59,7 +59,7 @@ const Suggestions = ({
   const apply = (suggestion: Suggestion) => {
     if (onApply(suggestion)) reaction.react("happy");
   };
-  // Con los picks delante, la calavera se hace a un lado para dejarles sitio.
+  // Con los picks delante, la calavera encoge para dejarles sitio.
   const isCompact = state.status === "ready";
   const calm = { idle: "idle", error: "worried", ready: "found" } as const;
   const mood =
@@ -74,14 +74,14 @@ const Suggestions = ({
       : t("picks_one", { pick: first });
   };
 
+  // Con las opciones de este turno delante, lo que toca es elegir una.
+  const isAnswered = state.status === "ready" && state.phase === status.phase;
   const button = (
     <AskButton
       picks={isAskable ? turnPicks(status.phase) : undefined}
-      // Con las opciones de este turno delante, lo que toca es elegir una.
-      isHighlighted={
-        isAskable && !(state.status === "ready" && state.phase === status.phase)
-      }
-      isCompact={isCompact}
+      isHighlighted={isAskable && !isAnswered}
+      // Solo se hace pequeño si no hay nada nuevo que preguntar.
+      isCompact={isCompact && (isAnswered || !isAskable)}
       onClick={onRequest}
     />
   );
@@ -115,58 +115,48 @@ const Suggestions = ({
         aria-busy={isLoading}
         className="flex min-h-0 flex-1 flex-col"
       >
-        {/* La calavera es siempre la misma: cambia de tamaño y de sitio. Su
-            hueco es fijo, para que no se mueva con lo que haya debajo. */}
+        {/* La calavera es siempre la misma: solo cambia de tamaño. Su hueco es
+            fijo, para que no se mueva con lo que haya debajo. */}
         <div
           className={cn(
-            "relative flex shrink-0 items-center gap-3 px-4",
+            "relative flex shrink-0 items-center justify-center px-4",
             isCompact
-              ? "py-1.5"
-              : "h-44 flex-col justify-center lg:h-[clamp(9rem,26dvh,17rem)]",
+              ? "h-28 lg:h-[clamp(6.5rem,17dvh,10rem)]"
+              : "h-44 lg:h-[clamp(9rem,26dvh,17rem)]",
             // La onda pasa por encima de las opciones y del título.
             (mood === "happy" || mood === "angry") && "z-20",
           )}
         >
-          <div
+          <CircuitField
+            draw={plugTraces}
+            isLong
+            isBusy={isLoading}
+            isAlert={mood === "angry"}
+            className="absolute inset-0 size-full"
+          />
+          <motion.div
+            layout
+            // Solo se anima al encoger o volver a crecer.
+            layoutDependency={isCompact}
+            transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
             className={cn(
-              "relative flex justify-center",
-              !isCompact && "w-full",
+              "relative shrink-0",
+              isCompact
+                ? "size-24 lg:size-[clamp(6rem,15dvh,9rem)]"
+                : "size-28 lg:size-[clamp(7rem,21dvh,12rem)]",
             )}
           >
-            {!isCompact && (
-              <CircuitField
-                draw={plugTraces}
-                isLong
-                isBusy={isLoading}
-                isAlert={mood === "angry"}
-                className="absolute -left-4 top-0 h-full w-[calc(100%+2rem)]"
-              />
-            )}
-            <motion.div
-              layout
-              // Solo se desliza al apartarse o volver al centro.
-              layoutDependency={isCompact}
-              transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
-              className={cn(
-                "relative shrink-0",
-                isCompact
-                  ? "size-12"
-                  : "size-28 lg:size-[clamp(7rem,21dvh,12rem)]",
-              )}
-            >
-              <AiAvatar
-                mood={mood}
-                isThinking={isLoading}
-                beat={reaction.beat}
-                onPoke={() => reaction.react("annoyed")}
-                className="size-full"
-              />
-            </motion.div>
-          </div>
-          {isCompact && <div className="min-w-0 flex-1">{button}</div>}
+            <AiAvatar
+              mood={mood}
+              isThinking={isLoading}
+              beat={reaction.beat}
+              onPoke={() => reaction.react("annoyed")}
+              className="size-full"
+            />
+          </motion.div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col rounded-b-[9px] lg:overflow-y-auto">
+        <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto">
           {/* Con las opciones delante, el orden de turnos ya se ve en el draft y
               aquí solo les quitaría sitio. */}
           {!isCompact && (
@@ -217,11 +207,6 @@ const Suggestions = ({
             )
           )}
 
-          {/* Pegado abajo, para que tampoco se mueva. */}
-          {(state.status === "idle" || state.status === "error") && (
-            <div className="mt-auto shrink-0 px-4 pb-4">{button}</div>
-          )}
-
           {state.status === "ready" && (
             <div className="shrink-0 border-t-[3px] bg-muted/50">
               {/* En móvil se pasan de lado, para no alejar la lista de brawlers. */}
@@ -254,6 +239,16 @@ const Suggestions = ({
             </div>
           )}
         </div>
+
+        {/* Siempre abajo y fuera de lo que se desplaza: no se mueve ni se
+            esconde. */}
+        {state.status !== "loading" && (
+          <div
+            className={cn("shrink-0 px-4", isCompact ? "py-2.5" : "pb-4 pt-1")}
+          >
+            {button}
+          </div>
+        )}
       </div>
     </section>
   );
