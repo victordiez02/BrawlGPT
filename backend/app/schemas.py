@@ -1,6 +1,6 @@
 """Entrada y salida de la API."""
 
-from typing import Self
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -29,5 +29,20 @@ class Suggestion(BaseModel):
     es: str
 
 
-class DraftResponse(BaseModel):
+class GPTReply(BaseModel):
+    """Lo que responde GPT."""
+
     suggestions: list[Suggestion]
+
+
+class SentPrompt(BaseModel):
+    """Lo que se le ha enviado, para poder enseñarlo en la web."""
+
+    # Los argumentos de la llamada a OpenAI, tal cual.
+    request: dict[str, Any]
+    # Los datos del draft que van en `input`, sin pasar a YAML.
+    data: dict[str, Any]
+
+
+class DraftResponse(GPTReply):
+    prompt: SentPrompt

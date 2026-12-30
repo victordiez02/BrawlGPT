@@ -5,6 +5,7 @@ from datetime import date
 
 import dotenv
 import pytest
+import yaml
 from conftest import gpt_reply
 from fastapi.testclient import TestClient
 
@@ -66,16 +67,19 @@ def test_draft_returns_the_suggestions(gpt_create, picks):
     response = post_draft(picks=picks, banned_brawlers=["Bull"])
 
     assert response.status_code == 200
-    assert response.json() == {
-        "suggestions": [
-            {
-                "brawlers": ["Shelly", "Colt"],
-                "probability": 80,
-                "en": "Good",
-                "es": "Bueno",
-            }
-        ]
-    }
+    body = response.json()
+    assert body["suggestions"] == [
+        {
+            "brawlers": ["Shelly", "Colt"],
+            "probability": 80,
+            "en": "Good",
+            "es": "Bueno",
+        }
+    ]
+    # También lo que se le ha enviado a GPT.
+    sent = gpt_create.call_args.kwargs
+    assert body["prompt"]["request"] == sent
+    assert yaml.safe_load(sent["input"]) == body["prompt"]["data"]
 
 
 @pytest.mark.parametrize(

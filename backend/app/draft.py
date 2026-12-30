@@ -20,6 +20,8 @@ class InvalidDraftError(ValueError):
 class DraftPrompt:
     system: str
     user: str
+    # Lo mismo que `user`, antes de pasarlo a YAML.
+    data: dict[str, Any]
     # Lo que GPT puede responder.
     available: list[str]
     picks_to_make: int
@@ -93,6 +95,7 @@ def build_prompt(draft: DraftRequest, meta: Meta, prompts: Prompts) -> DraftProm
             default_flow_style=None,
             width=float("inf"),
         ),
+        data=message,
         available=available,
         picks_to_make=phase.picks_to_make,
     )

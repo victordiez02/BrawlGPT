@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { getSuggestions, type Suggestion } from "@/lib/api";
+import { getSuggestions, type Recommendation } from "@/lib/api";
 import type { Brawler } from "@/lib/brawlers";
 import type { Picks } from "@/lib/draft";
 import type { GameMap } from "@/lib/maps";
@@ -9,7 +9,7 @@ export type SuggestionsState =
   // Con el draft que se envió, que puede cambiar mientras responde.
   | { status: "loading"; phase: number; picks: Picks; bans: Brawler[] }
   | { status: "error"; phase: number; message: string }
-  | { status: "ready"; phase: number; suggestions: Suggestion[] };
+  | ({ status: "ready"; phase: number } & Recommendation);
 
 /** Pide recomendaciones a la IA. Solo cuenta la última petición. */
 export const useSuggestions = () => {
@@ -28,8 +28,8 @@ export const useSuggestions = () => {
 
     let result: SuggestionsState;
     try {
-      const suggestions = await getSuggestions(map, picks, bans, signal);
-      result = { status: "ready", phase, suggestions };
+      const recommendation = await getSuggestions(map, picks, bans, signal);
+      result = { status: "ready", phase, ...recommendation };
     } catch (error) {
       result = { status: "error", phase, message: String(error) };
     }

@@ -14,13 +14,13 @@ os.environ["ALLOWED_ORIGINS"] = "http://localhost:8080"
 os.environ["META_VERSION"] = "mar2025"
 
 from app import gpt, limits
-from app.schemas import DraftResponse, Suggestion
+from app.schemas import GPTReply, Suggestion
 
 
 def gpt_reply(*options: list[str], status: str = "completed", text: str | None = None):
     """Imita la parte de la respuesta de OpenAI que usa `ask_gpt`."""
     if text is None:
-        text = DraftResponse(
+        text = GPTReply(
             suggestions=[
                 Suggestion(
                     brawlers=brawlers,

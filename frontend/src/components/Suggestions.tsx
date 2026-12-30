@@ -20,6 +20,7 @@ import AiAvatar from "./AiAvatar";
 import AiThinking from "./AiThinking";
 import AskButton from "./AskButton";
 import CircuitField from "./CircuitField";
+import PromptDialog from "./PromptDialog";
 import TurnMessage from "./TurnMessage";
 import TurnTrack from "./TurnTrack";
 
@@ -99,15 +100,23 @@ const Suggestions = ({
       {/* Por encima de la onda que lanza la calavera al pensar. */}
       <div
         className={cn(
-          "bar relative z-10 rounded-t-[9px] px-4",
-          isCompact ? "py-1.5" : "py-3",
+          "bar relative z-10 flex items-center gap-2 rounded-t-[9px]",
+          isCompact ? "px-2.5 py-1.5" : "px-4 py-3",
         )}
       >
-        <h2 className={cn("text-center", isCompact ? "text-lg" : "text-xl")}>
+        <h2
+          className={cn(
+            "flex-1 text-center",
+            isCompact ? "text-lg" : "text-xl",
+          )}
+        >
           {state.status === "ready"
             ? t("options_for", { picks: turnPicks(state.phase) })
             : t("ai_recommendations")}
         </h2>
+        {state.status === "ready" && state.prompt && (
+          <PromptDialog prompt={state.prompt} />
+        )}
       </div>
 
       <div

@@ -416,6 +416,25 @@ describe("DraftSimulator", () => {
     expect(within(slots).queryByText("Shelly")).not.toBeInTheDocument();
   });
 
+  it("shows what was sent to GPT, formatted or as it is", async () => {
+    const view = setup();
+    const promptButton = () =>
+      screen.queryByRole("button", { name: "See the prompt sent to GPT" });
+    expect(promptButton()).not.toBeInTheDocument();
+
+    await view.generate();
+    await screen.findByText("Why Shelly");
+    await view.user.click(promptButton()!);
+
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText("Gem Grab")).toBeInTheDocument();
+    expect(dialog.queryByText(/picks_to_make: 1/)).not.toBeInTheDocument();
+
+    await view.user.click(dialog.getByRole("radio", { name: "Raw" }));
+    expect(dialog.getByText(/picks_to_make: 1/)).toBeInTheDocument();
+    expect(dialog.queryByText("Gem Grab")).not.toBeInTheDocument();
+  });
+
   it("shows the draft in Spanish", async () => {
     await i18n.changeLanguage("es");
     setup();

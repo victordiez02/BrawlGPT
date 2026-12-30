@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from app.config import GPT_API_KEY, GPT_MODEL
 from app.draft import DraftPrompt
-from app.schemas import DraftResponse
+from app.schemas import DraftResponse, GPTReply, SentPrompt
 
 logger = logging.getLogger(__name__)
 
@@ -52,13 +52,14 @@ def _object(**properties: Any) -> dict[str, Any]:
     }
 
 
-def ask_gpt(prompt: DraftPrompt) -> DraftResponse:
-    response = _client.responses.create(
-        model=GPT_MODEL,
-        instructions=prompt.system,
-        input=prompt.user,
-        reasoning={"effort": "low"},
-        text={
+def _request(prompt: DraftPrompt) -> dict[str, Any]:
+    """Los argumentos de la llamada a OpenAI: todo lo que recibe GPT."""
+    return {
+        "model": GPT_MODEL,
+        "instructions": prompt.system,
+        "input": prompt.user,
+        "reasoning": {"effort": "low"},
+        "text": {
             "format": {
                 "type": "json_schema",
                 "name": "draft_recommendations",
@@ -66,8 +67,13 @@ def ask_gpt(prompt: DraftPrompt) -> DraftResponse:
                 "schema": _response_schema(prompt),
             }
         },
-        store=False,
-    )
+        "store": False,
+    }
+
+
+def ask_gpt(prompt: DraftPrompt) -> DraftResponse:
+    request = _request(prompt)
+    response = _client.responses.create(**request)
     if response.usage:
         logger.info(
             "Tokens GPT: entrada=%d salida=%d (razonamiento=%d)",
@@ -78,12 +84,15 @@ def ask_gpt(prompt: DraftPrompt) -> DraftResponse:
     if response.status != "completed":
         raise GPTError(f"Respuesta incompleta de GPT (status={response.status}).")
     try:
-        result = DraftResponse.model_validate_json(response.output_text)
+        reply = GPTReply.model_validate_json(response.output_text)
     except ValidationError as e:
         raise GPTError("GPT ha devuelto una respuesta que no se puede leer.") from e
 
     # El esquema no puede impedir una pareja con el mismo brawler dos veces.
-    result.suggestions = [
-        s for s in result.suggestions if len(set(s.brawlers)) == len(s.brawlers)
+    suggestions = [
+        s for s in reply.suggestions if len(set(s.brawlers)) == len(s.brawlers)
     ]
-    return result
+    return DraftResponse(
+        suggestions=suggestions,
+        prompt=SentPrompt(request=request, data=prompt.data),
+    )

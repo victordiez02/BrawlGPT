@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { draftResponse } from "@/test/responses";
+import { draftResponse, sentPrompt } from "@/test/responses";
 import { getSuggestions } from "./api";
 import { type Brawler, findBrawler } from "./brawlers";
 import { EMPTY_PICKS, placePicks } from "./draft";
@@ -32,17 +32,20 @@ describe("getSuggestions", () => {
     });
   });
 
-  it("returns the suggestions with their brawlers", async () => {
+  it("returns the suggestions with their brawlers and the prompt", async () => {
     vi.mocked(fetch).mockResolvedValue(draftResponse(["Shelly", "Colt"]));
 
-    await expect(request()).resolves.toEqual([
-      {
-        brawlers: [brawler("Shelly"), brawler("Colt")],
-        probability: 80,
-        en: "Why Shelly + Colt",
-        es: "Por qué Shelly + Colt",
-      },
-    ]);
+    await expect(request()).resolves.toEqual({
+      prompt: sentPrompt,
+      suggestions: [
+        {
+          brawlers: [brawler("Shelly"), brawler("Colt")],
+          probability: 80,
+          en: "Why Shelly + Colt",
+          es: "Por qué Shelly + Colt",
+        },
+      ],
+    });
   });
 
   it("retries while the server is starting", async () => {
@@ -53,7 +56,7 @@ describe("getSuggestions", () => {
     const result = request();
     await vi.runAllTimersAsync();
 
-    await expect(result).resolves.toHaveLength(1);
+    await expect(result).resolves.toMatchObject({ suggestions: { length: 1 } });
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 

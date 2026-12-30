@@ -9,9 +9,67 @@ export interface Suggestion {
   es: string;
 }
 
+/** Datos del draft que van en el prompt (backend/app/draft.py). */
+export interface DraftData {
+  phase: number;
+  picks_to_make: number;
+  map: {
+    name: string;
+    mode: string;
+    indestructible_walls: boolean;
+    /** Las listas de nombres llegan como texto, separados por comas. */
+    recommended_picks: string;
+    strategy: string;
+  };
+  banned: string[];
+  ally_picks: string[];
+  enemy_picks: { name: string; countered_by: string }[];
+  available_brawlers: {
+    name: string;
+    tier?: string;
+    categories?: string;
+    countered_by_enemies?: string;
+  }[];
+}
+
+/** Lo que el backend le ha enviado a GPT para una recomendación. */
+export interface SentPrompt {
+  /** Los argumentos de la llamada a OpenAI, tal cual (backend/app/gpt.py). */
+  request: {
+    model: string;
+    instructions: string;
+    input: string;
+    reasoning: { effort: string };
+    text: {
+      format: {
+        schema: {
+          properties: {
+            suggestions: {
+              minItems: number;
+              items: {
+                properties: {
+                  brawlers: { minItems: number; items: { enum: string[] } };
+                };
+              };
+            };
+          };
+        };
+      };
+    };
+  };
+  data: DraftData;
+}
+
 /** Respuesta de `POST /draft` (backend/app/schemas.py). */
 export interface DraftResponse {
   suggestions: (Omit<Suggestion, "brawlers"> & { brawlers: string[] })[];
+  // La web y la API se publican por separado: puede faltar un rato.
+  prompt?: SentPrompt;
+}
+
+export interface Recommendation {
+  suggestions: Suggestion[];
+  prompt?: SentPrompt;
 }
 
 /** En desarrollo responde Vite, que lo reenvía a la API (vite.config.ts). */
@@ -51,7 +109,7 @@ export const getSuggestions = async (
   picks: Picks,
   bans: Brawler[],
   signal?: AbortSignal,
-): Promise<Suggestion[]> => {
+): Promise<Recommendation> => {
   const response = await fetchWithRetry(`${API_URL}/draft`, {
     method: "POST",
     signal,
@@ -66,9 +124,12 @@ export const getSuggestions = async (
     throw new Error(`API error ${response.status}: ${await response.text()}`);
   }
 
-  const { suggestions }: DraftResponse = await response.json();
-  return suggestions.map((suggestion) => ({
-    ...suggestion,
-    brawlers: suggestion.brawlers.flatMap((name) => findBrawler(name) ?? []),
-  }));
+  const { suggestions, prompt }: DraftResponse = await response.json();
+  return {
+    prompt,
+    suggestions: suggestions.map((suggestion) => ({
+      ...suggestion,
+      brawlers: suggestion.brawlers.flatMap((name) => findBrawler(name) ?? []),
+    })),
+  };
 };
