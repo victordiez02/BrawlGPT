@@ -1,13 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
-import CircuitLine from "@/components/CircuitLine";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Logo from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { findBrawler } from "@/lib/brawlers";
-import { STEP_CIRCUIT } from "@/lib/circuits";
 import { cn } from "@/lib/utils";
 
 /** Los brawlers de la portada: el del centro va delante y entra el último. */
@@ -79,17 +77,7 @@ const LandingPage = () => {
         <section className="relative z-10 -mx-4 -mb-3 -mt-4 -rotate-1 border-y-[5px] bg-gradient-to-b from-[#ffd91f] to-[#ffae00] px-8 py-7">
           <ol className="mx-auto grid max-w-7xl rotate-1 gap-6 sm:grid-cols-3 sm:gap-10">
             {STEPS.map((step) => (
-              <li
-                key={step}
-                className="relative flex items-start gap-4 text-ink"
-              >
-                {/* Del paso al siguiente; en móvil van uno bajo otro. */}
-                {step < STEPS.length && (
-                  <CircuitLine
-                    drawing={STEP_CIRCUIT}
-                    className="absolute -right-8 top-3 hidden h-6 w-8 sm:block"
-                  />
-                )}
+              <li key={step} className="flex items-start gap-4 text-ink">
                 <span className="game-text text-5xl">{step}</span>
                 <div>
                   <h2 className="text-2xl">

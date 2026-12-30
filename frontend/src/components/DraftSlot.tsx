@@ -4,10 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Plus, Sparkle, Sparkles, X } from "lucide-react";
 import { motion } from "motion/react";
 import { type Brawler, brawlers } from "@/lib/brawlers";
-import { CORNER_BOTTOM_CIRCUIT, CORNER_TOP_CIRCUIT } from "@/lib/circuits";
 import { LAST_TURN, type Team } from "@/lib/draft";
 import { cn } from "@/lib/utils";
-import CircuitLine from "./CircuitLine";
 import PickTile from "./PickTile";
 import { teamStyles } from "./styles";
 
@@ -108,19 +106,6 @@ const DraftSlot = ({
             )}
           >
             {isThinking && <Reel turn={turn} />}
-            {/* La casilla de la IA lleva sus cables. */}
-            {isLast && !isThinking && (
-              <>
-                <CircuitLine
-                  drawing={CORNER_TOP_CIRCUIT}
-                  className="absolute left-0 top-0 h-6 w-[30px] sm:h-8 sm:w-10"
-                />
-                <CircuitLine
-                  drawing={CORNER_BOTTOM_CIRCUIT}
-                  className="absolute bottom-0 right-0 h-6 w-[30px] sm:h-8 sm:w-10"
-                />
-              </>
-            )}
             {isNext && !isThinking && (
               <span className="absolute -inset-x-3 inset-y-0 animate-pulse bg-primary/20" />
             )}
