@@ -31,7 +31,6 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      sourcemap: true,
       chunkSizeWarningLimit: 800,
     },
     test: {
