@@ -4,4 +4,4 @@ python-dotenv>=1.0.1
 pyyaml>=6.0.2,<7
 
 # SDK oficial de OpenAI
-openai>=3.76.0,<4.0.0
+openai>=3.76.1,<4.0.0
