@@ -13,11 +13,9 @@ const CIRCUITS = [
 ];
 /** Destellos que saltan a su alrededor cuando se pone contenta. */
 const STARS = [
-  [2, 20],
-  [98, 16],
-  [103, 68],
-  [-3, 72],
-  [50, -5],
+  [6, 16],
+  [96, 24],
+  [2, 66],
 ];
 
 interface SkullProps {
@@ -165,8 +163,8 @@ const Skull = ({ mood, beat, className }: SkullProps) => {
               stroke={INK}
               strokeWidth={2.5}
               initial={{ scale: 0, rotate: 0 }}
-              animate={{ scale: [0, 1.3, 0], rotate: 90 }}
-              transition={{ duration: 0.8, delay: i * 0.08 }}
+              animate={{ scale: [0, 0.8, 0], rotate: 90 }}
+              transition={{ duration: 0.6, delay: i * 0.1 }}
             />
           </g>
         ))}

@@ -24,11 +24,11 @@ interface SuggestionsProps {
   /** Por qué no se puede pedir una recomendación. */
   hint: string;
   onRequest: () => void;
-  /** Devuelve si la opción ha podido llevarse al draft. */
+  /** Devuelve si ha cambiado algún pick del draft. */
   onApply: (suggestion: Suggestion) => boolean;
 }
 
-const CHEER_MS = 1400;
+const CHEER_MS = 900;
 
 /** Panel de la IA: el botón para pedir recomendaciones y su resultado. */
 const Suggestions = ({

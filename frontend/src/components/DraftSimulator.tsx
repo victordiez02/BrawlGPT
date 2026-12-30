@@ -128,10 +128,11 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
       toast.error(t("recommendation_unavailable"));
       return false;
     }
+    const hasChanged = turns.some((turn, i) => picks[turn] !== brawlers[i]);
     updatePicks(placePicks(picks, turns, brawlers));
     if (turns.includes(LAST_TURN)) setShowCompletion(true);
     boardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    return true;
+    return hasChanged;
   };
 
   const showGrid = (mode: ClickMode) => {

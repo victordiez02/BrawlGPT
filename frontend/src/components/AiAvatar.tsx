@@ -19,8 +19,8 @@ const AiAvatar = ({
   className,
 }: AiAvatarProps) => (
   <motion.div
-    animate={{ scale: mood === "happy" ? [1, 1.2, 0.95, 1.08, 1] : 1 }}
-    transition={{ duration: 0.7 }}
+    animate={{ scale: mood === "happy" ? [1, 1.06, 1] : 1 }}
+    transition={{ duration: 0.4 }}
     className={cn("relative flex items-center justify-center", className)}
   >
     <span className="absolute inset-0 animate-halo rounded-full bg-ai blur-xl" />
@@ -46,12 +46,6 @@ const AiAvatar = ({
       )}
     />
     <span className="absolute inset-1.5 rounded-full border-[3px] bg-muted" />
-    {mood === "happy" && (
-      <span
-        key={`ring-${cheers}`}
-        className="absolute inset-0 animate-ping rounded-full border-4 border-ai [animation-fill-mode:forwards] [animation-iteration-count:1]"
-      />
-    )}
     <Skull mood={mood} beat={cheers} className="relative w-[78%]" />
   </motion.div>
 );
