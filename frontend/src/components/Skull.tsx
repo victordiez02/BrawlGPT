@@ -3,7 +3,12 @@ import { cn } from "@/lib/utils";
 
 const INK = "hsl(var(--ink))";
 const BONE = "hsl(var(--primary))";
-const CIRCUITS = ["M18 34H31L38 27H42", "M82 34H69L62 27H58", "M50 13V20"];
+/** Cables de la frente y el nodo en el que acaba cada uno. */
+const CIRCUITS = [
+  { wire: "M18 34H31L38 27H44", node: [44, 27] },
+  { wire: "M82 34H69L62 27H56", node: [56, 27] },
+  { wire: "M50 13V21", node: [50, 21] },
+];
 /** Destellos que saltan a su alrededor cuando se pone contenta. */
 const STARS = [
   [2, 20],
@@ -146,32 +151,58 @@ const Skull = ({ mood, className }: SkullProps) => {
           strokeWidth={6}
         />
 
-        {/* La corriente avanza sin parar hacia dentro: despacio en reposo,
-            rápida y brillante al pensar. */}
-        <g fill="none" strokeWidth={3.6}>
-          {CIRCUITS.map((d) => (
-            <g key={d}>
-              <path d={d} stroke={INK} />
+        {/* Un hilo de luz dentro de cada cable. La corriente avanza hasta el
+            nodo: despacio en reposo y rápida al pensar. Las dos van siempre
+            en marcha y se funden, para que el cambio no dé un salto. */}
+        <g fill="none" strokeLinecap="butt">
+          {CIRCUITS.map(({ wire }) => (
+            <g key={wire}>
               <path
-                d={d}
+                d={wire}
+                stroke={INK}
+                strokeWidth={4}
+                strokeLinecap="round"
+              />
+              <path
+                d={wire}
+                strokeWidth={1.6}
+                className="stroke-ai opacity-40"
+              />
+              <path
+                d={wire}
                 pathLength={100}
-                strokeDasharray={isResting ? "22 28" : "30 20"}
-                strokeWidth={isResting ? 3.6 : 4.8}
-                strokeLinecap="butt"
+                strokeDasharray="22 28"
+                strokeWidth={1.6}
                 className={cn(
-                  "animate-spark stroke-ai",
-                  isResting
-                    ? "[animation-duration:6s]"
-                    : "drop-shadow-[0_0_3px_hsl(var(--ai))] [animation-duration:0.5s]",
+                  "animate-spark stroke-ai transition-opacity duration-500 [animation-duration:6s]",
+                  !isResting && "opacity-0",
+                )}
+              />
+              <path
+                d={wire}
+                pathLength={100}
+                strokeDasharray="30 20"
+                strokeWidth={2.2}
+                className={cn(
+                  "animate-spark stroke-ai drop-shadow-[0_0_2px_hsl(var(--ai))] transition-opacity duration-500 [animation-duration:0.6s]",
+                  isResting && "opacity-0",
                 )}
               />
             </g>
           ))}
         </g>
+        {CIRCUITS.map(({ wire, node: [cx, cy] }) => (
+          <g key={wire}>
+            <circle cx={cx} cy={cy} r={3.8} fill={INK} />
+            <circle
+              cx={cx}
+              cy={cy}
+              r={1.8}
+              className={cn("fill-ai", !isResting && "animate-pulse")}
+            />
+          </g>
+        ))}
         <g fill={INK}>
-          <circle cx="44" cy="27" r="3.6" />
-          <circle cx="56" cy="27" r="3.6" />
-          <circle cx="50" cy="21" r="3.6" />
           <circle cx="32" cy="57" r="11.5" />
           <circle cx="68" cy="57" r="11.5" />
           <path d="M50 63L55 72H45Z" stroke={INK} strokeWidth={2} />
