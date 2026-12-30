@@ -34,7 +34,6 @@ export const es: Translations = {
   no_maps_found: "No se encontraron mapas",
   map_count: "{{total}} mapas",
   coming_soon: "Pronto",
-  play_here: "Jugar aquí",
 
   // Draft setup
   side_blue: "Azul",

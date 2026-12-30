@@ -216,7 +216,7 @@ interface MapCardProps {
 
 /** Un mapa a lo grande. Los que aún no tienen datos no se pueden elegir. */
 const MapCard = ({ map, showMode, onSelect }: MapCardProps) => {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const isLocked = map.status === "locked";
 
   return (
@@ -236,15 +236,8 @@ const MapCard = ({ map, showMode, onSelect }: MapCardProps) => {
             isLocked && "opacity-50 grayscale",
           )}
         />
-        {isLocked ? (
+        {isLocked && (
           <Lock className="absolute inset-0 m-auto size-10 text-white drop-shadow-[0_3px_0_hsl(var(--ink))]" />
-        ) : (
-          <span
-            aria-hidden
-            className="game-text absolute inset-x-0 bottom-3 mx-auto w-fit rounded-lg border-[3px] bg-gradient-to-b from-[#ffe14a] to-[#ffb800] px-4 py-2 text-base opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100"
-          >
-            {t("play_here")}
-          </span>
         )}
       </span>
       <span

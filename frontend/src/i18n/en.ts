@@ -31,7 +31,6 @@ export const en = {
   no_maps_found: "No maps found",
   map_count: "{{total}} maps",
   coming_soon: "Coming soon",
-  play_here: "Play here",
 
   // Draft setup
   side_blue: "Blue",
