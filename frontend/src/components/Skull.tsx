@@ -1,16 +1,12 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useSmoothAnimation } from "@/hooks/useSmoothAnimation";
+import { SKULL_TRACES } from "@/lib/circuits";
 import { POSE, RESTING, type SkullMood } from "@/lib/skullPoses";
 import { cn } from "@/lib/utils";
+import Circuit from "./Circuit";
 
 const INK = "hsl(var(--ink))";
 const BONE = "hsl(var(--primary))";
-/** Cables de la frente y el nodo en el que acaba cada uno. */
-const CIRCUITS = [
-  { wire: "M18 34H31L38 28H42.5", node: [42.5, 28] },
-  { wire: "M82 34H69L62 28H57.5", node: [57.5, 28] },
-  { wire: "M50 13V21", node: [50, 21] },
-];
 /** El símbolo de enfado de los cómics. */
 const VEIN = "M-9 -3Q-3 -3 -3 -9M3 -9Q3 -3 9 -3M9 3Q3 3 3 9M-3 9Q-3 3 -9 3";
 /** Destellos que saltan a su alrededor cuando se pone contenta. */
@@ -41,7 +37,6 @@ const Skull = ({ mood, beat, className }: SkullProps) => {
   const isAngry = mood === "angry";
   // Enfadada, las luces se le ponen rojas.
   const light = isAngry ? "fill-destructive" : "fill-ai";
-  const current = isAngry ? "stroke-destructive" : "stroke-ai";
 
   return (
     <svg
@@ -69,62 +64,7 @@ const Skull = ({ mood, beat, className }: SkullProps) => {
           strokeWidth={6}
         />
 
-        {/* Un hilo de luz dentro de cada cable. La corriente avanza hasta el
-            nodo: despacio en reposo y rápida al pensar. Las dos van siempre
-            en marcha y se funden, para que el cambio no dé un salto. */}
-        <g fill="none" strokeLinecap="butt">
-          {CIRCUITS.map(({ wire }) => (
-            <g key={wire}>
-              <path
-                d={wire}
-                stroke={INK}
-                strokeWidth={6}
-                strokeLinecap="round"
-              />
-              <path
-                d={wire}
-                strokeWidth={2.4}
-                className={cn(current, "opacity-40")}
-              />
-              <path
-                d={wire}
-                pathLength={100}
-                strokeDasharray="22 28"
-                strokeWidth={2.4}
-                className={cn(
-                  "animate-spark transition-opacity duration-500 [animation-duration:6s]",
-                  current,
-                  !isResting && "opacity-0",
-                )}
-              />
-              <path
-                d={wire}
-                pathLength={100}
-                strokeDasharray="30 20"
-                strokeWidth={3}
-                className={cn(
-                  "animate-spark transition-opacity duration-500 [animation-duration:0.6s]",
-                  current,
-                  isAngry
-                    ? "drop-shadow-[0_0_2px_hsl(var(--destructive))]"
-                    : "drop-shadow-[0_0_2px_hsl(var(--ai))]",
-                  isResting && "opacity-0",
-                )}
-              />
-            </g>
-          ))}
-        </g>
-        {CIRCUITS.map(({ wire, node: [cx, cy] }) => (
-          <g key={wire}>
-            <circle cx={cx} cy={cy} r={4.8} fill={INK} />
-            <circle
-              cx={cx}
-              cy={cy}
-              r={2.3}
-              className={cn(light, !isResting && "animate-pulse")}
-            />
-          </g>
-        ))}
+        <Circuit traces={SKULL_TRACES} isBusy={!isResting} isAlert={isAngry} />
         <g fill={INK}>
           <circle cx="32" cy="57" r="11.5" />
           <circle cx="68" cy="57" r="11.5" />
