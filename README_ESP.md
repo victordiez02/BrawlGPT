@@ -10,13 +10,13 @@ Un asistente con IA para los drafts competitivos de Brawl Stars: dile el mapa, l
 
 [English](README.md) · **Español**
 
-<img src="docs/demos/es/draft.webp" alt="La IA estudia el draft, propone cuatro parejas y una de ellas pasa al tablero" width="100%" />
+<img src="docs/demos/es/draft.webp" alt="La IA estudia el draft y propone cuatro parejas; se previsualizan en el tablero y se elige una" width="100%" />
 
 </div>
 
 ## 🎮 Qué hace
 
-Vas copiando el draft de tu partida según ocurre. Cuando le toca a tu equipo, la IA propone **cuatro opciones**, cada una con su victoria estimada y una explicación corta. Con un clic, la opción pasa al tablero.
+Vas copiando el draft de tu partida según ocurre. Al empezar cada turno, las casillas que puede rellenar la IA se ponen moradas y propone **cuatro opciones**, cada una con su victoria estimada y una frase que dice por qué. Pasa el ratón por una para verla en el tablero y haz clic para elegirla.
 
 <table>
   <tr>
@@ -25,7 +25,7 @@ Vas copiando el draft de tu partida según ocurre. Cuando le toca a tu equipo, l
   </tr>
   <tr>
     <td align="center"><sub>La portada</sub></td>
-    <td align="center"><sub><b>1.</b> Elige el mapa</sub></td>
+    <td align="center"><sub><b>1.</b> Elige el modo y el mapa</sub></td>
   </tr>
   <tr>
     <td><img src="docs/demos/es/recommendations.webp" alt="Tablero del draft con las recomendaciones de la IA" /></td>
@@ -37,7 +37,7 @@ Vas copiando el draft de tu partida según ocurre. Cuando le toca a tu equipo, l
   </tr>
 </table>
 
-Además: en español e inglés, arrastrar para intercambiar picks, clic derecho para banear y una calavera que se toma mal que ignores sus consejos.
+Además: en español e inglés, funciona en el móvil, arrastrar para intercambiar o quitar picks, clic derecho para banear y una calavera que se toma mal que ignores sus consejos.
 
 ## 🧠 Cómo funciona
 
@@ -55,20 +55,20 @@ sequenceDiagram
     A-->>W: Brawlers, victoria estimada y porqué
 ```
 
-### El draft tiene 4 fases
+### El draft tiene 4 turnos
 
-Los equipos eligen en el orden **A · B B · A A · B**, y cada fase tiene [su propio prompt](backend/data/prompts.yaml) con sus prioridades:
+Los equipos eligen en el orden **A · B B · A A · B**, y cada turno (una `phase` en el código) tiene [su propio prompt](backend/data/prompts.yaml) con sus prioridades:
 
-| Fase | Picks | Qué busca la IA |
+| Turno | Picks | Qué busca la IA |
 |:---:|:---:|---|
 | 1 | 1º | Un buen pick inicial que sea difícil de counterear |
 | 2 | 2º y 3º | Una pareja con sinergia que responda al primer pick |
 | 3 | 4º y 5º | Una pareja que gane a los dos brawlers rivales |
-| 4 | 6º | El brawler que gane a más rivales (solo lo puede poner la IA) |
+| 4 | 6º | El brawler que gane a más rivales |
 
 ### Qué lee GPT exactamente
 
-Este es el mensaje de la animación de arriba, recortado. Acompaña a las instrucciones de la fase 3 (todo lo que recibe GPT está en inglés):
+Este es el mensaje de la animación de arriba, recortado. Acompaña a las instrucciones del tercer turno (todo lo que recibe GPT está en inglés):
 
 ```yaml
 phase: 3
@@ -93,10 +93,10 @@ Y la primera de las cuatro opciones que respondió:
 
 ```json
 {
-  "brawlers": ["Buster", "Squeak"],
-  "probability": 63,
-  "en": "Buster answers the aggressive front line, while Squeak pressures the backline and checks the turret-based defense. This pairing adds sturdy lane control around your existing pick.",
-  "es": "Buster frena la presión agresiva, mientras Squeak amenaza la retaguardia y responde a la defensa basada en torretas. La pareja aporta control sólido de carriles junto a tu elección actual."
+  "brawlers": ["Buster", "Berry"],
+  "probability": 68,
+  "en": "Cover both threats: blunt the aggressive lane pressure and use thrower pressure to contest the mine and dislodge the turret defender.",
+  "es": "Cubran ambas amenazas: frenen la presión agresiva y usen presión de lanzador para disputar la mina y desalojar al defensor de la torreta."
 }
 ```
 
@@ -104,7 +104,7 @@ Y la primera de las cuatro opciones que respondió:
 
 - **Sin brawlers inventados.** El esquema JSON enumera los disponibles: no puede responder uno baneado o ya elegido.
 - **El cliente decide poco.** Solo envía mapa, baneos y picks; el servidor deduce la fase y a quién le toca.
-- **La clave no sale del backend.** Cada recomendación cuesta unos 0,0008 $, y la API acepta al día 50 por IP y 500 en total.
+- **La clave no sale del backend.** Cada recomendación cuesta menos de 0,001 $ y hay límites diarios (50 por IP y 500 en total). La cuenta vive en memoria, así que en Vercel es solo aproximada: el tope real es el saldo de OpenAI.
 
 > [!NOTE]
 > El porcentaje de victoria es una estimación de la IA, no una estadística real, y el consejo vale lo que valgan los datos: ahora reflejan el meta de **marzo de 2025**, con **89 brawlers** y **9 mapas** (Atrapagemas, Balón Brawl y Zona Restringida). Los de Hockey Brawl y Noqueo se ven bloqueados.

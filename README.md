@@ -10,13 +10,13 @@ An AI assistant for Brawl Stars competitive drafts: tell it the map, the bans an
 
 **English** · [Español](README_ESP.md)
 
-<img src="docs/demos/en/draft.webp" alt="The AI studies the draft, suggests four pairs and one of them is placed on the board" width="100%" />
+<img src="docs/demos/en/draft.webp" alt="The AI studies the draft and suggests four pairs; they are previewed on the board and one is picked" width="100%" />
 
 </div>
 
 ## 🎮 What it does
 
-You copy the draft of your match as it happens. Whenever it is your team's turn, the AI proposes **four options**, each with an estimated win rate and a short explanation. One click puts an option on the board.
+You copy the draft of your match as it happens. At the start of each turn the slots the AI can fill light up in purple, and it proposes **four options**, each with an estimated win rate and a line explaining why. Hover one to preview it on the board, click to pick it.
 
 <table>
   <tr>
@@ -25,7 +25,7 @@ You copy the draft of your match as it happens. Whenever it is your team's turn,
   </tr>
   <tr>
     <td align="center"><sub>The landing page</sub></td>
-    <td align="center"><sub><b>1.</b> Choose the map</sub></td>
+    <td align="center"><sub><b>1.</b> Choose the mode and the map</sub></td>
   </tr>
   <tr>
     <td><img src="docs/demos/en/recommendations.webp" alt="Draft board with the AI recommendations" /></td>
@@ -37,7 +37,7 @@ You copy the draft of your match as it happens. Whenever it is your team's turn,
   </tr>
 </table>
 
-Also: English and Spanish, drag and drop to swap picks, right click to ban, and an AI skull that does not take it well when you ignore its advice.
+Also: English and Spanish, works on mobile, drag and drop to swap or remove picks, right click to ban, and an AI skull that does not take it well when you ignore its advice.
 
 ## 🧠 How it works
 
@@ -55,20 +55,20 @@ sequenceDiagram
     A-->>W: Brawlers, win rate and explanation
 ```
 
-### The draft has 4 phases
+### The draft has 4 turns
 
-Teams pick in the order **A · B B · A A · B**, and each phase has [its own prompt](backend/data/prompts.yaml) with its own priorities:
+Teams pick in the order **A · B B · A A · B**, and each turn (a `phase` in the code) has [its own prompt](backend/data/prompts.yaml) with its own priorities:
 
-| Phase | Picks | What the AI looks for |
+| Turn | Picks | What the AI looks for |
 |:---:|:---:|---|
 | 1 | 1st | A strong opener that is hard to counter |
 | 2 | 2nd and 3rd | A pair with synergy that answers the first pick |
 | 3 | 4th and 5th | A pair that counters the two enemy brawlers |
-| 4 | 6th | The brawler that counters the most enemies (only the AI can place it) |
+| 4 | 6th | The brawler that counters the most enemies |
 
 ### What GPT actually reads
 
-This is the message behind the animation above, trimmed. It follows the instructions of phase 3:
+This is the message behind the animation above, trimmed. It follows the instructions of the third turn:
 
 ```yaml
 phase: 3
@@ -93,10 +93,10 @@ And the first of the four options it answered:
 
 ```json
 {
-  "brawlers": ["Buster", "Squeak"],
-  "probability": 63,
-  "en": "Buster answers the aggressive front line, while Squeak pressures the backline and checks the turret-based defense. This pairing adds sturdy lane control around your existing pick.",
-  "es": "Buster frena la presión agresiva, mientras Squeak amenaza la retaguardia y responde a la defensa basada en torretas. La pareja aporta control sólido de carriles junto a tu elección actual."
+  "brawlers": ["Buster", "Berry"],
+  "probability": 68,
+  "en": "Cover both threats: blunt the aggressive lane pressure and use thrower pressure to contest the mine and dislodge the turret defender.",
+  "es": "Cubran ambas amenazas: frenen la presión agresiva y usen presión de lanzador para disputar la mina y desalojar al defensor de la torreta."
 }
 ```
 
@@ -104,7 +104,7 @@ And the first of the four options it answered:
 
 - **No made-up brawlers.** The JSON schema lists the available ones, so banned or picked brawlers cannot be answered.
 - **The client decides little.** It only sends map, bans and picks; the server deduces the phase and whose turn it is.
-- **The key stays in the backend.** A recommendation costs about $0.0008, and the API accepts 50 per IP and 500 in total each day.
+- **The key stays in the backend.** A recommendation costs less than $0.001, and there are daily limits (50 per IP and 500 in total). The count lives in memory, so on Vercel it is only approximate: the real ceiling is the OpenAI balance.
 
 > [!NOTE]
 > The win rate is the AI's estimate, not a real statistic, and the advice is only as good as the game data: it currently reflects the **March 2025** meta, with **89 brawlers** and **9 maps** (Gem Grab, Brawl Ball and Hot Zone). Brawl Hockey and Knockout maps show up locked.
