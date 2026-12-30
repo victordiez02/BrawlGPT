@@ -2,86 +2,105 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Sistema de diseño: superficies sobrias, el dorado solo para la IA y la acción
-   principal, y azul y rojo solo para los equipos. */
+/* Sistema de diseño, a partir de los menús de Brawl Stars: fondos vivos con
+   calaveras, barras negras, bordes de tinta y letra blanca con contorno.
+   El amarillo es para la acción principal y el magenta para la IA. */
 
 @layer base {
   :root {
-    --background: 245 44% 97%;
-    --foreground: 250 42% 14%;
-    --card: 0 0% 100%;
-    --muted: 245 34% 94%;
-    --muted-foreground: 248 14% 40%;
-    --border: 245 26% 87%;
-    --shadow: 250 45% 30%;
-    --sheen: 0;
+    /* Azul, como la lista de brawlers del juego. */
+    --glow: 211 100% 56%;
+    --background: 224 86% 38%;
+    --card: 225 74% 30%;
+    --muted: 227 70% 22%;
+    --muted-foreground: 214 100% 88%;
 
-    --primary: 45 100% 53%;
-    --primary-foreground: 250 60% 10%;
-    /* El dorado como texto: sobre blanco necesita ser más oscuro. */
-    --highlight: 32 100% 31%;
-    --destructive: 354 75% 46%;
-
-    --team-blue: 217 92% 58%;
-    --team-red: 354 82% 57%;
-    /* El tablero es oscuro en los dos temas. */
-    --arena: 252 52% 9%;
+    --foreground: 0 0% 100%;
+    --ink: 232 45% 7%;
+    --steel: 226 24% 25%;
+    --primary: 46 100% 52%;
+    --ai: 304 100% 66%;
+    --destructive: 354 100% 66%;
+    --team-blue: 212 100% 50%;
+    --team-red: 354 86% 54%;
   }
 
   .dark {
-    --background: 252 46% 8%;
-    --foreground: 250 30% 96%;
-    --card: 252 36% 13%;
-    --muted: 252 30% 19%;
-    --muted-foreground: 250 18% 71%;
-    --border: 252 25% 24%;
-    --shadow: 252 70% 2%;
-    --sheen: 0.05;
-
-    --highlight: 45 100% 60%;
-    --destructive: 354 90% 68%;
+    /* Morado, como el Brawl Pass. */
+    --glow: 266 88% 52%;
+    --background: 259 78% 23%;
+    --card: 259 60% 21%;
+    --muted: 259 62% 14%;
+    --muted-foreground: 262 100% 90%;
   }
 
   * {
-    @apply border-border;
+    @apply border-ink;
     scrollbar-width: thin;
-    scrollbar-color: hsl(var(--muted-foreground) / 0.4) transparent;
+    scrollbar-color: hsl(var(--foreground) / 0.35) transparent;
   }
 
   body {
-    @apply min-h-dvh bg-background font-sans text-foreground antialiased;
-    background-image: radial-gradient(
-      70rem 34rem at 50% -8rem,
-      hsl(256 80% 55% / 0.22),
-      transparent
-    );
-    background-repeat: no-repeat;
+    @apply min-h-dvh bg-background font-sans tracking-[0.015em] text-foreground antialiased;
+    color-scheme: dark;
+    /* Lilita One solo tiene un grosor: sin esto, la negrita se inventa. */
+    font-synthesis: none;
   }
 
-  /* Lilita One solo tiene un grosor: en negrita, el navegador la emborrona. */
+  /* Fijo y aparte, para que no se corte ni se repinte al desplazar. */
+  body::before {
+    content: "";
+    @apply fixed inset-0 -z-10;
+    background: radial-gradient(
+      ellipse 75% 70% at 50% 40%,
+      hsl(var(--glow)),
+      transparent
+    );
+  }
+  body::after {
+    content: "";
+    @apply fixed inset-0 -z-10 bg-[url("/pattern.svg")] opacity-[0.055];
+  }
+
   h1,
   h2,
   h3 {
-    @apply text-balance font-display font-normal;
+    @apply game-text text-balance font-normal;
   }
 
   :focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-highlight;
+    @apply outline outline-[3px] outline-offset-2 outline-white;
   }
 
   ::selection {
-    @apply bg-primary text-primary-foreground;
+    @apply bg-primary text-ink;
   }
 }
 
 @layer components {
+  /* Letra de los menús: mayúsculas blancas con contorno y sombra de tinta. */
+  .game-text {
+    @apply uppercase leading-none tracking-wide text-white;
+    -webkit-text-stroke: 0.17em hsl(var(--ink));
+    paint-order: stroke fill;
+    text-shadow: 0 0.09em 0 hsl(var(--ink));
+  }
+
   .panel {
-    @apply rounded-2xl border bg-card shadow-panel;
+    @apply overflow-hidden rounded-xl border-[3px] bg-card;
+    box-shadow:
+      0 5px 0 hsl(var(--ink) / 0.55),
+      0 2px 0 hsl(0 0% 100% / 0.16) inset;
+  }
+
+  /* Barra negra de la parte de arriba de los menús. */
+  .bar {
+    @apply bg-ink text-white;
   }
 
   /* Tablero partido en diagonal: azul contra rojo, sobre el arte del modo. */
   .arena {
-    @apply relative isolate overflow-hidden bg-arena text-white;
+    @apply relative isolate overflow-hidden bg-ink;
     --split: 180deg;
   }
   .arena::before {
@@ -89,10 +108,11 @@
     @apply absolute inset-0 -z-10;
     background: linear-gradient(
       var(--split),
-      hsl(var(--team-blue) / 0.6),
-      hsl(var(--team-blue) / 0.22) 50%,
-      hsl(var(--team-red) / 0.22) 50%,
-      hsl(var(--team-red) / 0.6)
+      hsl(var(--team-blue) / 0.88),
+      hsl(var(--team-blue) / 0.62) calc(50% - 3px),
+      hsl(var(--ink)) calc(50% - 3px) calc(50% + 3px),
+      hsl(var(--team-red) / 0.62) calc(50% + 3px),
+      hsl(var(--team-red) / 0.88)
     );
   }
   @media (min-width: 768px) {
@@ -101,10 +121,11 @@
     }
   }
 
-  /* Casilla inclinada (como la línea del tablero) con el retrato recto. */
+  /* Casilla inclinada (como la línea del tablero) con el contenido recto. */
   .tile {
-    @apply relative overflow-hidden rounded-lg;
+    @apply relative overflow-hidden rounded-md border-[3px];
     transform: skewX(-6deg);
+    box-shadow: 0 4px 0 hsl(var(--ink) / 0.55);
   }
   .tile > * {
     transform: skewX(6deg);

@@ -1,6 +1,8 @@
 export interface GameMode {
   name: string;
   es: string;
+  /** Color del modo en los menús del juego. */
+  color: string;
   icon: string;
   banner: string;
 }
@@ -25,6 +27,7 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
   {
     name: "Gem Grab",
     es: "Atrapagemas",
+    color: "#9b3df3",
     icon: "https://cdn.brawlify.com/game-modes/regular/48000000.png",
     banner: "/resources/banners/GGBanner.webp",
     maps: [
@@ -51,6 +54,7 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
   {
     name: "Brawl Ball",
     es: "Balón Brawl",
+    color: "#6d8df0",
     icon: "https://cdn.brawlify.com/game-modes/regular/48000005.png",
     banner: "/resources/banners/BBBanner.webp",
     maps: [
@@ -77,6 +81,7 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
   {
     name: "Brawl Hockey",
     es: "Hockey Brawl",
+    color: "#1fa8f0",
     icon: "https://cdn.brawlify.com/game-modes/regular/48000045.png",
     banner: wiki("7/78/Ice_Rink-Environment.png"),
     maps: [
@@ -109,6 +114,7 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
   {
     name: "Knockout",
     es: "Noqueo",
+    color: "#f7831b",
     icon: "https://cdn.brawlify.com/game-modes/regular/48000020.png",
     banner: "https://cdn-fankit.brawlify.com/banner_map_23.png",
     maps: [
@@ -141,6 +147,7 @@ const MODES: (GameMode & { maps: Omit<GameMap, "mode">[] })[] = [
   {
     name: "Hot Zone",
     es: "Zona Restringida",
+    color: "#e33c50",
     icon: "https://cdn.brawlify.com/game-modes/regular/48000017.png",
     banner: wiki("1/1c/Skatepark-Environment.png"),
     maps: [

@@ -18,7 +18,7 @@ interface SegmentedProps<T extends string> {
   className?: string;
 }
 
-const DEFAULT_ACTIVE = { pill: "bg-foreground", text: "text-background" };
+const DEFAULT_ACTIVE = { pill: "bg-[#ff8a1e]", text: "text-white" };
 
 /** Selector de una opción, con la marca que se desliza de una a otra. */
 export const Segmented = <T extends string>({
@@ -37,7 +37,7 @@ export const Segmented = <T extends string>({
       value={value}
       // Radix manda "" al pulsar la opción que ya está elegida.
       onValueChange={(next) => next && onChange(next as T)}
-      className={cn("flex w-fit rounded-lg bg-muted p-1", className)}
+      className={cn("flex w-fit rounded-lg bg-steel p-1", className)}
     >
       {options.map((option) => {
         const isActive = option.value === value;
@@ -47,15 +47,18 @@ export const Segmented = <T extends string>({
             key={option.value}
             value={option.value}
             className={cn(
-              "relative h-7 shrink-0 rounded-md px-3 text-sm font-semibold transition-colors",
-              isActive ? text : "text-muted-foreground hover:text-foreground",
+              "relative h-7 shrink-0 rounded-md px-3 text-sm transition-colors",
+              isActive ? text : "text-white/65 hover:text-white",
             )}
           >
             {isActive && (
               <motion.span
                 layoutId={id}
                 transition={{ type: "spring", bounce: 0.15, duration: 0.4 }}
-                className={cn("absolute inset-0 rounded-md", pill)}
+                className={cn(
+                  "absolute inset-0 rounded-md shadow-[inset_0_2px_0_hsl(0_0%_100%/0.35),inset_0_-2px_0_hsl(var(--ink)/0.3)]",
+                  pill,
+                )}
               />
             )}
             <span className="relative flex items-center justify-center gap-1.5 whitespace-nowrap [&_svg]:size-3.5">

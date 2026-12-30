@@ -19,8 +19,8 @@ const Header = () => {
   const language = i18n.language === "es" ? "es" : "en";
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-lg">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-1 px-4">
+    <header className="bar sticky top-0 z-40 border-b-[3px] shadow-[0_3px_0_hsl(var(--ink)/0.35)]">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4">
         {/* La portada ya tiene el logo en grande. */}
         {pathname !== "/" && (
           <Link to="/" aria-label={t("back_to_home")}>
@@ -57,7 +57,7 @@ const HeaderButton = ({
 }: ComponentProps<typeof Button> & { label: string }) => (
   <Tooltip>
     <TooltipTrigger asChild>
-      <Button variant="ghost" aria-label={label} {...props} />
+      <Button aria-label={label} {...props} />
     </TooltipTrigger>
     <TooltipContent>{label}</TooltipContent>
   </Tooltip>

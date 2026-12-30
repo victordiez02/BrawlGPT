@@ -14,9 +14,8 @@ export const Toaster = (props: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast:
-            "!rounded-xl !border-border !bg-card !font-sans !text-foreground !shadow-panel",
-          title: "!font-semibold",
-          actionButton: "!bg-primary !font-semibold !text-primary-foreground",
+            "!rounded-lg !border-[3px] !border-ink !bg-steel !font-sans !text-base !text-white",
+          actionButton: "!bg-primary !text-ink",
         },
       }}
       {...props}

@@ -34,7 +34,7 @@ const MapSelection = ({ onSelect }: MapSelectionProps) => {
       className="space-y-8 py-6"
     >
       <div className="space-y-5">
-        <h1 className="text-3xl sm:text-4xl">{t("select_map")}</h1>
+        <h1 className="text-3xl sm:text-5xl">{t("select_map")}</h1>
         <div className="flex flex-wrap items-center gap-3">
           <Segmented
             label={t("game_mode")}
@@ -71,24 +71,32 @@ const MapSelection = ({ onSelect }: MapSelectionProps) => {
               <button
                 type="button"
                 onClick={() => onSelect(map)}
-                className="panel group block w-full overflow-hidden text-left transition duration-200 hover:-translate-y-1 hover:border-highlight"
+                className="panel group block w-full text-left transition duration-200 hover:-translate-y-1.5 hover:brightness-110"
+                style={{ backgroundColor: map.mode.color }}
               >
-                <span className="block overflow-hidden bg-arena">
+                <span className="flex min-h-[4.25rem] items-center gap-2 px-2.5 py-2">
+                  <img
+                    src={map.mode.icon}
+                    alt=""
+                    onError={showPlaceholder}
+                    className="size-8"
+                  />
+                  <span className="min-w-0">
+                    <span className="game-text mb-1 block text-base leading-none tracking-normal">
+                      {localName(map, i18n.language)}
+                    </span>
+                    <span className="block text-sm leading-tight text-white">
+                      {localName(map.mode, i18n.language)}
+                    </span>
+                  </span>
+                </span>
+                <span className="block overflow-hidden border-t-[3px] bg-ink/60">
                   <img
                     src={map.image}
                     alt=""
                     onError={showPlaceholder}
-                    className="aspect-[3/4] w-full object-contain p-2 transition duration-300 group-hover:scale-105"
+                    className="aspect-[4/5] w-full object-contain p-2 transition duration-300 group-hover:scale-110"
                   />
-                </span>
-                <span className="block p-3">
-                  <span className="block truncate font-display text-lg">
-                    {localName(map, i18n.language)}
-                  </span>
-                  <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <ModeIcon mode={map.mode} />
-                    {localName(map.mode, i18n.language)}
-                  </span>
                 </span>
               </button>
             </li>
@@ -108,10 +116,10 @@ const MapSelection = ({ onSelect }: MapSelectionProps) => {
                   src={map.image}
                   alt=""
                   onError={showPlaceholder}
-                  className="h-14 w-11 shrink-0 rounded-md bg-arena object-cover opacity-60 grayscale"
+                  className="h-14 w-11 shrink-0 rounded-md bg-ink object-cover opacity-60 grayscale"
                 />
                 <span className="min-w-0 text-sm">
-                  <span className="block truncate font-medium">
+                  <span className="block truncate">
                     {localName(map, i18n.language)}
                   </span>
                   <span className="text-muted-foreground">

@@ -15,7 +15,7 @@ export const TooltipContent = ({
     <TooltipPrimitive.Content
       sideOffset={6}
       className={cn(
-        "z-50 rounded-md bg-foreground px-2.5 py-1 text-xs font-medium text-background animate-in fade-in-0 zoom-in-95",
+        "z-50 rounded-md bg-ink px-2.5 py-1.5 text-xs text-white animate-in fade-in-0 zoom-in-95",
         className,
       )}
       {...props}

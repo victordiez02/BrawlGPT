@@ -29,7 +29,7 @@ import DraftCompletionDialog from "./DraftCompletionDialog";
 import DraftTeam from "./DraftTeam";
 import ResetButton from "./ResetButton";
 import Suggestions from "./Suggestions";
-import { teamStyles } from "./teamStyles";
+import { teamStyles } from "./styles";
 
 interface DraftSimulatorProps {
   map: GameMap;
@@ -138,6 +138,10 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
     gridRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
+  /** Turnos que está eligiendo la IA. */
+  const thinkingTurns =
+    ai.state.status === "loading" ? PHASE_TURNS[ai.state.phase - 1] : [];
+
   /** Por qué no se puede pedir una recomendación. */
   const getHint = () => {
     const skipped = getSkippedTurns(picks);
@@ -162,7 +166,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
           aria-label={t("current_draft")}
           className="panel scroll-mt-20 overflow-hidden"
         >
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 p-3">
+          <div className="bar flex flex-wrap items-center gap-x-8 gap-y-3 p-3">
             <button
               type="button"
               onClick={onChangeMap}
@@ -172,20 +176,20 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
                 src={map.image}
                 alt=""
                 onError={showPlaceholder}
-                className="h-12 w-10 rounded-md bg-arena object-cover"
+                className="h-12 w-10 rounded-md bg-steel object-cover"
               />
               <span>
-                <span className="block font-display text-lg leading-tight">
+                <span className="game-text block text-xl">
                   {localName(map, i18n.language)}
                 </span>
-                <span className="text-sm text-highlight underline-offset-4 group-hover:underline">
+                <span className="text-sm text-primary underline-offset-4 group-hover:underline">
                   {t("change_map")}
                 </span>
               </span>
             </button>
 
             <div className="flex items-center gap-2.5">
-              <p className="text-sm text-muted-foreground">{t("first_pick")}</p>
+              <p className="text-sm text-white/75">{t("first_pick")}</p>
               <Segmented
                 label={t("first_pick")}
                 value={firstPick}
@@ -202,7 +206,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-white/75">
                 {t("bans")}{" "}
                 <span className="tabular-nums">
                   {bans.length}/{MAX_BANS}
@@ -216,7 +220,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
             </div>
 
             <div className="ml-auto flex items-center gap-3">
-              <p className="text-sm tabular-nums text-muted-foreground">
+              <p className="text-sm text-white/75">
                 {pickCount}/{picks.length} picks
               </p>
               <ResetButton onReset={resetDraft} onRemove={removePick} />
@@ -227,7 +231,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
             <img
               src={map.mode.banner}
               alt=""
-              className="absolute inset-0 -z-20 size-full scale-110 object-cover opacity-50"
+              className="absolute inset-0 -z-20 size-full scale-110 object-cover"
             />
             <div className="grid gap-5 md:grid-cols-2 md:gap-16">
               {TEAMS.map((team) => (
@@ -236,6 +240,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
                   team={team}
                   turns={getTeamTurns(team, firstPick)}
                   picks={picks}
+                  thinkingTurns={thinkingTurns}
                   onSelect={() => showGrid("pick")}
                   onRemove={removePick}
                   onMove={movePick}
@@ -244,7 +249,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
             </div>
             <span
               aria-hidden
-              className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 font-display text-3xl md:block"
+              className="game-text absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 text-5xl md:block"
             >
               VS
             </span>
@@ -252,11 +257,13 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
         </section>
 
         {/* En escritorio, el resto ocupa lo que queda de pantalla. */}
-        <div className="grid gap-4 lg:h-[max(28rem,calc(100dvh-25.5rem))] lg:grid-cols-[1fr_24rem]">
+        <div className="grid gap-4 lg:h-[max(28rem,calc(100dvh-26rem))] lg:grid-cols-[1fr_24rem]">
           <div className="min-h-0 min-w-0 lg:order-last lg:grid">
             <Suggestions
               state={ai.state}
               phase={phase}
+              map={map}
+              bans={bans}
               picks={picks}
               hint={getHint()}
               onRequest={() => ai.request(phase, map, picks, bans)}
@@ -268,6 +275,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
             mode={clickMode}
             onModeChange={setClickMode}
             bans={bans}
+            isScanning={thinkingTurns.length > 0}
             getTeam={getTeam}
             onPick={togglePick}
             onBan={toggleBan}

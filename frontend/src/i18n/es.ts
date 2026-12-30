@@ -2,7 +2,8 @@ import type { Translations } from "./en";
 
 export const es: Translations = {
   // Landing page
-  landing_title: "Gana la partida desde el draft",
+  landing_title_1: "Gana la partida",
+  landing_title_2: "desde el draft",
   landing_subtitle:
     "Añade el mapa, los baneos y los picks de cada equipo. La IA te dice qué brawler elegir y por qué.",
   landing_step_1_title: "Elige el mapa",
@@ -87,11 +88,16 @@ export const es: Translations = {
   recommend_phase_4: "Recomendar el último pick",
   ai_idle:
     "La IA mirará el mapa, los baneos y los picks que haya, y propondrá cinco opciones.",
-  analyzing: "Analizando el draft...",
+  think_map: "Estudiando {{map}}",
+  think_bans: "Baneos descartados: {{total}}",
+  think_rivals: "Buscando cómo frenar a {{names}}",
+  think_allies: "Buscando sinergia con {{names}}",
+  think_compare: "Comparando {{total}} brawlers",
+  think_write: "Eligiendo las cinco mejores",
   apply_hint: "Fase {{phase}}. Pulsa una opción para llevarla al draft.",
   recommendation_error:
     "No se ha podido generar la recomendación. Vuelve a intentarlo en unos segundos.",
-  ai_recommendations: "Recomendaciones de la IA",
+  ai_recommendations: "La IA recomienda",
   daily_limit_error:
     "Has gastado las recomendaciones de hoy. Mañana tendrás más.",
   win_rate: "victoria est.",

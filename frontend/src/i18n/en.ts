@@ -1,6 +1,7 @@
 export const en = {
   // Landing page
-  landing_title: "Win the match in the draft",
+  landing_title_1: "Win the match",
+  landing_title_2: "in the draft",
   landing_subtitle:
     "Add the map, the bans and each team's picks. The AI tells you which brawler to choose and why.",
   landing_step_1_title: "Pick your map",
@@ -84,7 +85,12 @@ export const en = {
   recommend_phase_4: "Recommend the last pick",
   ai_idle:
     "The AI will look at the map, the bans and the picks so far, and suggest five options.",
-  analyzing: "Analyzing the draft...",
+  think_map: "Studying {{map}}",
+  think_bans: "Bans ruled out: {{total}}",
+  think_rivals: "Looking for counters to {{names}}",
+  think_allies: "Matching with {{names}}",
+  think_compare: "Comparing {{total}} brawlers",
+  think_write: "Choosing the best five",
   apply_hint: "Phase {{phase}}. Click an option to add it to the draft.",
   recommendation_error:
     "The recommendation could not be generated. Try again in a few seconds.",

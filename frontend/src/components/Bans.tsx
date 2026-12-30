@@ -41,12 +41,12 @@ const Bans = ({ bans, onAdd, onRemove }: BansProps) => {
             onClick={onAdd}
             aria-label={t("add_ban")}
             title={t("add_ban")}
-            className="flex size-9 items-center justify-center rounded-md border border-dashed border-muted-foreground/60 text-muted-foreground transition hover:border-destructive hover:text-destructive"
+            className="flex size-9 items-center justify-center rounded-md border border-dashed border-white/50 text-white/80 transition hover:border-destructive hover:text-destructive"
           >
             <Plus className="size-4" />
           </button>
         ) : (
-          <span key={i} className="size-9 rounded-md bg-muted" />
+          <span key={i} className="size-9 rounded-md bg-steel" />
         ),
       )}
     </div>

@@ -8,18 +8,26 @@ interface DraftTeamProps {
   /** Turnos de este equipo. */
   turns: number[];
   picks: Picks;
+  /** Turnos que está eligiendo la IA. */
+  thinkingTurns: number[];
   onSelect: () => void;
   onRemove: (turn: number) => void;
   onMove: (from: number, to: number) => void;
 }
 
-const DraftTeam = ({ team, turns, picks, ...actions }: DraftTeamProps) => {
+const DraftTeam = ({
+  team,
+  turns,
+  picks,
+  thinkingTurns,
+  ...actions
+}: DraftTeamProps) => {
   const { t } = useTranslation();
   const name = t(`team_${team}`);
 
   return (
     <div role="group" aria-label={name}>
-      <h2 className={cn("mb-2.5 text-lg", team === "red" && "text-right")}>
+      <h2 className={cn("mb-3 text-xl", team === "red" && "text-right")}>
         {name}
       </h2>
       <ol className="grid grid-cols-3 gap-3 sm:gap-4">
@@ -29,6 +37,7 @@ const DraftTeam = ({ team, turns, picks, ...actions }: DraftTeamProps) => {
             turn={turn}
             team={team}
             brawler={picks[turn]}
+            isThinking={thinkingTurns.includes(turn)}
             isNext={turn === picks.indexOf(null)}
             {...actions}
           />

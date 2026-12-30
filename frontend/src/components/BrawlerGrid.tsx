@@ -2,19 +2,11 @@ import { type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Ban, MousePointerClick } from "lucide-react";
 import { Segmented } from "@/components/ui/segmented";
-import { Brawler, RARITIES, type Rarity, searchBrawlers } from "@/lib/brawlers";
+import { Brawler, RARITIES, searchBrawlers } from "@/lib/brawlers";
 import type { Team } from "@/lib/draft";
 import BrawlerCard from "./BrawlerCard";
 import SearchInput from "./SearchInput";
-
-const RARITY_COLOR: Record<Rarity, string> = {
-  Common: "bg-sky-300",
-  Rare: "bg-green-500",
-  "Super Rare": "bg-blue-500",
-  Epic: "bg-purple-500",
-  Mythic: "bg-red-500",
-  Legendary: "bg-yellow-400",
-};
+import { rarityColor } from "./styles";
 
 const SORT_ORDERS = ["rarity", "name_az", "name_za"] as const;
 type SortOrder = (typeof SORT_ORDERS)[number];
@@ -27,6 +19,8 @@ interface BrawlerGridProps {
   mode: ClickMode;
   onModeChange: (mode: ClickMode) => void;
   bans: Brawler[];
+  /** La IA está pensando: se ve cómo repasa los brawlers. */
+  isScanning: boolean;
   getTeam: (brawler: Brawler) => Team | undefined;
   onPick: (brawler: Brawler) => void;
   onBan: (brawler: Brawler) => void;
@@ -37,6 +31,7 @@ const BrawlerGrid = ({
   mode,
   onModeChange,
   bans,
+  isScanning,
   getTeam,
   onPick,
   onBan,
@@ -68,7 +63,7 @@ const BrawlerGrid = ({
       aria-label={t("brawlers")}
       className="brawler-grid panel flex min-h-0 scroll-mt-20 flex-col"
     >
-      <div className="flex flex-wrap items-center gap-3 border-b p-3">
+      <div className="bar flex flex-wrap items-center gap-3 p-3">
         <Segmented
           label={t("click_mode")}
           value={mode}
@@ -114,21 +109,23 @@ const BrawlerGrid = ({
         {groups.map(({ rarity, members }) => (
           <div key={rarity}>
             {rarity && (
-              <h3 className="mb-3 flex items-center gap-2">
+              <h3 className="mb-3 flex items-center gap-2 text-lg">
                 <span
-                  className={`size-2.5 -skew-x-6 rounded-sm ${RARITY_COLOR[rarity]}`}
+                  className={`h-5 w-3 -skew-x-6 rounded-sm border-2 ${rarityColor[rarity]}`}
                 />
                 {t(`rarity_${rarity}`)}
               </h3>
             )}
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-x-2.5 gap-y-3">
-              {members.map((brawler) => (
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2.5">
+              {members.map((brawler, i) => (
                 <BrawlerCard
                   key={brawler.name}
                   brawler={brawler}
                   banned={bans.includes(brawler)}
                   team={getTeam(brawler)}
                   banMode={mode === "ban"}
+                  // Desordenado, para que no parezca un barrido.
+                  scanDelay={isScanning ? -((i * 677) % 1600) : null}
                   onClick={() => (mode === "ban" ? onBan : onPick)(brawler)}
                   onBan={() => onBan(brawler)}
                 />

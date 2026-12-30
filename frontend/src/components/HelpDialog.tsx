@@ -22,7 +22,7 @@ const HelpDialog = () => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="ghost">
+        <Button>
           <CircleHelp />
           <span className="sr-only sm:not-sr-only">{t("help")}</span>
         </Button>
@@ -37,7 +37,7 @@ const HelpDialog = () => {
           <ol className="space-y-3">
             {STEPS.map((step, i) => (
               <li key={step} className="flex gap-3">
-                <span className="w-5 shrink-0 font-display text-lg leading-tight text-highlight">
+                <span className="w-5 shrink-0 text-lg leading-tight text-primary">
                   {i + 1}
                 </span>
                 <HelpItem name={`step_${step}`} />
@@ -90,7 +90,7 @@ const HelpItem = ({ name }: { name: string }) => {
   const { t } = useTranslation();
   return (
     <div>
-      <p className="font-semibold">{t(`help_${name}`)}</p>
+      <p className="">{t(`help_${name}`)}</p>
       <p className="text-muted-foreground">{t(`help_${name}_desc`)}</p>
     </div>
   );

@@ -16,23 +16,29 @@ const config: Config = {
           DEFAULT: color("muted"),
           foreground: color("muted-foreground"),
         },
-        border: color("border"),
-        primary: {
-          DEFAULT: color("primary"),
-          foreground: color("primary-foreground"),
-        },
-        highlight: color("highlight"),
+        ink: color("ink"),
+        steel: color("steel"),
+        primary: color("primary"),
+        ai: color("ai"),
         destructive: color("destructive"),
         team: { blue: color("team-blue"), red: color("team-red") },
-        arena: color("arena"),
       },
       fontFamily: {
-        sans: ['"Figtree Variable"', "system-ui", "sans-serif"],
-        display: ['"Lilita One"', "system-ui", "sans-serif"],
+        sans: ['"Lilita One"', "system-ui", "sans-serif"],
       },
-      boxShadow: {
-        panel:
-          "0 1px 0 hsl(0 0% 100% / var(--sheen)) inset, 0 20px 40px -24px hsl(var(--shadow) / 0.55)",
+      keyframes: {
+        // Tira de 9 retratos (el último repite el primero) que gira sin fin.
+        reel: { to: { transform: "translateY(-800%)" } },
+        breathe: { "50%": { transform: "scale(1.012, 0.985)" } },
+        consider: {
+          "0%, 18%, 100%": { opacity: "0" },
+          "6%": { opacity: "1" },
+        },
+      },
+      animation: {
+        reel: "reel 1.1s linear infinite",
+        breathe: "breathe 2.6s ease-in-out infinite",
+        consider: "consider 1.6s linear infinite",
       },
     },
   },

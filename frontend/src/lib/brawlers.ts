@@ -12,7 +12,10 @@ export interface Brawler {
   /** Lo identifica también en el backend (backend/data/meta). */
   name: string;
   rarity: Rarity;
+  /** Retrato. */
   image: string;
+  /** Cuerpo entero, con el fondo transparente. */
+  model: string;
 }
 
 // Número de cada brawler en el CDN de Brawlify: 5 → 16000005.png.
@@ -118,11 +121,14 @@ const ROSTER: Record<Rarity, Record<string, number>> = {
   },
 };
 
+const CDN = "https://cdn.brawlify.com/brawlers";
+
 export const brawlers: Brawler[] = RARITIES.flatMap((rarity) =>
   Object.entries(ROSTER[rarity]).map(([name, number]) => ({
     name,
     rarity,
-    image: `https://cdn.brawlify.com/brawlers/borderless/${16000000 + number}.png`,
+    image: `${CDN}/borderless/${16000000 + number}.png`,
+    model: `${CDN}/model/${16000000 + number}.png`,
   })),
 );
 

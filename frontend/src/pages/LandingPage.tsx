@@ -1,69 +1,95 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import PickTile from "@/components/PickTile";
 import { Button } from "@/components/ui/button";
 import { findBrawler } from "@/lib/brawlers";
-import { getTeamTurns, LAST_TURN, type Team } from "@/lib/draft";
 import { cn } from "@/lib/utils";
 
-/** Draft de ejemplo de la portada, en orden cronológico. */
-const DEMO_PICKS = ["Crow", "Frank", "Piper", "Gale", "Sandy", "Shelly"].map(
-  (name) => findBrawler(name)!,
-);
+/** Los brawlers de la portada: el del centro va delante y entra el último. */
+const LINEUP = [
+  { name: "Leon", delay: 0.15, className: "h-[78%] -mr-[9%]" },
+  { name: "Shelly", delay: 0.55, className: "z-10 h-full" },
+  { name: "El Primo", delay: 0.35, className: "h-[84%] -ml-[9%]" },
+];
 const STEPS = [1, 2, 3];
 
 const LandingPage = () => {
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col overflow-x-hidden">
       <Header />
-      <main>
-        <section className="arena">
-          <div className="mx-auto grid max-w-6xl items-center gap-8 px-6 py-8 lg:min-h-[calc(100dvh-13rem)] lg:grid-cols-[12rem_1fr_12rem] lg:gap-10 lg:py-10">
-            <DemoTeam team="blue" />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ type: "spring", bounce: 0.3, duration: 0.7 }}
-              className="flex flex-col items-center text-center"
+      <main className="flex flex-1 flex-col">
+        <section className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-x-6 px-5 pt-6 lg:grid-cols-[1fr_1.1fr]">
+          <div className="flex flex-col items-center text-center lg:pb-14">
+            <motion.img
+              src="/resources/Logo.webp"
+              alt="BrawlGPT"
+              initial={{ scale: 0.5, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: "spring", bounce: 0.5, duration: 0.7 }}
+              className="w-full max-w-xs sm:max-w-md lg:max-w-sm xl:max-w-md"
+            />
+            {/* Dos líneas en escalera e inclinadas, como los carteles del juego. */}
+            <h1 className="mt-5 -rotate-3 text-[clamp(2.1rem,9vw,4rem)] lg:text-[clamp(3rem,4.7vw,4.25rem)]">
+              <span className="block sm:-translate-x-8">
+                {t("landing_title_1")}
+              </span>
+              <span className="mt-1 block text-primary sm:translate-x-8">
+                {t("landing_title_2")}
+              </span>
+            </h1>
+            <p className="mt-6 max-w-md text-balance text-lg leading-snug">
+              {t("landing_subtitle")}
+            </p>
+            <Button
+              asChild
+              variant="primary"
+              size="xl"
+              className="mt-7 w-full sm:w-auto"
             >
-              <img
-                src="/resources/Logo.webp"
-                alt="BrawlGPT"
-                className="w-full max-w-[22rem] lg:max-w-md"
+              <Link to="/simulator">{t("cta_button")}</Link>
+            </Button>
+          </div>
+
+          <div className="relative mt-8 flex h-[21rem] items-end justify-center sm:h-[30rem] lg:h-[min(39rem,calc(100dvh-15rem))]">
+            {/* Foco detrás del equipo. */}
+            <span className="absolute inset-0 -z-10 bg-[radial-gradient(closest-side,hsl(0_0%_100%/0.4),transparent)]" />
+            {LINEUP.map(({ name, delay, className }) => (
+              <motion.img
+                key={name}
+                src={findBrawler(name)!.model}
+                alt={name}
+                initial={{ opacity: 0, y: 120 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  type: "spring",
+                  bounce: 0.4,
+                  duration: 0.8,
+                  delay,
+                }}
+                className={cn(
+                  "relative min-w-0 origin-bottom object-contain object-bottom drop-shadow-[0_6px_0_hsl(var(--ink)/0.45)]",
+                  className,
+                )}
               />
-              <h1 className="mt-6 max-w-xl text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
-                {t("landing_title")}
-              </h1>
-              <p className="mt-4 max-w-lg text-balance text-base text-white/85 sm:text-lg">
-                {t("landing_subtitle")}
-              </p>
-              <Button asChild variant="primary" size="lg" className="mt-7">
-                <Link to="/simulator">
-                  {t("cta_button")}
-                  <ArrowRight />
-                </Link>
-              </Button>
-            </motion.div>
-            <DemoTeam team="red" />
+            ))}
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-6 py-12">
-          <ol className="grid gap-8 sm:grid-cols-3 sm:gap-10">
+        {/* Banda inclinada sobre la que se apoyan los brawlers. */}
+        <section className="relative z-10 -mx-4 -mb-3 -mt-4 -rotate-1 border-y-[5px] bg-gradient-to-b from-[#ffd91f] to-[#ffae00] px-8 py-7">
+          <ol className="mx-auto grid max-w-7xl rotate-1 gap-6 sm:grid-cols-3 sm:gap-10">
             {STEPS.map((step) => (
-              <li key={step} className="flex gap-4">
-                <span className="font-display text-4xl leading-none text-highlight">
-                  {step}
-                </span>
+              <li key={step} className="flex items-start gap-4 text-ink">
+                <span className="game-text text-5xl">{step}</span>
                 <div>
-                  <h2 className="text-xl">{t(`landing_step_${step}_title`)}</h2>
-                  <p className="mt-1 text-muted-foreground">
+                  <h2 className="text-2xl">
+                    {t(`landing_step_${step}_title`)}
+                  </h2>
+                  <p className="mt-2 leading-snug">
                     {t(`landing_step_${step}_desc`)}
                   </p>
                 </div>
@@ -74,46 +100,6 @@ const LandingPage = () => {
       </main>
       <Footer />
     </div>
-  );
-};
-
-/** Los picks de un equipo, que entran en el orden real del draft. */
-const DemoTeam = ({ team }: { team: Team }) => {
-  const { t } = useTranslation();
-
-  return (
-    <ol className="grid grid-cols-3 gap-4 lg:grid-cols-1 lg:gap-5">
-      {getTeamTurns(team, "blue").map((turn) => (
-        <motion.li
-          key={turn}
-          initial={{ opacity: 0, x: team === "blue" ? -48 : 48 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{
-            type: "spring",
-            bounce: 0.3,
-            duration: 0.6,
-            delay: 0.4 + turn * 0.22,
-          }}
-          className="space-y-1.5 text-center"
-        >
-          <PickTile
-            brawler={DEMO_PICKS[turn]}
-            team={team}
-            className={cn(turn === LAST_TURN && "ring-4 ring-primary")}
-          />
-          <p
-            className={cn(
-              "text-xs font-medium",
-              turn === LAST_TURN ? "text-primary" : "text-white/75",
-            )}
-          >
-            {turn === LAST_TURN
-              ? t("ai_pick")
-              : t("pick_label", { number: turn + 1 })}
-          </p>
-        </motion.li>
-      ))}
-    </ol>
   );
 };
 

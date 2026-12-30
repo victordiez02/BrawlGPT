@@ -3,7 +3,7 @@ import type { Brawler } from "@/lib/brawlers";
 import type { Team } from "@/lib/draft";
 import { showPlaceholder } from "@/lib/images";
 import { cn } from "@/lib/utils";
-import { teamStyles } from "./teamStyles";
+import { rarityColor, teamStyles } from "./styles";
 
 interface BrawlerCardProps {
   brawler: Brawler;
@@ -12,6 +12,8 @@ interface BrawlerCardProps {
   banned: boolean;
   /** Al pulsarla se banea, en vez de elegirse. */
   banMode: boolean;
+  /** Momento en que la IA lo mira mientras piensa, o `null` si no lo hace. */
+  scanDelay: number | null;
   onClick: () => void;
   onBan: () => void;
 }
@@ -21,49 +23,61 @@ const BrawlerCard = ({
   team,
   banned,
   banMode,
+  scanDelay,
   onClick,
   onBan,
-}: BrawlerCardProps) => (
-  <button
-    type="button"
-    onClick={onClick}
-    onContextMenu={(event) => {
-      event.preventDefault();
-      onBan();
-    }}
-    aria-pressed={banned || team !== undefined}
-    className="group min-w-0 rounded-lg"
-  >
-    <span
+}: BrawlerCardProps) => {
+  const isTaken = banned || team !== undefined;
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        onBan();
+      }}
+      aria-pressed={isTaken}
       className={cn(
-        "relative block aspect-square overflow-hidden rounded-lg bg-muted ring-2 ring-transparent transition group-hover:-translate-y-0.5 group-active:translate-y-0",
-        banMode ? "group-hover:ring-destructive" : "group-hover:ring-primary",
-        team && teamStyles[team].ring,
-        banned && "ring-destructive",
+        "relative flex min-w-0 flex-col overflow-hidden rounded-md border-2 ring-white transition hover:z-10 hover:scale-110 hover:ring-2 active:scale-100",
+        rarityColor[brawler.rarity],
+        banMode && "ring-destructive",
+        team && `ring-[3px] ${teamStyles[team].ring}`,
       )}
     >
-      <img
-        src={brawler.image}
-        alt={brawler.name}
-        loading="lazy"
-        onError={showPlaceholder}
-        className={cn(
-          "size-full object-cover transition",
-          team && "opacity-40",
-          banned && "opacity-40 grayscale",
+      <span className="relative block aspect-square w-full">
+        <img
+          src={brawler.image}
+          alt={brawler.name}
+          loading="lazy"
+          onError={showPlaceholder}
+          className={cn(
+            "size-full object-cover",
+            isTaken && "brightness-[0.35]",
+            banned && "grayscale",
+          )}
+        />
+        {banned && (
+          <Ban
+            className="absolute inset-0 m-auto size-3/5 text-destructive"
+            strokeWidth={3}
+          />
         )}
-      />
-      {banned && (
-        <Ban className="absolute inset-0 m-auto size-3/5 text-destructive" />
-      )}
-    </span>
-    <span
-      aria-hidden
-      className="mt-1.5 block truncate text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground"
-    >
-      {brawler.name}
-    </span>
-  </button>
-);
+        {scanDelay !== null && !isTaken && (
+          <span
+            style={{ animationDelay: `${scanDelay}ms` }}
+            className="absolute inset-0 animate-consider bg-ai/60 opacity-0 shadow-[inset_0_0_0_3px_white]"
+          />
+        )}
+      </span>
+      <span
+        aria-hidden
+        className="game-text w-full truncate border-t-2 px-0.5 py-1 text-[0.7rem] tracking-normal"
+      >
+        {brawler.name}
+      </span>
+    </button>
+  );
+};
 
 export default BrawlerCard;

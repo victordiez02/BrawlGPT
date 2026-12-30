@@ -190,6 +190,23 @@ describe("DraftSimulator", () => {
     ).toEqual(["Bull", "Poco", "Rosa", "Brock", "Nita", "Shelly"]);
   });
 
+  it("shows what the AI is looking at while it thinks", async () => {
+    vi.mocked(fetch).mockReturnValue(new Promise(() => {}));
+    const view = setup();
+    await view.pick("Bull");
+
+    await view.generate();
+
+    expect(screen.getByText("Studying Double Swoosh")).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        "Looking for counters to Bull",
+        {},
+        { timeout: 3000 },
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("explains that the daily limit was reached", async () => {
     vi.mocked(fetch).mockResolvedValue(new Response("", { status: 429 }));
     const view = setup();
