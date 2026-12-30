@@ -37,15 +37,15 @@ const POSES = {
     eyes: { y: [0, 0, 4, 4, 0, 0], transition: loop(5) },
     frown: -45,
   },
-  /** Han elegido una de sus opciones: un saltito de alegría. */
+  /** Han elegido una de sus opciones: salta de alegría. */
   happy: {
     head: {
-      y: [0, -5, 0],
-      rotate: [0, -4, 3, 0],
-      transition: { duration: 0.6, ease: "easeInOut" },
+      y: [0, -12, 0, -7, 0],
+      rotate: [0, -10, 10, -4, 0],
+      transition: { duration: 1, ease: "easeInOut" },
     },
-    frown: -45,
-    jaw: { y: 3 },
+    frown: -50,
+    jaw: { y: 7 },
   },
   /** La han tocado: frunce el ceño, entorna los ojos y niega. */
   annoyed: {

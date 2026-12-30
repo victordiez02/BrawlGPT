@@ -1,8 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { motion } from "motion/react";
+import { useSmoothAnimation } from "@/hooks/useSmoothAnimation";
 import type { SkullMood } from "@/lib/skullPoses";
 import { cn } from "@/lib/utils";
 import Skull from "./Skull";
+
+/** El bote del medallón al celebrar. */
+const HOP = {
+  scale: [1, 1.2, 0.95, 1.08, 1],
+  transition: { duration: 0.7 },
+};
+const STILL = { scale: 1 };
 
 interface AiAvatarProps {
   mood: SkullMood;
@@ -23,11 +31,11 @@ const AiAvatar = ({
   className,
 }: AiAvatarProps) => {
   const { t } = useTranslation();
+  const hop = useSmoothAnimation(mood === "happy" ? HOP : STILL, beat);
 
   return (
     <motion.div
-      animate={{ scale: mood === "happy" ? [1, 1.06, 1] : 1 }}
-      transition={{ duration: 0.4 }}
+      animate={hop}
       className={cn("relative flex items-center justify-center", className)}
     >
       <span className="absolute inset-0 animate-halo rounded-full bg-ai blur-xl" />
@@ -53,6 +61,13 @@ const AiAvatar = ({
         )}
       />
       <span className="absolute inset-1.5 rounded-full border-[3px] bg-muted" />
+      {/* La onda de alegría, que se sale de la tarjeta. */}
+      {mood === "happy" && (
+        <span
+          key={beat}
+          className="pointer-events-none absolute inset-0 animate-ping rounded-full border-4 border-ai [animation-fill-mode:forwards] [animation-iteration-count:1]"
+        />
+      )}
       <Skull mood={mood} beat={beat} className="relative w-[78%]" />
       <button
         type="button"

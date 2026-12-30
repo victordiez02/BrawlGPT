@@ -59,13 +59,13 @@ const Suggestions = ({
     <section
       aria-label={t("ai_recommendations")}
       className={cn(
-        "panel flex min-h-0 flex-col transition-shadow duration-500",
+        "panel relative z-20 flex min-h-0 flex-col overflow-visible transition-shadow duration-500",
         isLoading &&
           "!shadow-[0_0_0_3px_hsl(var(--ai)),0_0_40px_hsl(var(--ai)/0.6)]",
       )}
     >
       {/* Por encima de la onda que lanza la calavera al pensar. */}
-      <div className="bar relative z-10 flex items-center justify-between gap-3 px-4 py-3">
+      <div className="bar relative z-10 flex items-center justify-between gap-3 rounded-t-[9px] px-4 py-3">
         <h2 className="text-lg">{t("ai_recommendations")}</h2>
         <ol className="flex gap-1">
           {PHASE_TURNS.map((turns, i) => (
@@ -97,6 +97,8 @@ const Suggestions = ({
           className={cn(
             "relative flex shrink-0 items-center gap-3 p-4",
             !isCompact && "flex-col",
+            // Celebrando, por encima de las opciones y del título.
+            mood === "happy" && "z-20",
           )}
         >
           <motion.div
@@ -170,7 +172,7 @@ const Suggestions = ({
           </AnimatePresence>
         </div>
 
-        <div className="min-h-0 px-4 pb-4 empty:hidden lg:overflow-y-auto">
+        <div className="min-h-0 rounded-b-[9px] px-4 pb-4 empty:hidden lg:overflow-y-auto">
           {isLoading && <AiThinking steps={steps} current={current} />}
           {state.status === "ready" && (
             // En móvil se pasan de lado, para no alejar la lista de brawlers.
