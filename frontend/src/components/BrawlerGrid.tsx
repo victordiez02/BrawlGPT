@@ -22,7 +22,8 @@ const APPEAR = {
   initial: { opacity: 0, scale: 0.5 },
   animate: { opacity: 1, scale: 1 },
   exit: { opacity: 0, scale: 0.5, transition: { duration: 0.15 } },
-  transition: { type: "spring" as const, bounce: 0.2, duration: 0.45 },
+  // Curvas fijas y cortas: con decenas a la vez, cuestan menos que un muelle.
+  transition: { duration: 0.25, ease: "easeOut" as const },
 };
 
 /** Lo que hace el clic en un brawler. */
