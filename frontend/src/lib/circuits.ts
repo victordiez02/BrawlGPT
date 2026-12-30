@@ -5,7 +5,9 @@
 
 export interface Trace {
   wire: string;
-  node: readonly [number, number];
+  node?: readonly [number, number];
+  /** Segundos de adelanto de su corriente, para que no vayan todas a una. */
+  delay?: number;
 }
 
 /** La frente de la calavera, en su viewBox de 100 × 100. */
@@ -26,3 +28,51 @@ export const LINE_LOGO_TRACES: Trace[] = [
   { wire: "M110 73V56L106 52V41", node: [106, 40] },
   { wire: "M350 27V44L354 48V61", node: [354, 62] },
 ];
+
+/*
+ * Los circuitos largos se dibujan a la medida del hueco que ocupan
+ * (components/CircuitField.tsx).
+ */
+
+/** La cabecera: una pista sale del logo y otra de los botones, y se cruzan. */
+export const headerTraces = (width: number, height: number): Trace[] => {
+  if (width < 160) return [];
+  const [high, low] = [height * 0.34, height * 0.66];
+  const step = low - high;
+  return [
+    {
+      wire: `M0 ${low}H${width * 0.2}l${step} ${-step}H${width * 0.58}`,
+      node: [width * 0.58, high],
+    },
+    {
+      wire: `M${width} ${high}H${width * 0.8}l${-step} ${step}H${width * 0.42}`,
+      node: [width * 0.42, low],
+      delay: 2.5,
+    },
+  ];
+};
+
+/**
+ * La raya que separa los equipos, de pie o tumbada (en móvil): la corriente va
+ * desde las puntas hacia el centro.
+ */
+export const dividerTraces = (width: number, height: number): Trace[] => {
+  const [x, y] = [width / 2, height / 2];
+  return width > height
+    ? [{ wire: `M0 ${y}H${x}` }, { wire: `M${width} ${y}H${x}` }]
+    : [{ wire: `M${x} 0V${y}` }, { wire: `M${x} ${height}V${y}` }];
+};
+
+/** Cables que enchufan la calavera a los dos lados de su panel. */
+export const plugTraces = (width: number, height: number): Trace[] => {
+  if (width < 240) return [];
+  const [x, y] = [width / 2, height / 2];
+  // Acaban por debajo del medallón, que los tapa.
+  const end = 30;
+  return [
+    { wire: `M0 ${y - 30}H${x - 96}l16 16H${x - end}` },
+    { wire: `M0 ${y + 30}H${x - 82}l16 -16H${x - end}`, delay: 2 },
+    { wire: `M${width} ${y - 30}H${x + 82}l-16 16H${x + end}`, delay: 3 },
+    { wire: `M${width} ${y + 30}H${x + 96}l-16 -16H${x + end}`, delay: 1 },
+  ];
+};

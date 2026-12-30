@@ -7,6 +7,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { headerTraces } from "@/lib/circuits";
+import CircuitField from "./CircuitField";
 import HelpDialog from "./HelpDialog";
 import { LineLogo } from "./Logo";
 
@@ -24,7 +26,13 @@ const Header = () => {
             <LineLogo className="h-9 sm:h-10" />
           </Link>
         )}
-        <span className="flex-1" />
+        {/* Sobre la barra negra, el cable va en gris. */}
+        <CircuitField
+          draw={headerTraces}
+          width={5}
+          isLong
+          className="mx-2 h-full w-0 min-w-0 flex-1 text-steel"
+        />
         <HelpDialog />
         <HeaderButton
           label={t("toggle_language")}

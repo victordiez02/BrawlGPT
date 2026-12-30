@@ -5,6 +5,8 @@ interface CircuitProps {
   traces: Trace[];
   /** Grosor del cable: la luz y los nodos van en proporción. */
   width?: number;
+  /** Cables largos: pulsos sueltos que viajan, en vez de un chorro. */
+  isLong?: boolean;
   /** La corriente va deprisa. */
   isBusy?: boolean;
   /** Se pone roja. */
@@ -20,6 +22,7 @@ interface CircuitProps {
 const Circuit = ({
   traces,
   width = 6,
+  isLong = false,
   isBusy = false,
   isAlert = false,
   className,
@@ -33,8 +36,8 @@ const Circuit = ({
   return (
     <g className={cn("text-ink", className)}>
       <g fill="none" strokeLinecap="butt" strokeLinejoin="round">
-        {traces.map(({ wire }) => (
-          <g key={wire}>
+        {traces.map(({ wire, delay = 0 }, i) => (
+          <g key={i}>
             <path
               d={wire}
               stroke="currentColor"
@@ -49,45 +52,56 @@ const Circuit = ({
             <path
               d={wire}
               pathLength={100}
-              strokeDasharray="22 28"
+              strokeDasharray={isLong ? "12 88" : "22 28"}
               strokeWidth={width * 0.4}
+              style={{ animationDelay: `-${delay}s` }}
               className={cn(
                 flow,
                 current,
-                "[animation-duration:6s]",
+                isLong ? "[animation-duration:5s]" : "[animation-duration:6s]",
                 isBusy && "opacity-0",
               )}
             />
             <path
               d={wire}
               pathLength={100}
-              strokeDasharray="30 20"
+              strokeDasharray={isLong ? "20 30" : "30 20"}
               strokeWidth={width * 0.5}
               className={cn(
                 flow,
                 current,
                 glow,
-                "[animation-duration:0.6s]",
+                isLong
+                  ? "[animation-duration:1.2s]"
+                  : "[animation-duration:0.6s]",
                 !isBusy && "opacity-0",
               )}
             />
           </g>
         ))}
       </g>
-      {traces.map(({ wire, node: [cx, cy] }) => (
-        <g key={wire}>
-          <circle cx={cx} cy={cy} r={width * 0.8} fill="currentColor" />
-          <circle
-            cx={cx}
-            cy={cy}
-            r={width * 0.38}
-            className={cn(
-              isAlert ? "fill-destructive" : "fill-ai",
-              isBusy && "animate-pulse",
-            )}
-          />
-        </g>
-      ))}
+      {traces.map(
+        ({ node }, i) =>
+          node && (
+            <g key={i}>
+              <circle
+                cx={node[0]}
+                cy={node[1]}
+                r={width * 0.8}
+                fill="currentColor"
+              />
+              <circle
+                cx={node[0]}
+                cy={node[1]}
+                r={width * 0.38}
+                className={cn(
+                  isAlert ? "fill-destructive" : "fill-ai",
+                  isBusy && "animate-pulse",
+                )}
+              />
+            </g>
+          ),
+      )}
     </g>
   );
 };

@@ -7,12 +7,14 @@ import type { SuggestionsState } from "@/hooks/useSuggestions";
 import { useThinkingSteps } from "@/hooks/useThinkingSteps";
 import type { Suggestion } from "@/lib/api";
 import type { Brawler } from "@/lib/brawlers";
+import { plugTraces } from "@/lib/circuits";
 import { PHASE_TURNS, type Picks } from "@/lib/draft";
 import { showPlaceholder } from "@/lib/images";
 import type { GameMap } from "@/lib/maps";
 import { cn } from "@/lib/utils";
 import AiAvatar from "./AiAvatar";
 import AiThinking from "./AiThinking";
+import CircuitField from "./CircuitField";
 
 interface SuggestionsProps {
   state: SuggestionsState;
@@ -102,24 +104,40 @@ const Suggestions = ({
             (mood === "happy" || mood === "angry") && "z-20",
           )}
         >
-          <motion.div
-            layout
-            transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
+          <div
             className={cn(
-              "shrink-0",
-              isCompact && "size-20",
-              !isCompact && !isLoading && "size-24 lg:size-32",
-              isLoading && "size-28 lg:size-36",
+              "relative flex justify-center",
+              !isCompact && "w-full",
             )}
           >
-            <AiAvatar
-              mood={mood}
-              isThinking={isLoading}
-              beat={reaction.beat}
-              onPoke={() => reaction.react("annoyed")}
-              className="size-full"
-            />
-          </motion.div>
+            {!isCompact && (
+              <CircuitField
+                draw={plugTraces}
+                isLong
+                isBusy={isLoading}
+                isAlert={mood === "angry"}
+                className="absolute -left-4 top-0 h-full w-[calc(100%+2rem)]"
+              />
+            )}
+            <motion.div
+              layout
+              transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
+              className={cn(
+                "relative shrink-0",
+                isCompact && "size-20",
+                !isCompact && !isLoading && "size-24 lg:size-32",
+                isLoading && "size-28 lg:size-36",
+              )}
+            >
+              <AiAvatar
+                mood={mood}
+                isThinking={isLoading}
+                beat={reaction.beat}
+                onPoke={() => reaction.react("annoyed")}
+                className="size-full"
+              />
+            </motion.div>
+          </div>
 
           {/* popLayout: lo que se va no estorba a la calavera mientras crece. */}
           <AnimatePresence initial={false} mode="popLayout">

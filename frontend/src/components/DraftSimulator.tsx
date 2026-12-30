@@ -23,10 +23,12 @@ import {
   type Team,
   TEAMS,
 } from "@/lib/draft";
+import { dividerTraces } from "@/lib/circuits";
 import { showPlaceholder } from "@/lib/images";
 import { type GameMap, localName } from "@/lib/maps";
 import Bans from "./Bans";
 import BrawlerGrid, { type ClickMode } from "./BrawlerGrid";
+import CircuitField from "./CircuitField";
 import DraftCompletionDialog from "./DraftCompletionDialog";
 import DraftTeam from "./DraftTeam";
 import ResetButton from "./ResetButton";
@@ -272,6 +274,15 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
               src={map.mode.banner}
               alt=""
               className="absolute inset-0 -z-20 size-full scale-110 object-cover"
+            />
+            {/* La corriente por la raya del medio: tumbada en móvil y, en
+                pantallas anchas, girada 6° como ella. */}
+            <CircuitField
+              draw={dividerTraces}
+              isLong
+              isBusy={thinkingTurns.length > 0}
+              isAlert={reaction.mood === "angry"}
+              className="absolute left-0 top-1/2 h-4 w-full -translate-y-1/2 md:-top-[3%] md:left-1/2 md:h-[106%] md:w-4 md:-translate-x-1/2 md:translate-y-0 md:rotate-6"
             />
             <div className="grid gap-5 md:grid-cols-2 md:gap-16">
               {TEAMS.map((team) => (
