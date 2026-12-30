@@ -76,3 +76,8 @@ export const plugTraces = (width: number, height: number): Trace[] => {
     { wire: `M${width} ${y + 30}H${x + 96}l-16 -16H${x + end}`, delay: 1 },
   ];
 };
+
+/** El cable que une los turnos del draft, de izquierda a derecha. */
+export const trackTraces = (width: number, height: number): Trace[] => [
+  { wire: `M0 ${height / 2}H${width}` },
+];

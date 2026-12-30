@@ -63,7 +63,7 @@ const BrawlerGrid = ({
       aria-label={t("brawlers")}
       className="brawler-grid panel flex min-h-0 scroll-mt-20 flex-col"
     >
-      <div className="bar flex flex-wrap items-center gap-3 p-3">
+      <div className="bar flex flex-wrap items-center gap-3 p-3 lg:py-2">
         <Segmented
           label={t("click_mode")}
           value={mode}
@@ -105,7 +105,7 @@ const BrawlerGrid = ({
         />
       </div>
 
-      <div className="min-h-0 space-y-6 p-4 lg:overflow-y-auto">
+      <div className="min-h-0 space-y-6 p-4 lg:overflow-y-auto lg:pt-3">
         {groups.map(({ rarity, members }) => (
           <div key={rarity}>
             {rarity && (

@@ -7,6 +7,10 @@ const config: Config = {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      screens: {
+        // Portátiles bajos: el draft se aprieta para que quepa entero.
+        short: { raw: "(min-width: 1024px) and (max-height: 760px)" },
+      },
       colors: {
         background: color("background"),
         foreground: color("foreground"),

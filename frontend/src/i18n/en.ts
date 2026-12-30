@@ -35,7 +35,6 @@ export const en = {
   side_blue: "Blue",
   side_red: "Red",
   add_ban: "Ban a brawler",
-  phase_label: "Phase {{number}}",
   change_map: "Change map",
   first_pick: "First pick",
   team_blue: "Blue Team",
@@ -53,8 +52,6 @@ export const en = {
   reset: "Reset",
   select: "Select",
   pick_label: "Pick {{number}}",
-  select_pick: "Add pick {{number}} to continue",
-  missing_picks: "Fill the skipped picks first: {{picks}}",
   max_bans_error: "You can't ban more than 6 brawlers",
   draft_reset: "Draft reset",
 
@@ -83,15 +80,12 @@ export const en = {
   recommend_phase_3: "Recommend picks 4 and 5",
   recommend_phase_4: "Recommend the last pick",
   poke_skull: "Poke the skull",
-  ai_idle:
-    "The AI will look at the map, the bans and the picks so far, and suggest five options.",
   think_map: "Studying {{map}}",
   think_bans: "Bans ruled out: {{total}}",
   think_rivals: "Looking for counters to {{names}}",
   think_allies: "Matching with {{names}}",
   think_compare: "Comparing {{total}} brawlers",
   think_write: "Choosing the best five",
-  apply_hint: "Phase {{phase}}. Click an option to add it to the draft.",
   recommendation_error:
     "The recommendation could not be generated. Try again in a few seconds.",
   ai_recommendations: "AI recommendations",
@@ -100,6 +94,31 @@ export const en = {
   win_rate: "est. win rate",
   recommendation_unavailable:
     "That recommendation is no longer valid: a brawler is banned or already picked",
+
+  // Turns
+  turn_order: "Turn order",
+  turn_label: "Turn {{number}}",
+  their_turn: "Picking now",
+  turn_of_blue: "Blue team's turn",
+  turn_of_red: "Red team's turn",
+  ready_one: "The AI can recommend pick {{pick}}, the purple slot.",
+  ready_two:
+    "The AI can recommend picks {{first}} and {{second}}, the purple slots. They come together because they are one turn.",
+  midway_title: "Turn half done",
+  midway_desc:
+    "The AI recommends whole turns, and picks {{first}} and {{second}} are one. Choose pick {{second}} yourself, or remove pick {{first}} to ask.",
+  remove_to_ask: "Remove pick {{number}}",
+  skipped_title: "Earlier picks missing",
+  skipped_desc:
+    "Turns go in order. To ask the AI, fill these picks: {{picks}}.",
+  complete_desc: "Nothing left to pick. Remove a pick to try something else.",
+  picks_one: "pick {{pick}}",
+  picks_two: "picks {{first}} and {{second}}",
+  options_for: "Options for {{picks}}",
+  thinking_about: "Thinking about {{picks}}",
+  apply_hint: "Hover to preview it in the draft, click to add it.",
+  ai_badge: "AI",
+  ai_slot: "The AI can recommend this pick",
 
   // Draft completion
   back_to_draft: "Back to the draft",
@@ -126,7 +145,7 @@ export const en = {
     "Select brawlers for both teams following the indicated draft order.",
   help_step_generate: "Ask for a recommendation",
   help_step_generate_desc:
-    "Press the golden button and the AI will analyze the current draft.",
+    "The purple slots are the ones the AI will recommend. Press the golden button as the turn starts.",
   help_controls: "Controls",
   help_control_left_click: "Click",
   help_control_left_click_desc:
@@ -140,11 +159,11 @@ export const en = {
   help_control_recommendations: "Recommendations",
   help_control_recommendations_desc:
     "Click one to add it to the draft. You can switch to another afterwards.",
-  help_phases: "Draft Phases",
-  help_phase_1: "Recommendation for the first pick",
-  help_phase_2: "Best combinations for picks 2 and 3",
-  help_phase_3: "Best combinations for picks 4 and 5",
-  help_phase_4: "Recommendation for the last pick",
+  help_phases: "Draft turns",
+  help_phase_1: "The starting team chooses pick 1",
+  help_phase_2: "The other team chooses picks 2 and 3",
+  help_phase_3: "The first team chooses picks 4 and 5",
+  help_phase_4: "The other team closes with pick 6",
   help_tips: "Good to know",
   help_tip_percentage:
     "The win rate is an estimate by the AI based on the draft, not a real statistic.",

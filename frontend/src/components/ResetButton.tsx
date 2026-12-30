@@ -28,13 +28,14 @@ const ResetButton = ({ onReset, onRemove }: ResetButtonProps) => {
     <Button
       ref={drop as unknown as RefCallback<HTMLButtonElement>}
       onClick={onReset}
+      title={t("reset")}
       className={cn(
         isDragging && "border-dashed border-destructive text-destructive",
         isOver && "scale-110 bg-destructive/15",
       )}
     >
       <Trash2 />
-      {t("reset")}
+      <span className="lg:sr-only 2xl:not-sr-only">{t("reset")}</span>
     </Button>
   );
 };

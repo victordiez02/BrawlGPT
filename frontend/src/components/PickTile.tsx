@@ -11,7 +11,12 @@ interface PickTileProps {
 
 /** Retrato inclinado de un brawler elegido, con el color de su equipo. */
 const PickTile = ({ brawler, team }: PickTileProps) => (
-  <div className={cn("tile aspect-[6/5]", teamStyles[team].slot)}>
+  <div
+    className={cn(
+      "tile aspect-[6/5] short:aspect-[3/2]",
+      teamStyles[team].slot,
+    )}
+  >
     <img
       src={brawler.image}
       alt={brawler.name}

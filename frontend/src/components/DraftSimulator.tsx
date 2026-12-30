@@ -11,9 +11,8 @@ import type { Suggestion } from "@/lib/api";
 import type { Brawler } from "@/lib/brawlers";
 import {
   EMPTY_PICKS,
-  getPhase,
-  getSkippedTurns,
   getTeamTurns,
+  getTurnStatus,
   ignoresSuggestions,
   LAST_TURN,
   MAX_BANS,
@@ -55,6 +54,8 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
   const [showCompletion, setShowCompletion] = useState(false);
   /** Turnos que acaba de rellenar la IA: entran con su propia animación. */
   const [aiTurns, setAiTurns] = useState<number[]>([]);
+  /** La opción de la IA que se está mirando. */
+  const [preview, setPreview] = useState<Brawler[] | null>(null);
   const ai = useSuggestions();
   const reaction = useReaction();
 
@@ -66,7 +67,7 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
     return () => clearTimeout(timer);
   }, [aiTurns]);
 
-  const phase = getPhase(picks);
+  const status = getTurnStatus(picks);
   const pickCount = picks.filter(Boolean).length;
 
   const getTeam = (brawler: Brawler) =>
@@ -183,156 +184,159 @@ const DraftSimulator = ({ map, onChangeMap }: DraftSimulatorProps) => {
   /** Turnos que está eligiendo la IA. */
   const thinkingTurns =
     ai.state.status === "loading" ? PHASE_TURNS[ai.state.phase - 1] : [];
-
-  /** Por qué no se puede pedir una recomendación. */
-  const getHint = () => {
-    const skipped = getSkippedTurns(picks);
-    if (skipped.length > 0) {
-      const missing = skipped.map((turn) => turn + 1).join(", ");
-      return t("missing_picks", { picks: missing });
-    }
-    return pickCount === picks.length
-      ? t("draft_completed")
-      : t("select_pick", { number: pickCount + 1 });
-  };
+  /** Turnos que se pintan de morado: los que la IA puede recomendar ahora. */
+  const targetTurns =
+    status.kind === "ready" ? PHASE_TURNS[status.phase - 1] : thinkingTurns;
+  const getPreview = (turn: number) =>
+    ai.state.status === "ready"
+      ? preview?.[PHASE_TURNS[ai.state.phase - 1].indexOf(turn)]
+      : undefined;
 
   return (
     <DndProvider backend={HTML5Backend}>
+      {/* En escritorio, la IA a la izquierda y el draft a la derecha, todo a la
+          vista. En móvil: draft, IA y brawlers, uno debajo de otro. */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="space-y-4"
+        className="grid gap-4 lg:h-full lg:min-h-[32rem] lg:grid-cols-[19rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] xl:grid-cols-[23rem_minmax(0,1fr)]"
       >
-        <section
-          ref={boardRef}
-          aria-label={t("current_draft")}
-          className="panel scroll-mt-20 overflow-hidden"
-        >
-          <div className="bar flex flex-wrap items-center gap-x-8 gap-y-3 p-3">
-            <button
-              type="button"
-              onClick={onChangeMap}
-              className="group flex items-center gap-3 rounded-lg text-left"
-            >
-              <img
-                src={map.image}
-                alt=""
-                onError={showPlaceholder}
-                className="h-12 w-10 rounded-md bg-steel object-cover"
-              />
-              <span>
-                <span className="game-text block text-xl">
-                  {localName(map, i18n.language)}
-                </span>
-                <span className="text-sm text-primary underline-offset-4 group-hover:underline">
-                  {t("change_map")}
-                </span>
-              </span>
-            </button>
-
-            <div className="flex items-center gap-2.5">
-              <p className="text-sm text-white/75">{t("first_pick")}</p>
-              <Segmented
-                label={t("first_pick")}
-                value={firstPick}
-                onChange={setFirstPick}
-                options={TEAMS.map((team) => ({
-                  value: team,
-                  label: t(`side_${team}`),
-                  active: {
-                    pill: teamStyles[team].background,
-                    text: "text-white",
-                  },
-                }))}
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <p className="text-sm text-white/75">
-                {t("bans")}{" "}
-                <span className="tabular-nums">
-                  {bans.length}/{MAX_BANS}
-                </span>
-              </p>
-              <Bans
-                bans={bans}
-                onAdd={() => showGrid("ban")}
-                onRemove={removeBan}
-              />
-            </div>
-
-            <div className="ml-auto flex items-center gap-3">
-              <p className="text-sm text-white/75">
-                {pickCount}/{picks.length} picks
-              </p>
-              <ResetButton onReset={resetDraft} onRemove={removePick} />
-            </div>
-          </div>
-
-          <div className="arena p-4 sm:px-6">
-            <img
-              src={map.mode.banner}
-              alt=""
-              className="absolute inset-0 -z-20 size-full scale-110 object-cover"
-            />
-            {/* La corriente por la raya del medio: tumbada en móvil y, en
-                pantallas anchas, girada 6° como ella. */}
-            <CircuitField
-              draw={dividerTraces}
-              isLong
-              isBusy={thinkingTurns.length > 0}
-              isAlert={reaction.mood === "angry"}
-              className="absolute left-0 top-1/2 h-4 w-full -translate-y-1/2 md:-top-[3%] md:left-1/2 md:h-[106%] md:w-4 md:-translate-x-1/2 md:translate-y-0 md:rotate-6"
-            />
-            <div className="grid gap-5 md:grid-cols-2 md:gap-16">
-              {TEAMS.map((team) => (
-                <DraftTeam
-                  key={team}
-                  team={team}
-                  turns={getTeamTurns(team, firstPick)}
-                  picks={picks}
-                  thinkingTurns={thinkingTurns}
-                  aiTurns={aiTurns}
-                  onSelect={() => showGrid("pick")}
-                  onRemove={removePick}
-                  onMove={movePick}
-                />
-              ))}
-            </div>
-            <span
-              aria-hidden
-              className="game-text absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 text-5xl md:block"
-            >
-              VS
-            </span>
-          </div>
-        </section>
-
-        {/* En escritorio, el resto ocupa lo que queda de pantalla. */}
-        <div className="grid gap-4 lg:h-[max(28rem,calc(100dvh-26rem))] lg:grid-cols-[1fr_24rem]">
-          <div className="min-h-0 min-w-0 lg:order-last lg:grid">
-            <Suggestions
-              state={ai.state}
-              phase={phase}
-              map={map}
-              bans={bans}
-              picks={picks}
-              hint={getHint()}
-              onRequest={() => ai.request(phase, map, picks, bans)}
-              onApply={applySuggestion}
-              reaction={reaction}
-            />
-          </div>
-          <BrawlerGrid
-            ref={gridRef}
-            mode={clickMode}
-            onModeChange={setClickMode}
+        <div className="order-2 min-h-0 min-w-0 lg:order-none">
+          <Suggestions
+            state={ai.state}
+            status={status}
+            map={map}
             bans={bans}
-            isScanning={thinkingTurns.length > 0}
-            getTeam={getTeam}
-            onPick={togglePick}
-            onBan={toggleBan}
+            picks={picks}
+            firstPick={firstPick}
+            onRequest={() => ai.request(status.phase, map, picks, bans)}
+            onRemove={removePick}
+            onPreview={setPreview}
+            onApply={applySuggestion}
+            reaction={reaction}
           />
+        </div>
+
+        <div className="contents lg:flex lg:min-h-0 lg:flex-col lg:gap-4">
+          <section
+            ref={boardRef}
+            aria-label={t("current_draft")}
+            className="panel order-1 shrink-0"
+          >
+            <div className="bar flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2">
+              <button
+                type="button"
+                onClick={onChangeMap}
+                className="group flex items-center gap-3 rounded-lg text-left"
+              >
+                <img
+                  src={map.image}
+                  alt=""
+                  onError={showPlaceholder}
+                  className="h-12 w-10 rounded-md bg-steel object-cover"
+                />
+                <span>
+                  <span className="game-text block text-xl">
+                    {localName(map, i18n.language)}
+                  </span>
+                  <span className="text-sm text-primary underline-offset-4 group-hover:underline">
+                    {t("change_map")}
+                  </span>
+                </span>
+              </button>
+
+              <div className="flex items-center gap-2.5">
+                <p className="text-sm text-white/75">{t("first_pick")}</p>
+                <Segmented
+                  label={t("first_pick")}
+                  value={firstPick}
+                  onChange={setFirstPick}
+                  options={TEAMS.map((team) => ({
+                    value: team,
+                    label: t(`side_${team}`),
+                    active: {
+                      pill: teamStyles[team].background,
+                      text: "text-white",
+                    },
+                  }))}
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <p className="text-sm text-white/75">
+                  {t("bans")}{" "}
+                  <span className="tabular-nums">
+                    {bans.length}/{MAX_BANS}
+                  </span>
+                </p>
+                <Bans
+                  bans={bans}
+                  onAdd={() => showGrid("ban")}
+                  onRemove={removeBan}
+                />
+              </div>
+
+              <div className="ml-auto flex items-center gap-3">
+                <p className="text-sm text-white/75 lg:hidden 2xl:block">
+                  {pickCount}/{picks.length} picks
+                </p>
+                <ResetButton onReset={resetDraft} onRemove={removePick} />
+              </div>
+            </div>
+
+            <div className="arena px-4 pb-2 pt-3 sm:px-5">
+              <img
+                src={map.mode.banner}
+                alt=""
+                className="absolute inset-0 -z-20 size-full scale-110 object-cover"
+              />
+              {/* La corriente por la raya del medio: tumbada en móvil y, en
+                  pantallas anchas, girada 6° como ella. */}
+              <CircuitField
+                draw={dividerTraces}
+                isLong
+                isBusy={thinkingTurns.length > 0}
+                isAlert={reaction.mood === "angry"}
+                className="absolute left-0 top-1/2 h-4 w-full -translate-y-1/2 md:-top-[3%] md:left-1/2 md:h-[106%] md:w-4 md:-translate-x-1/2 md:translate-y-0 md:rotate-6"
+              />
+              <div className="grid gap-5 md:grid-cols-2 md:gap-16">
+                {TEAMS.map((team) => (
+                  <DraftTeam
+                    key={team}
+                    team={team}
+                    turns={getTeamTurns(team, firstPick)}
+                    picks={picks}
+                    targetTurns={targetTurns}
+                    getPreview={getPreview}
+                    thinkingTurns={thinkingTurns}
+                    aiTurns={aiTurns}
+                    onSelect={() => showGrid("pick")}
+                    onRemove={removePick}
+                    onMove={movePick}
+                  />
+                ))}
+              </div>
+              <span
+                aria-hidden
+                className="game-text absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 text-5xl md:block"
+              >
+                VS
+              </span>
+            </div>
+          </section>
+
+          <div className="order-3 min-h-0 min-w-0 lg:grid lg:flex-1">
+            <BrawlerGrid
+              ref={gridRef}
+              mode={clickMode}
+              onModeChange={setClickMode}
+              bans={bans}
+              isScanning={thinkingTurns.length > 0}
+              getTeam={getTeam}
+              onPick={togglePick}
+              onBan={toggleBan}
+            />
+          </div>
         </div>
 
         <DraftCompletionDialog

@@ -9,7 +9,7 @@ const SimulatorPage = () => {
 
   return (
     <Layout view={map?.name ?? "maps"}>
-      <div className="mx-auto w-full max-w-7xl px-4 py-4">
+      <div className="mx-auto h-full w-full max-w-7xl px-4 py-4">
         {map ? (
           <DraftSimulator map={map} onChangeMap={() => setMap(null)} />
         ) : (

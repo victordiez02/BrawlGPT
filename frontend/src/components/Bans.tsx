@@ -14,7 +14,7 @@ const Bans = ({ bans, onAdd, onRemove }: BansProps) => {
   const { t } = useTranslation();
 
   return (
-    <div className="flex gap-1.5">
+    <div className="flex gap-1">
       {bans.map((brawler) => (
         <button
           key={brawler.name}
@@ -22,7 +22,7 @@ const Bans = ({ bans, onAdd, onRemove }: BansProps) => {
           onClick={() => onRemove(brawler)}
           aria-label={t("remove_ban", { name: brawler.name })}
           title={t("remove_ban", { name: brawler.name })}
-          className="group relative size-9 overflow-hidden rounded-md border-2 border-destructive animate-in zoom-in-75"
+          className="group relative size-8 overflow-hidden rounded-md border-2 border-destructive animate-in zoom-in-75"
         >
           <img
             src={brawler.image}
@@ -41,12 +41,12 @@ const Bans = ({ bans, onAdd, onRemove }: BansProps) => {
             onClick={onAdd}
             aria-label={t("add_ban")}
             title={t("add_ban")}
-            className="flex size-9 items-center justify-center rounded-md border border-dashed border-white/50 text-white/80 transition hover:border-destructive hover:text-destructive"
+            className="flex size-8 items-center justify-center rounded-md border border-dashed border-white/50 text-white/80 transition hover:border-destructive hover:text-destructive"
           >
             <Plus className="size-4" />
           </button>
         ) : (
-          <span key={i} className="size-9 rounded-md bg-steel" />
+          <span key={i} className="size-8 rounded-md bg-steel" />
         ),
       )}
     </div>

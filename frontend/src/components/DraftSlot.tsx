@@ -5,6 +5,7 @@ import { Plus, Sparkle, Sparkles, X } from "lucide-react";
 import { motion } from "motion/react";
 import { type Brawler, brawlers } from "@/lib/brawlers";
 import { LAST_TURN, type Team } from "@/lib/draft";
+import { showPlaceholder } from "@/lib/images";
 import { cn } from "@/lib/utils";
 import PickTile from "./PickTile";
 import { teamStyles } from "./styles";
@@ -20,6 +21,10 @@ interface DraftSlotProps {
   brawler: Brawler | null;
   /** Es el siguiente pick que toca. */
   isNext: boolean;
+  /** La IA lo puede recomendar ahora: se pinta de morado. */
+  isTarget: boolean;
+  /** Lo que habría aquí con la opción de la IA que se está mirando. */
+  preview?: Brawler;
   /** La IA está eligiendo este pick. */
   isThinking: boolean;
   /** Lo acaba de poner la IA. */
@@ -34,6 +39,8 @@ const DraftSlot = ({
   team,
   brawler,
   isNext,
+  isTarget,
+  preview,
   isThinking,
   isFromAi,
   onSelect,
@@ -57,10 +64,10 @@ const DraftSlot = ({
   });
 
   return (
-    <li className="min-w-0 space-y-1.5 text-center">
+    <li className="min-w-0 space-y-1 text-center">
       <div
         ref={drop as unknown as RefCallback<HTMLDivElement>}
-        className={cn("transition-transform", isOver && "scale-105")}
+        className={cn("relative transition-transform", isOver && "scale-105")}
       >
         {brawler ? (
           <motion.div
@@ -98,24 +105,30 @@ const DraftSlot = ({
             onClick={onSelect}
             disabled={isLast}
             className={cn(
-              "tile flex aspect-[6/5] w-full items-center justify-center transition",
+              "tile flex aspect-[6/5] w-full items-center justify-center transition short:aspect-[3/2]",
               teamStyles[team].slot,
               !isLast && "hover:brightness-125",
               isNext && "border-primary",
-              isThinking && "border-ai shadow-[0_0_24px_hsl(var(--ai))]",
+              isTarget &&
+                "!border-ai !bg-[hsl(var(--glow)/0.8)] !shadow-[0_0_0_3px_hsl(var(--ink)),0_0_22px_3px_hsl(var(--ai)/0.85)]",
             )}
           >
             {isThinking && <Reel turn={turn} />}
             {isNext && !isThinking && (
-              <span className="absolute -inset-x-3 inset-y-0 animate-pulse bg-primary/20" />
+              <span
+                className={cn(
+                  "absolute -inset-x-3 inset-y-0 animate-pulse",
+                  isTarget ? "bg-ai/25" : "bg-primary/20",
+                )}
+              />
             )}
             <span
               className={cn(
-                "game-text relative flex flex-col items-center gap-1.5 text-sm sm:text-base",
+                "game-text relative flex flex-col items-center gap-1.5 text-sm sm:text-base lg:text-xs xl:text-base",
                 isThinking && "hidden",
               )}
             >
-              {isLast ? (
+              {isLast || (isTarget && !isNext) ? (
                 <Sparkles className="size-5" />
               ) : (
                 <Plus className={cn("size-5", !isNext && "opacity-40")} />
@@ -123,6 +136,29 @@ const DraftSlot = ({
               {isLast ? t("ai_pick") : isNext && t("select")}
             </span>
           </button>
+        )}
+        {isTarget && (
+          <span
+            title={t("ai_slot")}
+            className="pointer-events-none absolute -left-1.5 -top-2.5 z-10 flex items-center gap-1 rounded-md border-2 bg-ai px-1.5 py-0.5 text-xs text-ink"
+          >
+            <Sparkles className="size-3" />
+            {t("ai_badge")}
+          </span>
+        )}
+        {preview && preview !== brawler && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 animate-in fade-in-0"
+          >
+            <span className="tile absolute inset-0 !border-ai !shadow-[0_0_22px_3px_hsl(var(--ai))]">
+              <img src={preview.image} alt="" onError={showPlaceholder} />
+              <span className="absolute -inset-x-2 inset-y-0 bg-[hsl(var(--glow)/0.35)]" />
+              <span className="game-text absolute -inset-x-2 bottom-0 truncate px-4 py-1.5 text-sm sm:text-lg">
+                {preview.name}
+              </span>
+            </span>
+          </span>
         )}
       </div>
       <p className="text-sm text-white">

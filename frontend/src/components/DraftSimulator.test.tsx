@@ -63,7 +63,7 @@ describe("DraftSimulator", () => {
 
     expect(view.team("Red Team")).toEqual(["Shelly"]);
     expect(view.team("Blue Team")).toEqual(["Colt"]);
-    expect(screen.getByText("Add pick 3 to continue")).toBeInTheDocument();
+    expect(screen.getByText("Turn half done")).toBeInTheDocument();
   });
 
   it("removes a pick with a second click and says which one is missing", async () => {
@@ -73,7 +73,9 @@ describe("DraftSimulator", () => {
 
     expect(screen.getByText("1/6 picks")).toBeInTheDocument();
     expect(
-      screen.getByText("Fill the skipped picks first: 1"),
+      screen.getByText(
+        "Turns go in order. To ask the AI, fill these picks: 1.",
+      ),
     ).toBeInTheDocument();
   });
 
@@ -258,6 +260,55 @@ describe("DraftSimulator", () => {
     await view.generate();
 
     expect(await screen.findByText(/Come back tomorrow/)).toBeInTheDocument();
+  });
+
+  it("says whose turn it is and which picks the AI can recommend", async () => {
+    const view = setup();
+    expect(screen.getByText("Blue team's turn")).toBeInTheDocument();
+    expect(screen.getAllByTitle("The AI can recommend this pick")).toHaveLength(
+      1,
+    );
+
+    await view.pick("Shelly");
+
+    // Los dos picks del equipo rojo van juntos.
+    expect(screen.getByText("Red team's turn")).toBeInTheDocument();
+    expect(screen.getAllByTitle("The AI can recommend this pick")).toHaveLength(
+      2,
+    );
+  });
+
+  it("explains why it cannot be asked mid-turn and offers to go back", async () => {
+    const view = setup();
+    await view.pick("Shelly", "Colt");
+
+    expect(screen.getByText("Turn half done")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Recommend/ })).toBeDisabled();
+    expect(
+      screen.queryByTitle("The AI can recommend this pick"),
+    ).not.toBeInTheDocument();
+
+    await view.user.click(
+      screen.getByRole("button", { name: "Remove pick 2" }),
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Recommend picks 2 and 3" }),
+    ).toBeEnabled();
+  });
+
+  it("previews a recommendation in the slot it would fill", async () => {
+    const view = setup();
+    await view.generate();
+    const card = (await screen.findByText("Why Shelly")).closest("button")!;
+    const slots = screen.getByRole("group", { name: "Blue Team" });
+
+    await view.user.hover(card);
+    expect(within(slots).getByText("Shelly")).toBeInTheDocument();
+    expect(screen.getByText("0/6 picks")).toBeInTheDocument();
+
+    await view.user.unhover(card);
+    expect(within(slots).queryByText("Shelly")).not.toBeInTheDocument();
   });
 
   it("shows the draft in Spanish", async () => {

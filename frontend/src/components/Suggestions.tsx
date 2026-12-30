@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Check, Sparkles, TriangleAlert } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { useReaction } from "@/hooks/useReaction";
 import type { SuggestionsState } from "@/hooks/useSuggestions";
@@ -8,45 +8,56 @@ import { useThinkingSteps } from "@/hooks/useThinkingSteps";
 import type { Suggestion } from "@/lib/api";
 import type { Brawler } from "@/lib/brawlers";
 import { plugTraces } from "@/lib/circuits";
-import { PHASE_TURNS, type Picks } from "@/lib/draft";
+import {
+  PHASE_TURNS,
+  type Picks,
+  type Team,
+  type TurnStatus,
+} from "@/lib/draft";
 import { showPlaceholder } from "@/lib/images";
 import type { GameMap } from "@/lib/maps";
 import { cn } from "@/lib/utils";
 import AiAvatar from "./AiAvatar";
 import AiThinking from "./AiThinking";
 import CircuitField from "./CircuitField";
+import TurnMessage from "./TurnMessage";
+import TurnTrack from "./TurnTrack";
 
 interface SuggestionsProps {
   state: SuggestionsState;
-  /** Fase que se puede pedir ahora, o 0 si ninguna. */
-  phase: number;
+  status: TurnStatus;
   map: GameMap;
   picks: Picks;
   bans: Brawler[];
-  /** Por qué no se puede pedir una recomendación. */
-  hint: string;
+  firstPick: Team;
   onRequest: () => void;
+  onRemove: (turn: number) => void;
+  /** La opción que se está mirando, para enseñarla en el draft. */
+  onPreview: (brawlers: Brawler[] | null) => void;
   /** La reacción de la calavera, que también provoca lo que pasa en el draft. */
   reaction: ReturnType<typeof useReaction>;
   /** Devuelve si ha cambiado algún pick del draft. */
   onApply: (suggestion: Suggestion) => boolean;
 }
 
-/** Panel de la IA: el botón para pedir recomendaciones y su resultado. */
+/** La columna de la IA: cuándo se le puede preguntar y lo que recomienda. */
 const Suggestions = ({
   state,
-  phase,
+  status,
   map,
   picks,
   bans,
-  hint,
+  firstPick,
   onRequest,
+  onRemove,
+  onPreview,
   reaction,
   onApply,
 }: SuggestionsProps) => {
   const { t } = useTranslation();
   const { steps, current } = useThinkingSteps(state, map, picks, bans);
   const isLoading = state.status === "loading";
+  const isAskable = status.kind === "ready";
   const apply = (suggestion: Suggestion) => {
     if (onApply(suggestion)) reaction.react("happy");
   };
@@ -57,49 +68,57 @@ const Suggestions = ({
     state.status === "loading"
       ? steps[current].mood
       : (reaction.mood ?? calm[state.status]);
+  /** Los picks de un turno, escritos: "el pick 1" o "los picks 2 y 3". */
+  const turnPicks = (phase: number) => {
+    const [first, second] = PHASE_TURNS[phase - 1].map((turn) => turn + 1);
+    return second
+      ? t("picks_two", { first, second })
+      : t("picks_one", { pick: first });
+  };
+
+  const button = (
+    <Button
+      onClick={onRequest}
+      disabled={!isAskable}
+      variant="primary"
+      size="lg"
+      className={cn(
+        "w-full whitespace-nowrap px-2 text-base sm:text-lg [&_svg]:size-5",
+        isCompact && "h-11 text-sm sm:text-sm [&_svg]:size-4",
+      )}
+    >
+      <Sparkles />
+      {t(isAskable ? `recommend_phase_${status.phase}` : "recommend")}
+    </Button>
+  );
 
   return (
     <section
       aria-label={t("ai_recommendations")}
       className={cn(
-        "panel relative z-20 flex min-h-0 flex-col overflow-visible transition-shadow duration-500",
-        isLoading &&
-          "!shadow-[0_0_0_3px_hsl(var(--ai)),0_0_40px_hsl(var(--ai)/0.6)]",
+        "panel relative z-20 flex min-h-0 flex-col !overflow-visible !border-ai/70 transition-shadow duration-500 lg:h-full",
+        isLoading
+          ? "!shadow-[0_0_0_3px_hsl(var(--ai)),0_0_40px_hsl(var(--ai)/0.6)]"
+          : "!shadow-[0_0_28px_hsl(var(--ai)/0.3),0_5px_0_hsl(var(--ink)/0.55)]",
       )}
     >
       {/* Por encima de la onda que lanza la calavera al pensar. */}
-      <div className="bar relative z-10 flex items-center justify-between gap-3 rounded-t-[9px] px-4 py-3">
-        <h2 className="text-lg">{t("ai_recommendations")}</h2>
-        <ol className="flex gap-1">
-          {PHASE_TURNS.map((turns, i) => (
-            <li
-              key={i}
-              title={t("phase_label", { number: i + 1 })}
-              aria-current={phase === i + 1 ? "step" : undefined}
-              className={cn(
-                "h-3 w-6 -skew-x-12 rounded-sm bg-steel transition-colors",
-                turns.every((turn) => picks[turn]) && "bg-[#4bd12c]",
-                phase === i + 1 && "bg-primary",
-              )}
-            >
-              <span className="sr-only">
-                {t("phase_label", { number: i + 1 })}
-              </span>
-            </li>
-          ))}
-        </ol>
+      <div className="bar relative z-10 rounded-t-[9px] px-4 py-3">
+        <h2 className="text-center text-xl">{t("ai_recommendations")}</h2>
       </div>
 
       <div
         aria-live="polite"
         aria-busy={isLoading}
-        className="flex min-h-0 flex-col"
+        className="flex min-h-0 flex-1 flex-col"
       >
         {/* La calavera es siempre la misma: cambia de tamaño y de sitio. */}
         <div
           className={cn(
-            "relative flex shrink-0 items-center gap-3 p-4",
-            !isCompact && "flex-col",
+            "relative flex items-center gap-3 px-4 py-3",
+            isCompact
+              ? "shrink-0"
+              : "min-h-32 flex-col justify-center lg:flex-1",
             // La onda pasa por encima de las opciones y del título.
             (mood === "happy" || mood === "angry") && "z-20",
           )}
@@ -124,9 +143,9 @@ const Suggestions = ({
               transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
               className={cn(
                 "relative shrink-0",
-                isCompact && "size-20",
-                !isCompact && !isLoading && "size-24 lg:size-32",
-                isLoading && "size-28 lg:size-36",
+                isCompact
+                  ? "size-20"
+                  : "size-28 lg:size-[clamp(7rem,23dvh,13rem)]",
               )}
             >
               <AiAvatar
@@ -138,88 +157,90 @@ const Suggestions = ({
               />
             </motion.div>
           </div>
-
-          {/* popLayout: lo que se va no estorba a la calavera mientras crece. */}
-          <AnimatePresence initial={false} mode="popLayout">
-            {!isLoading && (
-              <motion.div
-                key="controls"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                className={cn(
-                  "flex flex-col items-center gap-3",
-                  isCompact ? "min-w-0 flex-1 gap-2" : "w-full",
-                )}
-              >
-                {state.status === "idle" && (
-                  <p className="max-w-xs text-balance text-center text-sm text-muted-foreground">
-                    {t("ai_idle")}
-                  </p>
-                )}
-                {state.status === "error" && (
-                  <p className="flex gap-2.5 rounded-md bg-muted p-3 text-sm">
-                    <TriangleAlert className="size-5 shrink-0 text-destructive" />
-                    {state.message.includes("429")
-                      ? t("daily_limit_error")
-                      : t("recommendation_error")}
-                  </p>
-                )}
-                <Button
-                  onClick={onRequest}
-                  disabled={phase === 0}
-                  variant="primary"
-                  size="lg"
-                  className={cn(
-                    "w-full",
-                    isCompact &&
-                      "h-11 px-2 text-sm sm:text-base [&_svg]:size-5",
-                  )}
-                >
-                  <Sparkles />
-                  {t(phase ? `recommend_phase_${phase}` : "recommend")}
-                </Button>
-                {state.status === "ready" ? (
-                  <p className="text-center text-xs text-muted-foreground">
-                    {phase ? t("apply_hint", { phase: state.phase }) : hint}
-                  </p>
-                ) : (
-                  phase === 0 && <p className="text-center text-sm">{hint}</p>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {isCompact && <div className="min-w-0 flex-1">{button}</div>}
         </div>
 
-        <div className="min-h-0 rounded-b-[9px] px-4 pb-4 empty:hidden lg:overflow-y-auto">
-          {isLoading && <AiThinking steps={steps} current={current} />}
+        <div
+          className={cn(
+            "flex flex-col rounded-b-[9px]",
+            isCompact ? "min-h-0 flex-1 lg:overflow-y-auto" : "shrink-0",
+          )}
+        >
+          <div className="shrink-0 space-y-3 px-4 pb-4 pt-1">
+            <TurnTrack
+              picks={picks}
+              firstPick={firstPick}
+              current={status.phase}
+              isAskable={isAskable}
+              isThinking={isLoading}
+            />
+            {state.status === "error" && (
+              <p className="flex gap-2.5 rounded-md bg-muted p-3 text-sm">
+                <TriangleAlert className="size-5 shrink-0 text-destructive" />
+                {state.message.includes("429")
+                  ? t("daily_limit_error")
+                  : t("recommendation_error")}
+              </p>
+            )}
+            {/* Con las opciones delante, solo hace falta explicar un bloqueo. */}
+            {!isLoading && !(isCompact && isAskable) && (
+              <TurnMessage
+                status={status}
+                picks={picks}
+                firstPick={firstPick}
+                onRemove={onRemove}
+              />
+            )}
+            {(state.status === "idle" || state.status === "error") && button}
+          </div>
+
+          {state.status === "loading" && (
+            <div className="shrink-0 px-4 pb-4">
+              <h3 className="mb-2 text-center text-lg">
+                {t("thinking_about", { picks: turnPicks(state.phase) })}
+              </h3>
+              <AiThinking steps={steps} current={current} />
+            </div>
+          )}
+
           {state.status === "ready" && (
-            // En móvil se pasan de lado, para no alejar la lista de brawlers.
-            <ol className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 py-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
-              {state.suggestions.map((suggestion, rank) => (
-                <motion.li
-                  key={rank}
-                  initial={{ opacity: 0, scale: 0.6, rotate: -5 }}
-                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                  transition={{
-                    type: "spring",
-                    bounce: 0.45,
-                    duration: 0.6,
-                    delay: rank * 0.13,
-                  }}
-                  className="flex w-[85%] shrink-0 snap-center sm:w-80 lg:w-auto"
-                >
-                  <SuggestionCard
-                    rank={rank}
-                    suggestion={suggestion}
-                    isApplied={PHASE_TURNS[state.phase - 1].every(
-                      (turn, i) => picks[turn] === suggestion.brawlers[i],
-                    )}
-                    onClick={() => apply(suggestion)}
-                  />
-                </motion.li>
-              ))}
-            </ol>
+            <div className="shrink-0 border-t-[3px] bg-muted/50">
+              <div className="px-4 py-2 text-center">
+                <h3 className="text-base">
+                  {t("options_for", { picks: turnPicks(state.phase) })}
+                </h3>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t("apply_hint")}
+                </p>
+              </div>
+              {/* En móvil se pasan de lado, para no alejar la lista de brawlers. */}
+              <ol className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 pt-1 lg:snap-none lg:flex-col lg:overflow-visible">
+                {state.suggestions.map((suggestion, rank) => (
+                  <motion.li
+                    key={rank}
+                    initial={{ opacity: 0, scale: 0.6, rotate: -5 }}
+                    animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                    transition={{
+                      type: "spring",
+                      bounce: 0.45,
+                      duration: 0.6,
+                      delay: rank * 0.13,
+                    }}
+                    className="flex w-[85%] shrink-0 snap-center sm:w-80 lg:w-auto"
+                  >
+                    <SuggestionCard
+                      rank={rank}
+                      suggestion={suggestion}
+                      isApplied={PHASE_TURNS[state.phase - 1].every(
+                        (turn, i) => picks[turn] === suggestion.brawlers[i],
+                      )}
+                      onClick={() => apply(suggestion)}
+                      onPreview={onPreview}
+                    />
+                  </motion.li>
+                ))}
+              </ol>
+            </div>
           )}
         </div>
       </div>
@@ -234,6 +255,7 @@ interface SuggestionCardProps {
   suggestion: Suggestion;
   isApplied: boolean;
   onClick: () => void;
+  onPreview: (brawlers: Brawler[] | null) => void;
 }
 
 const SuggestionCard = ({
@@ -241,6 +263,7 @@ const SuggestionCard = ({
   suggestion,
   isApplied,
   onClick,
+  onPreview,
 }: SuggestionCardProps) => {
   const { t, i18n } = useTranslation();
   const { brawlers, probability } = suggestion;
@@ -249,10 +272,14 @@ const SuggestionCard = ({
     <button
       type="button"
       onClick={onClick}
+      onPointerEnter={() => onPreview(brawlers)}
+      onPointerLeave={() => onPreview(null)}
+      onFocus={() => onPreview(brawlers)}
+      onBlur={() => onPreview(null)}
       aria-pressed={isApplied}
       className={cn(
-        "flex w-full flex-col overflow-hidden rounded-lg border-[3px] bg-muted text-left transition hover:-translate-y-0.5 hover:brightness-110",
-        isApplied && "border-[#5dff3b]",
+        "flex w-full flex-col overflow-hidden rounded-lg border-[3px] bg-muted text-left transition hover:border-ai hover:brightness-110",
+        isApplied && "!border-[#5dff3b]",
       )}
     >
       <span

@@ -24,11 +24,39 @@ export const getSkippedTurns = (picks: Picks): number[] =>
     !pick && picks.slice(turn).some(Boolean) ? [turn] : [],
   );
 
-/** Fase que empieza ahora (1-4), o 0 si no se puede pedir recomendación. */
-export const getPhase = (picks: Picks): number =>
-  getSkippedTurns(picks).length > 0
-    ? 0
-    : PHASE_TURNS.findIndex(([first]) => first === picks.indexOf(null)) + 1;
+/** De quién es un pick. */
+export const getTurnTeam = (turn: number, firstPick: Team): Team =>
+  getTeamTurns(firstPick, firstPick).includes(turn)
+    ? firstPick
+    : TEAMS.find((team) => team !== firstPick)!;
+
+/**
+ * En qué punto está el draft. La IA recomienda un turno entero, así que solo se
+ * le puede preguntar al empezarlo (`ready`): no a medias (`midway`) ni con
+ * algún pick anterior sin rellenar (`skipped`). `phase` es el turno (1-4) del
+ * primer pick que falta.
+ */
+export type TurnStatus =
+  | { kind: "ready" | "midway" | "skipped"; phase: number }
+  | { kind: "complete"; phase: 0 };
+
+export const getTurnStatus = (picks: Picks): TurnStatus => {
+  const next = picks.indexOf(null);
+  if (next === -1) return { kind: "complete", phase: 0 };
+
+  const phase = PHASE_TURNS.findIndex((turns) => turns.includes(next)) + 1;
+  if (getSkippedTurns(picks).length > 0) return { kind: "skipped", phase };
+  return {
+    kind: PHASE_TURNS[phase - 1][0] === next ? "ready" : "midway",
+    phase,
+  };
+};
+
+/** Turno que empieza ahora (1-4), o 0 si no se puede pedir recomendación. */
+export const getPhase = (picks: Picks): number => {
+  const { kind, phase } = getTurnStatus(picks);
+  return kind === "ready" ? phase : 0;
+};
 
 /**
  * Si en las posiciones de una fase hay algo que no encaja con ninguna de las

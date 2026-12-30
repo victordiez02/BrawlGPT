@@ -5,6 +5,8 @@ import {
   getPhase,
   getSkippedTurns,
   getTeamTurns,
+  getTurnStatus,
+  getTurnTeam,
   placePicks,
 } from "./draft";
 
@@ -21,6 +23,34 @@ describe("getTeamTurns", () => {
     expect(getTeamTurns("blue", "blue")).toEqual([0, 3, 4]);
     expect(getTeamTurns("red", "blue")).toEqual([1, 2, 5]);
     expect(getTeamTurns("red", "red")).toEqual([0, 3, 4]);
+  });
+});
+
+describe("getTurnTeam", () => {
+  it("says who makes each pick", () => {
+    expect([0, 1, 2, 3, 4, 5].map((turn) => getTurnTeam(turn, "red"))).toEqual([
+      "red",
+      "blue",
+      "blue",
+      "red",
+      "red",
+      "blue",
+    ]);
+  });
+});
+
+describe("getTurnStatus", () => {
+  it("tells apart the start of a turn from its middle", () => {
+    expect(getTurnStatus(draft(0))).toEqual({ kind: "ready", phase: 2 });
+    expect(getTurnStatus(draft(0, 1))).toEqual({ kind: "midway", phase: 2 });
+  });
+
+  it("points at the turn with the first missing pick", () => {
+    expect(getTurnStatus(draft(0, 3))).toEqual({ kind: "skipped", phase: 2 });
+    expect(getTurnStatus(draft(0, 1, 2, 3, 4, 5))).toEqual({
+      kind: "complete",
+      phase: 0,
+    });
   });
 });
 

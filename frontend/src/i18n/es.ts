@@ -38,7 +38,6 @@ export const es: Translations = {
   side_blue: "Azul",
   side_red: "Rojo",
   add_ban: "Banear un brawler",
-  phase_label: "Fase {{number}}",
   change_map: "Cambiar mapa",
   first_pick: "Empieza",
   team_blue: "Equipo azul",
@@ -56,8 +55,6 @@ export const es: Translations = {
   reset: "Reiniciar",
   select: "Elegir",
   pick_label: "Pick {{number}}",
-  select_pick: "Añade el pick {{number}} para continuar",
-  missing_picks: "Rellena antes los picks que faltan: {{picks}}",
   max_bans_error: "No puedes banear más de 6 brawlers",
   draft_reset: "Draft reiniciado",
 
@@ -86,15 +83,12 @@ export const es: Translations = {
   recommend_phase_3: "Recomendar picks 4 y 5",
   recommend_phase_4: "Recomendar el último pick",
   poke_skull: "Molestar a la calavera",
-  ai_idle:
-    "La IA mirará el mapa, los baneos y los picks que haya, y propondrá cinco opciones.",
   think_map: "Estudiando {{map}}",
   think_bans: "Baneos descartados: {{total}}",
   think_rivals: "Buscando cómo frenar a {{names}}",
   think_allies: "Buscando sinergia con {{names}}",
   think_compare: "Comparando {{total}} brawlers",
   think_write: "Eligiendo las cinco mejores",
-  apply_hint: "Fase {{phase}}. Pulsa una opción para llevarla al draft.",
   recommendation_error:
     "No se ha podido generar la recomendación. Vuelve a intentarlo en unos segundos.",
   ai_recommendations: "La IA recomienda",
@@ -103,6 +97,32 @@ export const es: Translations = {
   win_rate: "victoria est.",
   recommendation_unavailable:
     "Esa recomendación ya no es válida: hay un brawler baneado o ya elegido",
+
+  // Turns
+  turn_order: "Orden de turnos",
+  turn_label: "Turno {{number}}",
+  their_turn: "Le toca",
+  turn_of_blue: "Turno del equipo azul",
+  turn_of_red: "Turno del equipo rojo",
+  ready_one: "La IA puede recomendarte el pick {{pick}}, la casilla morada.",
+  ready_two:
+    "La IA puede recomendarte los picks {{first}} y {{second}}, las casillas moradas. Van juntos porque son el mismo turno.",
+  midway_title: "Turno a medias",
+  midway_desc:
+    "La IA recomienda turnos enteros, y los picks {{first}} y {{second}} son el mismo. Elige el {{second}} a mano o quita el {{first}} para preguntarle.",
+  remove_to_ask: "Quitar el pick {{number}}",
+  skipped_title: "Faltan picks antes",
+  skipped_desc:
+    "Los turnos van en orden. Para preguntar a la IA, rellena estos picks: {{picks}}.",
+  complete_desc:
+    "No queda nada por elegir. Quita un pick para probar otra cosa.",
+  picks_one: "el pick {{pick}}",
+  picks_two: "los picks {{first}} y {{second}}",
+  options_for: "Opciones para {{picks}}",
+  thinking_about: "Pensando {{picks}}",
+  apply_hint: "Pasa por encima para verla en el draft y pulsa para ponerla.",
+  ai_badge: "IA",
+  ai_slot: "La IA puede recomendar este pick",
 
   // Draft completion
   back_to_draft: "Volver al draft",
@@ -129,7 +149,7 @@ export const es: Translations = {
     "Selecciona brawlers para ambos equipos siguiendo el orden de draft.",
   help_step_generate: "Pide una recomendación",
   help_step_generate_desc:
-    "Pulsa el botón dorado y la IA analizará el draft actual.",
+    "Las casillas moradas son las que la IA va a recomendar. Pulsa el botón dorado al empezar el turno.",
   help_controls: "Controles",
   help_control_left_click: "Clic",
   help_control_left_click_desc:
@@ -143,11 +163,11 @@ export const es: Translations = {
   help_control_recommendations: "Recomendaciones",
   help_control_recommendations_desc:
     "Pulsa una para llevarla al draft. Después puedes cambiarla por otra.",
-  help_phases: "Fases del draft",
-  help_phase_1: "Recomendación para el primer pick",
-  help_phase_2: "Mejores combinaciones para los picks 2 y 3",
-  help_phase_3: "Mejores combinaciones para los picks 4 y 5",
-  help_phase_4: "Recomendación para el último pick",
+  help_phases: "Turnos del draft",
+  help_phase_1: "El equipo que empieza elige el pick 1",
+  help_phase_2: "El otro equipo elige los picks 2 y 3",
+  help_phase_3: "El primer equipo elige los picks 4 y 5",
+  help_phase_4: "El otro equipo cierra con el pick 6",
   help_tips: "Conviene saber",
   help_tip_percentage:
     "El porcentaje de victoria es una estimación de la IA a partir del draft, no una estadística real.",
