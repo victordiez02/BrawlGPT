@@ -123,7 +123,7 @@ Everything GPT reads is in plain YAML, so you can review it without reading the 
 
 - **See a full prompt:** run `python -m scripts.main_console`. Sending it to GPT is optional.
 - **Compare two prompts:** `python -m scripts.eval_prompts` asks GPT about 16 test drafts (around $0.01) and scores the answers.
-- **New season:** new brawlers and maps also go into [`brawlers.ts`](frontend/src/lib/brawlers.ts) and [`maps.ts`](frontend/src/lib/maps.ts). A test checks that the web and the meta match.
+- **New season:** the [`nuevo-meta`](.claude/skills/nuevo-meta/SKILL.md) skill for Claude Code (`/nuevo-meta`) asks for the video transcripts and builds the next meta. A test checks that the web and the meta match.
 
 ## 🚀 Run it locally
 
