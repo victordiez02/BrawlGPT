@@ -1,6 +1,6 @@
 ---
 name: nuevo-meta
-description: Genera el meta de una temporada nueva de BrawlGPT (tiers, counters, mapas y brawlers nuevos) juntando las estadísticas de BrawlZone con transcripciones de vídeos de jugadores profesionales, y actualiza la web. Úsala cuando el aviso al abrir la sesión diga que hay meta nuevo, cuando el usuario pida actualizar, rehacer o generar el meta, hable de temporada nueva, brawlers o mapas nuevos o un parche de balance, o diga que ha dejado transcripciones en docs/meta.
+description: Genera el meta de una temporada nueva de BrawlGPT (tiers, counters, mapas y brawlers nuevos) juntando las estadísticas de BrawlZone con transcripciones de vídeos de jugadores profesionales, y actualiza la web. Úsala cuando el aviso al abrir la sesión diga que hay meta nuevo, cuando el usuario pregunte si hay un meta nuevo o pida actualizar, rehacer o generar el meta, hable de temporada nueva, brawlers o mapas nuevos o un parche de balance, o diga que ha dejado transcripciones en docs/meta.
 ---
 
 # Generar el meta de una temporada nueva
@@ -20,7 +20,9 @@ python .claude/skills/nuevo-meta/scripts/check_meta.py --force
 ```
 
 Cuenta si hay temporada de Ranked, brawlers o mapas nuevos respecto al meta
-activo. Díselo al usuario. Si hay brawlers nuevos pero la temporada no ha
+activo. Díselo al usuario; si está al día, no hay nada más que hacer. Un parche
+de balance sin temporada, brawlers ni mapas nuevos no se detecta: si el usuario
+dice que lo ha habido, sigue igualmente. Si hay brawlers nuevos pero la temporada no ha
 cambiado, o acaba de salir un parche, los vídeos del meta nuevo quizá aún no
 existan: dilo y deja que decida si seguir o esperar.
 
@@ -86,8 +88,17 @@ dedúcelas de sus habilidades y ponlas aquí.
 
 ## 5. Generar
 
+La skill tiene su propio entorno (`make entorno` lo crea). Antes de generar,
+comprueba que BrawlZone se sigue pudiendo leer:
+
 ```bash
-backend/.venv/Scripts/python.exe .claude/skills/nuevo-meta/scripts/build_meta.py <version>
+cd .claude/skills/nuevo-meta && .venv/Scripts/python.exe -m pytest -m live
+```
+
+Y después, desde la raíz:
+
+```bash
+.claude/skills/nuevo-meta/.venv/Scripts/python.exe .claude/skills/nuevo-meta/scripts/build_meta.py <version>
 ```
 
 Tarda unos 5 minutos: descarga una página cada 1,5 s, como piden las condiciones
@@ -117,8 +128,8 @@ es la media de cifras y profesionales, y en empate ganan las cifras.
 
 ## 7. Comprobar y cerrar
 
-- En `backend/`: `pytest`, `ruff check .`, `pyright`.
-- En `frontend/`: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
+- `make test` y `make lint` (backend, frontend y esta skill), y `pnpm build` en
+  `frontend/`. Si cambias un script de la skill, añade su test en `tests/`.
 - Abre la web y mira que carguen las imágenes de los brawlers y mapas nuevos.
 - `python -m scripts.eval_prompts` llama a GPT y cuesta dinero: pregunta antes.
 - Commits en español y sin co-autor. No subas nada sin que lo pida.

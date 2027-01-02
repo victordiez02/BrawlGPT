@@ -1,0 +1,8 @@
+# Para generar el meta. La comprobación al abrir un chat no necesita nada.
+pyyaml>=6.0.2,<7
+
+# Desarrollo
+pytest>=9.2,<10
+# Versiones fijas, las mismas que en el backend.
+ruff==0.17.8
+pyright[nodejs]==1.1.414

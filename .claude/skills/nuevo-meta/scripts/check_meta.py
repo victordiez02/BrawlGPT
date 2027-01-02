@@ -6,6 +6,7 @@ nada si no hay novedades ni si no hay conexión). A mano:
 """
 
 import argparse
+import io
 import json
 import re
 import sys
@@ -22,7 +23,10 @@ HOURS = 12
 
 def active_version() -> str:
     config = (ROOT / "backend" / "app" / "config.py").read_text(encoding="utf-8")
-    return re.search(r'"META_VERSION", "(\w+)"', config)[1]
+    found = re.search(r'"META_VERSION", "(\w+)"', config)
+    if not found:
+        raise ValueError("No se encuentra META_VERSION en backend/app/config.py")
+    return found[1]
 
 
 def meta(version: str) -> tuple[int | None, set[str], set[str]]:
@@ -57,10 +61,13 @@ def current() -> dict:
 
 
 def cached(force: bool) -> dict:
-    if not force and STATE.exists():
-        state = json.loads(STATE.read_text(encoding="utf-8"))
-        if time.time() - state["at"] < HOURS * 3600:
-            return state["found"]
+    if not force:
+        try:
+            state = json.loads(STATE.read_text(encoding="utf-8"))
+            if time.time() - state["at"] < HOURS * 3600:
+                return state["found"]
+        except (OSError, ValueError, KeyError, TypeError):
+            pass  # No hay nada guardado, o se quedó a medias.
     found = current()
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps({"at": time.time(), "found": found}), "utf-8")
@@ -95,7 +102,7 @@ def main() -> None:
     parser.add_argument("--version", help="meta con el que comparar")
     args = parser.parse_args()
     manual = args.force or args.version is not None
-    if manual:
+    if manual and isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")
     try:
         version = args.version or active_version()

@@ -14,8 +14,9 @@ import argparse
 from pathlib import Path
 from typing import Any
 
-import brawlzone
 import yaml
+
+import brawlzone
 from check_meta import ROOT, active_version
 
 META = ROOT / "backend" / "data" / "meta"
@@ -84,6 +85,13 @@ def dump(data: Any) -> str:
 
 def load(path: Path) -> Any:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def clean(data: Any) -> Any:
+    """Quita lo que se ha dejado en blanco: en YAML una clave sin nada es `None`."""
+    if not isinstance(data, dict):
+        return data
+    return {key: clean(value) for key, value in data.items() if value is not None}
 
 
 def blend(stats: str | None, pros: str | None) -> str | None:
@@ -206,6 +214,9 @@ def build_maps(
                 "notes": said.get("notes", {}),
             }
         )
+    for slug, (name, _) in said_maps.items():
+        if slug not in {slug for _, slug in rotation}:
+            print(f"  {name} no está en Ranked: lo escrito sobre él no se usa.")
     return maps
 
 
@@ -242,12 +253,15 @@ def main() -> None:
     base = META / (args.base or active_version())
     output = args.out or META / args.version
 
-    manual = load(source)
+    manual = clean(load(source) or {})
+    # Sin ella, la comprobación avisaría de meta nuevo en cada chat.
+    season = brawlzone.ranked_season()
+    if season is None:
+        raise SystemExit("No se lee la temporada de Ranked: revisa brawlzone.py")
     found = brawlzone.roster()
     check_names(found, manual)
     categories, brawlers = build_brawlers(found, manual, load(base / "brawlers.yaml"))
     maps = build_maps(found, manual, load(base / "maps.yaml"))
-    season = brawlzone.ranked_season()
 
     files = {
         "brawlers.yaml": BRAWLERS_HEADER

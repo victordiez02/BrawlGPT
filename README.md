@@ -138,7 +138,7 @@ make back       # API → http://localhost:8000/docs
 make front      # web → http://localhost:8080   (in another terminal)
 ```
 
-`make test`, `make lint` and `make format` check both parts. [GitHub Actions](.github/workflows) also checks formatting and the production build on every pull request.
+`make test`, `make lint` and `make format` check the backend, the frontend and the `nuevo-meta` skill (`make test meta` for that one alone). [GitHub Actions](.github/workflows) also checks formatting and the production build on every pull request.
 
 <details>
 <summary><b>Without <code>make</code></b></summary>
