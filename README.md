@@ -106,22 +106,26 @@ And the first of the four options it answered:
 - **The key stays in the backend.** A recommendation costs less than $0.001, and there are daily limits (50 per IP and 500 in total). The count lives in memory, so on Vercel it is only approximate: the real ceiling is the OpenAI balance.
 
 > [!NOTE]
-> The win rate is the AI's estimate, not a real statistic, and the advice is only as good as the game data: it currently reflects the **March 2025** meta, with **89 brawlers** and **9 maps** (Gem Grab, Brawl Ball and Hot Zone). Brawl Hockey and Knockout maps show up locked.
+> The win rate is the AI's estimate, not a real statistic, and the advice is only as good as the game data: it reflects the meta of **late December 2026**, with **111 brawlers** and the **24 maps** of that Ranked season (Gem Grab, Brawl Ball, Knockout, Hot Zone, Heist and Bounty). Brawlers released just before that, such as Rey and Ruby, have no data yet.
 
 ## 📚 The game data
 
-Everything GPT reads is in plain YAML, so you can review and edit it without touching the code:
+Everything GPT reads is in plain YAML, so you can review it without reading the code. The meta mixes two sources:
+
+- **Numbers** from [BrawlZone](https://brawlzone.net), computed from real Ranked matches: counters, best brawlers on each map and part of the tiers.
+- **Judgement** from pro players, summarised by hand from videos by [SpenLC](https://www.youtube.com/watch?v=mJf9oXefk7Y), [bobby](https://www.youtube.com/watch?v=5MsEbqp5lvE) and [Enraged](https://www.youtube.com/watch?v=InKyVlkf7i4): strategies, notes, draft rules and the other part of the tiers.
 
 | File in [`backend/data/`](backend/data) | Content |
 |---|---|
-| [`prompts.yaml`](backend/data/prompts.yaml) | A common intro, the rules of each phase and the output format |
-| [`meta/mar2025/brawlers.yaml`](backend/data/meta/mar2025/brawlers.yaml) | Categories, plus the tier and counters of each brawler |
-| [`meta/mar2025/maps.yaml`](backend/data/meta/mar2025/maps.yaml) | Recommended picks, strategy and notes for each brawler on every map |
+| [`prompts.yaml`](backend/data/prompts.yaml) | A common intro with general draft rules, the rules of each phase and the output format |
+| [`meta/jan2027/videos.yaml`](backend/data/meta/jan2027/videos.yaml) | What the players say. **Edit this one** |
+| [`meta/jan2027/brawlers.yaml`](backend/data/meta/jan2027/brawlers.yaml) | Generated: categories, tier, note and counters of each brawler |
+| [`meta/jan2027/maps.yaml`](backend/data/meta/jan2027/maps.yaml) | Generated: recommended picks, strategy and notes on every map |
 
-- **See a full prompt:** run `python -m scripts.main_console` from `backend/` (with its virtualenv). Sending it to GPT is optional.
+- **Rebuild the meta:** `python -m scripts.build_meta` from `backend/` (with its virtualenv) mixes both sources again. Delete `backend/.cache/` first to download fresh numbers.
+- **See a full prompt:** run `python -m scripts.main_console`. Sending it to GPT is optional.
 - **Compare two prompts:** `python -m scripts.eval_prompts` asks GPT about 16 test drafts (around $0.01) and scores the answers.
-- **Unlock a map:** add it to `maps.yaml` and set its `status` to `ready` in [`maps.ts`](frontend/src/lib/maps.ts). A test checks that both match.
-- **New meta:** add a folder under `meta/` and point `META_VERSION` to it.
+- **New season:** new brawlers and maps also go into [`brawlers.ts`](frontend/src/lib/brawlers.ts) and [`maps.ts`](frontend/src/lib/maps.ts). A test checks that the web and the meta match.
 
 ## 🚀 Run it locally
 
