@@ -1,14 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { motion } from "motion/react";
 import { useReaction } from "@/hooks/useReaction";
-import { LINE_LOGO_TRACES, LOGO_TRACES, SKULL_TRACES } from "@/lib/circuits";
+import { LINE_LOGO_TRACES, SKULL_TRACES } from "@/lib/circuits";
 import { cn } from "@/lib/utils";
 import Circuit from "./Circuit";
 import Skull from "./Skull";
 
 /**
- * El logo con la calavera viva. logo-words.svg es logo.svg sin ella, y aquí se
- * pone en el mismo sitio (translate, giro y escala) que tiene en el original.
+ * El logo con la calavera viva. `#words` esconde la del archivo, y aquí se pone en
+ * el mismo sitio (translate, giro y escala).
  */
 const Logo = ({ className }: { className?: string }) => {
   const { t } = useTranslation();
@@ -22,14 +22,7 @@ const Logo = ({ className }: { className?: string }) => {
       className={cn("relative", className)}
     >
       <span className="absolute left-[65%] top-[51%] aspect-square w-[23%] animate-halo rounded-full bg-ai blur-xl" />
-      <img src="/logo-words.svg" alt="BrawlGPT" className="relative w-full" />
-      <svg
-        viewBox="0 0 720 360"
-        aria-hidden
-        className="pointer-events-none absolute inset-0 w-full"
-      >
-        <Circuit traces={LOGO_TRACES} width={9} />
-      </svg>
+      <img src="/logo.svg#words" alt="BrawlGPT" className="relative w-full" />
       <button
         type="button"
         onClick={() => reaction.react("annoyed")}
