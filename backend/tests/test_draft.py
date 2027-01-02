@@ -15,7 +15,7 @@ META = Meta(
         "A": Brawler(
             name="A", tier="S", categories=["Tank", "Healer"], counters=["F", "B"]
         ),
-        "B": Brawler(name="B", counters=["G"]),
+        "B": Brawler(name="B", counters=["G"], note="Lo que dicen de B"),
         "C": Brawler(name="C"),
         "D": Brawler(name="D"),
         "E": Brawler(name="E"),
@@ -127,6 +127,8 @@ def test_map_fit_and_notes_describe_the_brawler_on_this_map():
     }
     assert first["A"]["note"] == "Nota de A"
     assert "note" not in first["B"]
+    assert first["B"]["about"] == "Lo que dicen de B"
+    assert "about" not in first["A"]
     assert message(["A"])["enemy_picks"] == [
         {
             "name": "A",

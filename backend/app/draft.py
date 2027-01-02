@@ -119,6 +119,7 @@ def build_prompt(draft: DraftRequest, meta: Meta, prompts: Prompts) -> DraftProm
             }
         if name not in enemies:
             fields["threats"] = ", ".join(threats(name))
+        fields["about"] = brawler.note
         fields["note"] = game_map.notes.get(name, "")
         return {key: value for key, value in fields.items() if value}
 

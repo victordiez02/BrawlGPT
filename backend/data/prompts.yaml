@@ -30,7 +30,17 @@ intro: |
   - `beats`: enemies already picked that it counters.
   - `loses_to`: enemies already picked that counter it.
   - `threats`: brawlers the enemy could still pick to counter it.
+  - `about`: what pro players say about it on any map.
   - `note`: what it does on this map, and its conditions.
+
+  DRAFT PRINCIPLES (from pro players; the map `strategy` comes first)
+  - Cover range, damage and an answer to tanks and assassins. Don't stack the same role.
+  - A control brawler next to an anti-tank is the safest core. With a strong anti-tank
+    already picked, add control or range instead of another one.
+  - Never pick two fragile long-range brawlers without protection from aggression.
+  - Brawlers that are easy to punish, such as snipers, are better late in the draft.
+  - With the last pick, take what they cannot answer: aggression against a fragile or low
+    damage team, a thrower against anti-tanks, a tank against little damage.
 
   These matchups are already calculated: trust them. Base your decision only on this
   input. Do not use outside knowledge of brawlers, maps or counters.

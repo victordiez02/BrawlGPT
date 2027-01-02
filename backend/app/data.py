@@ -20,6 +20,8 @@ class Brawler(_Strict):
     name: str
     tier: Literal["S", "A", "B", "C", "D"] | None = None
     categories: list[str] = []
+    # Lo que dicen de él los jugadores, en cualquier mapa.
+    note: str = ""
     # Brawlers que ganan a este.
     counters: list[str] = []
 
