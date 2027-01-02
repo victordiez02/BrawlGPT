@@ -1,0 +1,416 @@
+# Generado por scripts/build_meta.py: no editar a mano.
+# counters: quién gana a este brawler, del que más al que menos.
+categories:
+  Antitank: [Bea, Chester, Clancy, Colette, Cordelius, Crow, Emz, Gale, Griff, Lou, Maisie,
+    Otis, Shelly, Spike, Surge]
+  Thrower: [Barley, Berry, Dynamike, Grom, Juju, Larry & Lawrie, Sprout, Thunder Frogs, Tick,
+    Willow]
+  Wallbreaker: [Brock, Colt, Gray, Griff, Pearl, Piper, Ruffs, Stu]
+  Assassin: [Alli, Buzz, Cordelius, Crow, Edgar, Fang, Gigi, Kaze, Kenji, Leon, Lily, Melodie,
+    Mico, Mortis, Nori, Sam, Shade, Starr Nova, Stu]
+  Tank: [Ash, Bibi, Bolt, Bull, Buster, Damian, Darryl, Draco, El Primo, Frank, Hank, Jacky,
+    Meg, Ollie, Rosa, Trunk]
+  Healer: [Berry, Byron, Doug, Glowy, Gus, Jae-Yong, Kit, Pam, Poco]
+  Control: [Amber, Bo, Charlie, Chuck, Cosmo, Emz, Finx, Gale, Gene, Griff, Jessie, Lou, Meeple,
+    Mr. P, Otis, Penny, Sandy, Sirius, Squeak, Willow, Ziggy]
+  Support: [Berry, Byron, Doug, Glowy, Gray, Gus, Jae-Yong, Kit, Max, Pam, Poco, Ruffs, Wendy]
+  Sniper: [Angelo, Bea, Belle, Bonnie, Brock, Janet, Maisie, Mandy, Nani, Pierce, Piper, Rey]
+  Damage Dealer: [8-Bit, Carl, Eve, Lola, Lumi, Mina, Moe, Najia, Nita, Pearl, R-T, Rico,
+    Ruby, Tara, Vince]
+brawlers:
+- name: 8-Bit
+  tier: A
+  note: Huge damage that shreds whatever gets close to him; shines with a Berry or a protective
+    teammate.
+  counters: [Barley, Dynamike, Ziggy, Moe, Finx, Damian, Bo, Bea, Colette]
+- name: Alli
+  tier: C
+  note: Excellent last-pick aggressor; teams often save an answer for her.
+  counters: [Bolt, Doug, Meg, Glowy, Shelly, Pam, Darryl, Berry, Lola, Charlie, Bull, Fang,
+    Melodie]
+- name: Amber
+  tier: B
+  note: Very consistent area damage; has no stun or escape, so assassins can punish her.
+  counters: [Sam, Barley, Jessie, Mico, Hank, Edgar]
+- name: Angelo
+  tier: B
+  note: Strong again; best with water to contest.
+  counters: [Meg, Nori, Kenji, Penny, Bull]
+- name: Ash
+  tier: B
+  note: Great matchups and terrible ones; only into teams that cannot melt him.
+  counters: [Damian, Frank, Charlie, Larry & Lawrie, Sirius, Juju]
+- name: Barley
+  tier: D
+  counters: [Edgar, Alli, Darryl, Mortis, El Primo, Mico, Trunk, Gray, Piper, Mina, Nori,
+    Lily, Starr Nova]
+- name: Bea
+  tier: C
+  counters: [Grom, Buster, Bonnie, Jae-Yong, Tick, Sprout, Larry & Lawrie]
+- name: Belle
+  tier: C
+  note: Easy to hit and her traps help; a common early pick in Bounty.
+  counters: [Ziggy, Squeak, Finx, Meeple, Lola, Sprout, Leon]
+- name: Berry
+  tier: A
+  note: Top support thrower, best next to high-health teammates.
+  counters: [Draco, Poco, Frank, Crow, Bibi, Ziggy, Nani, Maisie]
+- name: Bibi
+  tier: B
+  counters: [Lou, Juju, R-T]
+- name: Bo
+  tier: B
+  counters: [Mico, Bolt, Ollie, Chuck, Mortis, Eve, Angelo, Willow]
+- name: Bolt
+  tier: B
+  note: Good last pick that needs timing and team synergy.
+  counters: [Shelly, Clancy, Gale, Charlie, Bibi, Hank, Doug, Pearl]
+- name: Bonnie
+  tier: D
+  counters: [Bibi, Doug, Darryl, Lily, Emz, Stu]
+- name: Brock
+  tier: B
+  note: Strong but easy to run over; much better as a late pick, above all in Heist.
+  counters: [Finx, Kaze, Bibi, Nita, Ash, Bull, Alli, Colette, Sam, Colt, Amber, Max, Piper]
+- name: Bull
+  tier: C
+  counters: [R-T, Lou, Sirius, Lola, Juju, Griff, Willow, Otis]
+- name: Buster
+  tier: D
+  counters: [El Primo, Squeak, Darryl, Doug, Brock, Emz, Mr. P]
+- name: Buzz
+  tier: C
+  counters: [R-T, Jacky, Bea, Pierce, Gale, Bolt, Lou, Juju, Otis]
+- name: Byron
+  tier: B
+  note: Passive, safe support that fits almost any composition.
+  counters: [Poco, Squeak, Bibi, Buzz, Tick, Sprout]
+- name: Carl
+  tier: C
+  counters: [Buster, Bolt, Buzz, Bibi, Finx, Melodie, Rosa, Doug]
+- name: Charlie
+  tier: B
+  counters: [Draco, Crow, Jessie, Kit, Pam, Dynamike, Tick, Tara, Sandy, Bo]
+- name: Chester
+  tier: B
+  note: Preventive pick that stops the enemy from adding a tank or an aggressive brawler.
+  counters: [Bea, Ziggy, Larry & Lawrie, Charlie, Barley, Sirius, Juju, Hank]
+- name: Chuck
+  tier: A
+  note: Very dangerous in Heist and Hot Zone when played well.
+  counters: [Nita, Jessie, Melodie, Bea, Sirius, Otis, Draco, Hank]
+- name: Clancy
+  tier: C
+  counters: [Meeple, Juju, Buster, Mico, Sirius, Bea, Tara, Nani, Mr. P]
+- name: Colette
+  tier: B
+  note: Good tank counter and safe damage, but more brawlers can defend against her now.
+  counters: [Ziggy, Tara, Meeple, Sirius, Willow, Grom, Barley, Leon, Stu]
+- name: Colt
+  tier: C
+  counters: [Poco, Nori, Damian, Sandy, Finx, Buster]
+- name: Cordelius
+  tier: B
+  note: Shutdown pick against key enemy brawlers.
+  counters: [Sirius, Eve, Ash, Buster, Ollie, R-T, Poco, 8-Bit]
+- name: Cosmo
+  tier: C
+  counters: [El Primo, Draco, Pam, Bibi, Sandy, Amber]
+- name: Crow
+  tier: D
+  counters: [Lola, Mico, R-T, Meeple, Najia, Buster, Shade, Gray, Eve]
+- name: Damian
+  tier: C
+  counters: [Nita, Chuck, Juju, Gus, Doug, Emz, Bull]
+- name: Darryl
+  tier: C
+  note: Excellent last pick in Knockout.
+  counters: [Poco, Sirius, Larry & Lawrie, Cordelius, Tara, Colette, Griff, Shelly, Moe]
+- name: Doug
+  tier: C
+  counters: [Lou, Gale, Bea, Juju, Vince, R-T, Frank, Griff, Bo, Colt, Rico]
+- name: Draco
+  tier: D
+  counters: [Juju, Sirius, Doug, Shade, Kit, Jacky, Willow, Damian, Cordelius]
+- name: Dynamike
+  tier: D
+  counters: [Mortis, Trunk, Bolt, Angelo, Alli, Kenji, Mico, Melodie, Kaze, Mina]
+- name: Edgar
+  tier: S
+  note: Punishes many popular ranged picks, above all late in the draft.
+  counters: [R-T, Finx, Doug, Angelo, Glowy]
+- name: El Primo
+  tier: B
+  counters: [R-T, Angelo, Bea, Lou, Charlie, Sirius, Colette, Chuck]
+- name: Emz
+  tier: S
+  note: Only works in bushes or behind walls, and with someone supporting her.
+  counters: [Ziggy, Eve, Mico, Thunder Frogs, Barley, Tick, Larry & Lawrie]
+- name: Eve
+  tier: C
+  counters: [Nori, Meeple, Mr. P, Pearl, Carl, Melodie]
+- name: Fang
+  tier: D
+  counters: [Hank, Ruffs, Griff, Darryl, Ash, Buster, Doug, Bull]
+- name: Finx
+  tier: B
+  counters: [Sirius, Bibi, Emz, Leon, Bull, Janet, Griff, Gale]
+- name: Frank
+  tier: C
+  counters: [Dynamike, Juju, Bo, Jessie, Colette, Pierce, Najia, Lou]
+- name: Gale
+  tier: C
+  note: Shuts down a lot; his wall gadget is very strong and his hypercharge can decide the
+    game.
+  counters: [Barley, Sirius, Larry & Lawrie, Juju, Willow, Lola, Chuck, Meeple, Spike]
+- name: Gene
+  tier: B
+  note: Safe, passive pick that scouts bushes and pulls.
+  counters: [Draco, Jessie, Dynamike, Bibi, Kenji, Shelly, El Primo, Cosmo, Spike]
+- name: Gigi
+  tier: D
+  counters: [Rosa, Hank, Maisie, Doug, Bibi, R-T, Ollie, Colette, Chester, Otis, Stu]
+- name: Glowy
+  tier: C
+  note: Underrated support that needs teamwork.
+  counters: [Emz, Gale, Vince, Rico, Buzz, Griff, Meeple, Amber, Chester]
+- name: Gray
+  tier: C
+  counters: [Draco, Meg, Pam, Shelly, Emz, Trunk, Frank, Ash]
+- name: Griff
+  tier: C
+  counters: [Meeple, Juju, Ziggy, Bonnie, Eve, Willow, Belle, Moe, Stu]
+- name: Grom
+  tier: C
+  counters: [Bolt, Gigi, Kenji, Mortis, Cosmo, Alli, Bibi, Darryl, Chuck, Edgar, Melodie,
+    Starr Nova, Stu]
+- name: Gus
+  tier: C
+  note: Consistent and easy to aim; a good gem carrier, and his hypercharge shoots through
+    walls.
+  counters: [Pam, Ruffs, Ash, Tara, Draco, Vince, Grom]
+- name: Hank
+  tier: A
+  note: Strong late pick and a good answer to Melodie.
+  counters: [Charlie, Lou, Darryl, Frank, Bea, Ash, Trunk, Barley]
+- name: Jacky
+  tier: C
+  counters: [R-T, Mandy, Crow, Juju, Gus, Chuck, Lou]
+- name: Jae-Yong
+  tier: C
+  counters: [Thunder Frogs, Lou, Chester, Colette, Rico, Emz, Surge]
+- name: Janet
+  tier: B
+  note: The safest gem carrier, thanks to her jump gadget and her super.
+  counters: [Jessie, Mico, Pam, Bonnie, Maisie, Angelo, Nani, Doug]
+- name: Jessie
+  tier: B
+  counters: [Carl, Belle, Nori, Mico, Juju, Barley, Damian, Hank]
+- name: Juju
+  tier: B
+  counters: [Bolt, Brock, Gray, Mandy, Carl, Mr. P, Ollie, Angelo, Eve, Trunk]
+- name: Kaze
+  tier: C
+  counters: [Frank, Tara, Sirius, Lumi, Bull, Doug, Nita]
+- name: Kenji
+  tier: C
+  counters: [Jacky, Otis, Shelly, Doug, R-T, Fang, Buzz, Clancy]
+- name: Kit
+  tier: B
+  note: One hypercharge play can turn the game around.
+  counters: [Doug, Bonnie, R-T, Pearl, Shelly, Buzz, Gene, Glowy, Bolt]
+- name: Larry & Lawrie
+  tier: C
+  note: Consistent thrower that punishes Willow.
+  counters: [Alli, Brock, Pierce, Belle, Edgar, Ziggy, Mandy, Maisie]
+- name: Leon
+  tier: C
+  note: Underrated in Bounty and Knockout; some teams cannot deal with him.
+  counters: [Buster, Ash, Doug, Jacky, Jae-Yong, Vince, Gigi, Rosa, Cosmo]
+- name: Lily
+  tier: D
+  counters: [R-T, Jacky, Fang, Doug, Pearl, Tara, Buster, Trunk, 8-Bit]
+- name: Lola
+  tier: C
+  counters: [Thunder Frogs, Mortis, Gigi, Penny, Max, Starr Nova, Carl, Mr. P]
+- name: Lou
+  tier: A
+  note: The best answer to tanks; can lose to three long-range brawlers.
+  counters: [Charlie, Bea, Kaze, Eve, Piper, Angelo, Sprout]
+- name: Lumi
+  tier: A
+  note: Very consistent lane control with shots around walls; hard to counter, except by Edgar.
+  counters: [Gus, Mina, Najia, Stu, Thunder Frogs]
+- name: Maisie
+  tier: C
+  counters: [Pam, Sandy, Crow, Draco, Shade, Penny]
+- name: Mandy
+  tier: B
+  note: The top sniper; decides games if nothing can reach her.
+  counters: [8-Bit, Jessie, Penny, Colt, Nita, Lola, Mico, Chuck, Amber, Edgar, Nani]
+- name: Max
+  tier: C
+  note: Her speed enables the team, but she deals little damage; needs hard-hitting teammates.
+  counters: [Meg, Nita, Draco, Bibi, Frank, Shade, Damian, Shelly]
+- name: Meeple
+  counters: [Ollie, Ash, Rosa, Larry & Lawrie, R-T, Juju, Sprout, Ruffs]
+- name: Meg
+  tier: D
+  counters: [Draco, Kit, Shade, Mico, Jessie, Pam, Crow, Clancy, Sandy, Starr Nova, Leon,
+    Squeak, Byron]
+- name: Melodie
+  tier: A
+  note: The strongest aggressive pick, with few real answers; feeds off other aggressive brawlers.
+  counters: [Bea, Sandy, Doug, Buster, Tara, Belle, Hank, Nita]
+- name: Mico
+  tier: C
+  counters: [Trunk, Kenji, Hank, Melodie, Damian, Gigi, R-T, Kaze, Rosa, Nori, Stu]
+- name: Mina
+  tier: B
+  note: One versus one specialist that pushes up and takes the star in Bounty.
+  counters: [Meg, Clancy, Hank, Frank, Rosa, Shelly, Kenji]
+- name: Moe
+  tier: C
+  counters: [Ziggy, Gigi, Bolt, Fang, Crow, Penny, Lily]
+- name: Mortis
+  tier: C
+  note: For snipers and fragile teams.
+  counters: [Shelly, Jacky, Doug, Bolt, Hank, Bull, Darryl, Sam, Jae-Yong]
+- name: Mr. P
+  tier: S
+  note: Annoying in a lane or mid; needs targets to charge his super, and long-range snipers
+    can avoid him.
+  counters: [Trunk, Bolt, Edgar, Chuck, Kenji, Nori]
+- name: Najia
+  tier: B
+  note: Outranges almost everyone in Bounty and Knockout.
+  counters: [Doug, Edgar, Penny, Bolt, Buzz, Mico, Amber, Alli]
+- name: Nani
+  tier: C
+  note: Very strong late into snipers, only for players who hit with her.
+  counters: [Lola, 8-Bit, Ruffs, Ollie, Jae-Yong, Darryl, Glowy, Doug]
+- name: Nita
+  tier: B
+  note: Strong in Bounty and Knockout, and a fair answer to Melodie.
+  counters: [Jacky, Barley, Belle, R-T, Najia, Carl, Juju, Rico, Janet]
+- name: Nori
+  tier: A
+  note: Assassin that takes over once he has his hypercharge; outstanding in Heist.
+  counters: [Doug, Buster, Gene, Gray, Gus, Fang, Sam, Ollie, Pearl, Leon, Mina, Colette,
+    Melodie]
+- name: Ollie
+  tier: C
+  counters: [Poco, Edgar, Clancy, Angelo, Alli]
+- name: Otis
+  tier: A
+  note: Safe anti-tank with good range and vision.
+  counters: [Meeple, Juju, Sprout, Ziggy, Finx, Meg, Pam, Najia]
+- name: Pam
+  tier: D
+  counters: [Juju, Larry & Lawrie, Ziggy, Jessie, Shade, Barley, Gigi, Hank, Bo, Berry]
+- name: Pearl
+  tier: B
+  note: Durable and safe, mainly in Knockout.
+  counters: [El Primo, Draco, Ash, Jacky, Damian, Nita, Emz, Glowy, Chester]
+- name: Penny
+  tier: D
+  counters: [Ash, Rosa, Kenji, Bibi, Draco, Finx, Poco, Glowy, Starr Nova]
+- name: Pierce
+  tier: C
+  counters: [Grom, Meg, Tick, Draco, Squeak, Cosmo, Finx, Eve]
+- name: Piper
+  tier: C
+  note: Punishes Brock and other snipers; do not pair her with another fragile sniper.
+  counters: [8-Bit, Kaze, Alli, Poco, Lola, Darryl, Bull, Byron]
+- name: Poco
+  tier: D
+  counters: [Willow, Hank, Frank, Barley, Larry & Lawrie, El Primo]
+- name: R-T
+  tier: C
+  note: High health and easy hits; a safe Knockout pick.
+  counters: [8-Bit, Grom, Colt, Eve, Penny, Sprout, Pierce, Carl, Brock, Vince, Mandy, Mr.
+      P]
+- name: Rey
+  counters: []
+- name: Rico
+  tier: B
+  note: Bouncing shots dominate maps with walls; if nobody pressures him he wins alone.
+  counters: [Grom, Cosmo, Ziggy, Sprout, Gigi, Barley, Pierce, Edgar, Stu]
+- name: Rosa
+  tier: C
+  counters: [Crow, Frank, Shelly, Lou, Bolt, Gale, Belle, Darryl]
+- name: Ruby
+  counters: []
+- name: Ruffs
+  tier: A
+  note: The most played brawler at the 2026 World Finals, with steady ranged damage; shines
+    with coordination.
+  counters: [Larry & Lawrie, Shelly, Barley, Berry, Rosa, Shade, Draco, Hank, Edgar]
+- name: Sam
+  tier: D
+  counters: [Gale, Mandy, Lou, Bull, Colette, Bibi]
+- name: Sandy
+  tier: C
+  counters: [Damian, Ollie, Mico, R-T, Doug, Piper, Tick, Najia]
+- name: Shade
+  tier: C
+  counters: [Trunk, Doug, Jacky, R-T, Pierce, Gray, Juju]
+- name: Shelly
+  tier: C
+  counters: [Jessie, Poco, Tick, Griff, Crow, Nita, Byron, Bea, Dynamike, Nani]
+- name: Sirius
+  tier: C
+  counters: [Ziggy, Sprout, Tick, Grom, Thunder Frogs, Kit, Piper, Carl, Bolt, Pierce, Brock,
+    Max, Janet, Rico]
+- name: Spike
+  tier: B
+  counters: [Mico, Grom, Thunder Frogs, Jessie, Gigi, Barley, Sprout]
+- name: Sprout
+  tier: C
+  counters: [Bibi, El Primo, Edgar, Chuck, Alli, Mortis, Darryl, Kenji, Gigi, Kaze, Jae-Yong,
+    Ollie, Thunder Frogs, Lily, Cordelius]
+- name: Squeak
+  tier: C
+  note: Good last pick, overrated early.
+  counters: [Kenji, Bull, Buzz, Bibi, Draco, Shade, Edgar, Ash]
+- name: Starr Nova
+  tier: B
+  counters: [Shelly, Hank, Rosa, R-T, Doug, Frank, Willow]
+- name: Stu
+  tier: B
+  note: One versus one demon and wall breaker; needs good mechanics.
+  counters: [Draco, Pam, Glowy, Hank, Frank, Rosa, Poco, Sirius, Gene, Byron]
+- name: Surge
+  tier: A
+  note: Reliable flex that answers tanks and jumps walls.
+  counters: [Chuck, Bea]
+- name: Tara
+  tier: C
+  counters: [Piper, Barley, Penny, Buster, Janet]
+- name: Thunder Frogs
+  tier: A
+  note: Massive area damage and healing from the super; usually banned when the enemy picks
+    first.
+  counters: [Sam, Bolt, Trunk, Chuck, Rosa, Kaze, Alli]
+- name: Tick
+  tier: C
+  counters: [Bolt, Ash, Hank, Pearl, Lily, Ollie, Cordelius, Carl]
+- name: Trunk
+  tier: C
+  counters: [Lou, Buzz, Griff, R-T, Otis, El Primo, Gale, Colt]
+- name: Vince
+  tier: A
+  note: Versatile and ramps up over time; weak into aggression on bushy maps and in Heist.
+  counters: [El Primo, Chuck, Rosa, Ash, Sandy, Trunk, 8-Bit, Edgar]
+- name: Wendy
+  tier: D
+  counters: [Lou, Vince, Najia, Mortis, Melodie, Emz]
+- name: Willow
+  tier: C
+  note: Flexible control that is rarely hard to draft, but a thrower beats her.
+  counters: [R-T, Mico, Tick, Kenji, Alli, Juju, Charlie, Ziggy, Larry & Lawrie]
+- name: Ziggy
+  tier: C
+  note: Great last pick in a favourable matchup.
+  counters: [Alli, Kit, Lily, Mortis, Gray, Bull, Edgar, Mico, Gigi, Thunder Frogs, Melodie,
+    Buzz, Nori, Mina, Lumi]

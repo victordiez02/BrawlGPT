@@ -1,0 +1,338 @@
+# Generado por scripts/build_meta.py: no editar a mano.
+# first_pick: los mejores del mapa. other_picks: buenas opciones.
+# last_pick: los que brillan sobre todo al cerrar el draft.
+- name: Double Swoosh
+  mode: Gem Grab
+  indestructible_walls: true
+  first_pick: [Janet, Bolt, Rosa, Bo]
+  other_picks: [Stu, Lou, Melodie, Alli, Ollie, Mr. P, Emz, Tara, Nita, Surge, Ash, Edgar,
+    Shelly]
+  last_pick: [Mortis, Kit]
+  strategy: 'Lots of comebacks are possible. Bring a gem carrier that can escape or defend
+    itself, a control or damage brawler with vision for the bushes on one lane, and one aggressive
+    brawler on the other: a single hypercharge play from it wins games.'
+  notes:
+    Janet: Best gem carrier here, and very hard to kill in mid.
+    Stu: Safe gem carrier for a good player; dashes around and heals.
+- name: Gem Fort
+  mode: Gem Grab
+  indestructible_walls: true
+  first_pick: [Janet, Bolt, Bea, Bo]
+  other_picks: [Stu, Gus, Otis, Amber, Colette, Chester, Nita, Ollie, Surge, Mr. P, Charlie,
+    Tara, Edgar, Pierce]
+  last_pick: []
+  strategy: Holding the gems is hard. Bring a carrier that can escape, one aggressive brawler
+    that can turn the game with one play, and strong control or damage in mid.
+  notes:
+    Janet: Best gem carrier here.
+    Chester: Can carry the gems if needed.
+- name: Hard Rock Mine
+  mode: Gem Grab
+  indestructible_walls: true
+  first_pick: [Surge, Rico, Mr. P, Bolt, Bea]
+  other_picks: [Gus, Janet, Stu, Max, Ruffs, Otis, Lumi, Bo, Eve, Hank, Charlie, Edgar, Ash,
+    El Primo]
+  last_pick: []
+  strategy: 'A gem carrier that stays safe, control or damage that peeks around walls, and
+    one pressure brawler, even into a bad draft: one turnaround play inside their bushes lets
+    your carrier take the gems.'
+  notes:
+    Mr. P: Works in a lane or mid and plays very defensively here.
+    Gus: One of the two best gem carriers.
+    Janet: One of the two best gem carriers.
+    Ruffs: His shots go around the walls.
+- name: Undermine
+  mode: Gem Grab
+  indestructible_walls: false
+  first_pick: [Melodie, Alli, Bolt, Bea, Mr. P]
+  other_picks: [Otis, Moe, Emz, Ash, Surge, Charlie, Ollie, Tara, Bo, Hank, Bull, Shelly,
+    Pierce]
+  last_pick: []
+  strategy: 'Bushy sides and an open middle. The first fight matters most: have decent range
+    plus something that is strong inside a bush, a gem carrier, and an aggressive brawler
+    that can snowball from its lane into mid.'
+  notes:
+    Alli: Snowballs from her lane into mid.
+    Melodie: Snowballs from her lane into mid.
+    Emz: Pressures forward from the bushes, but lacks range.
+- name: Bridge Too Far
+  mode: Heist
+  indestructible_walls: true
+  first_pick: [Melodie, Nori, 8-Bit, Colt]
+  other_picks: [Chuck, Lola, Finx, Alli, Lou, Pierce, Eve, Bull, Sam, Juju, Bea, Angelo]
+  last_pick: [Brock]
+  strategy: 'Safe damage comes first, from brawlers that also hold their lane, plus a flex
+    that can defend. Two snipers are fine, three are not: the last pick punishes them.'
+  notes:
+    Vince: Does not work here, he cannot defend against aggressive brawlers.
+    Brock: Only as a last pick; losing control once is over.
+    Lola: Good flex.
+    Eve: Can defend and attack.
+- name: Hot Potato
+  mode: Heist
+  indestructible_walls: true
+  first_pick: [Nori, Melodie, Rico, Amber, Bibi, Hank]
+  other_picks: [Surge, Nita, Otis, Maisie, Cordelius, Lumi, Bea, Edgar, Emz, Bull, Trunk]
+  last_pick: []
+  strategy: A base race with constant pressure. At least one brawler whose only job is hitting
+    the safe, and a defender that can also attack, because aggressive brawlers are guaranteed.
+  notes:
+    Vince: Bad early in the draft, aggressive brawlers get to him.
+    Maisie: One of the best safe damage dealers here and a fine defender.
+    Rico: Can lock down every lane.
+    Cordelius: Defends and can also go for the safe.
+    Lumi: Defends well and still damages the safe.
+    Surge: Good defender.
+- name: Kaboom Canyon
+  mode: Heist
+  indestructible_walls: true
+  first_pick: [Melodie, Nori, Lola, Bea]
+  other_picks: [Colette, Colt, Lou, Finx, Surge, Otis, Glowy, Angelo, Griff, Bibi, Nita, Bolt,
+    Jessie, Edgar, Charlie]
+  last_pick: []
+  strategy: One or two safe damage dealers, melee or ranged, plus a defender or support that
+    can also contribute, and flexible brawlers late.
+  notes:
+    Lola: One of the best brawlers on this map.
+    Griff: Opens the back and middle walls, and is very hard to push into.
+    Colt: Ranged safe damage.
+    Colette: Ranged safe damage.
+- name: Safe Zone
+  mode: Heist
+  indestructible_walls: false
+  first_pick: [8-Bit, Colt, Angelo, Bea, Chuck, Charlie]
+  other_picks: [Mandy, Pierce, Byron, Melodie, Nori, Penny, Jessie, Starr Nova, Bibi, Mr.
+      P, Bolt]
+  last_pick: [Carl, Brock]
+  strategy: The safes are unprotected. Take the best safe damage available, a strong mid brawler,
+    then one attacker and one defender.
+  notes:
+    8-Bit: Too much damage to defend against.
+    Colt: Too much damage to defend against.
+    Ruffs: Risky as a first pick, there are many aggressive brawlers.
+    Byron: Beats Piper in mid.
+- name: Dry Season
+  mode: Bounty
+  indestructible_walls: true
+  first_pick: [Vince, Thunder Frogs, Najia, Mandy, Mr. P, Bolt]
+  other_picks: [Edgar, Melodie, Emz, Mortis, Nita, Hank, Charlie, Bea, Surge, Carl]
+  last_pick: []
+  strategy: 'Almost no cover. One sniper, plus something that can take the lead back or contest
+    the middle star: an aggressive brawler, a wall break or shots over walls. Never take two
+    fragile long-range brawlers without an answer to aggression such as Edgar.'
+  notes:
+    Mandy: Only with an answer to Edgar, or Edgar banned.
+    Najia: Only with an answer to Edgar, or Edgar banned.
+- name: Hideout
+  mode: Bounty
+  indestructible_walls: false
+  first_pick: [Nita, Mr. P, Bolt, Vince]
+  other_picks: [Belle, Amber, Gene, Gray, Gus, Piper, Angelo, Glowy, Bo, Ollie, Pearl, Moe,
+    Surge, Hank]
+  last_pick: []
+  strategy: Push the enemy back into their spawn. Mix long-range poke with one brawler that
+    can move up on the left and another that stops pushes on the right, with shots through
+    walls or pulls. Only snipers is not the answer.
+  notes:
+    Nita: The standout; creates pressure without even needing to hit shots.
+    Belle: Her traps matter here.
+    Amber: Her gadget controls a lot of space.
+    Gene: Pokes them back and can pull.
+    Angelo: His Pierce gadget stops pushes on the right side.
+    Gray: Can push up on the left.
+- name: Layer Cake
+  mode: Bounty
+  indestructible_walls: true
+  first_pick: [Brock, Mandy, Nita, Mr. P, Bolt, Charlie]
+  other_picks: [Lou, Berry, Surge, Willow, Rico, Gray, Bea, Thunder Frogs, Ash, Rosa]
+  last_pick: [Edgar, Trunk, Juju]
+  strategy: 'Walls and grass make the last pick very strong: throwers, assassins and tanks
+    all work. Don''t stack snipers. You need to defend against everything and have at least
+    one attack that goes over or around walls to regain the lead.'
+  notes:
+    Mr. P: His shots go over walls.
+    Berry: His attacks go over walls.
+    Surge: His super crosses the walls.
+    Lou: Good defender in the middle, with a gadget that shoots over walls.
+- name: Shooting Star
+  mode: Bounty
+  indestructible_walls: true
+  first_pick: [Vince, Thunder Frogs, Angelo, Mina, Mr. P, Bolt, Amber]
+  other_picks: [Nita, Mandy, Brock, Belle, Gene, Charlie, Ollie, Glowy, Hank, Grom, Sprout,
+    Surge, Bea]
+  last_pick: [Nani, Mortis, Fang]
+  strategy: 'Very open map where range wins. Never take three snipers: keep one brawler with
+    health to push a lane back. Nani punishes two snipers, Mortis or Fang punish three fragile
+    brawlers.'
+  notes:
+    Mina: Pushes up to the unbreakable wall, takes the star and forces snipers back.
+    Angelo: Contests the water and can jump out of danger.
+    Nani: Only as a late pick into two snipers.
+- name: Center Stage
+  mode: Brawl Ball
+  indestructible_walls: false
+  first_pick: [Surge, Amber, Chester, Jacky, Bea, Rosa]
+  other_picks: [Emz, Gale, Stu, Griff, Max, El Primo, Charlie, Bibi, Ash, Doug, Edgar]
+  last_pick: [Hank, Nori, Squeak, Juju]
+  strategy: Very bushy. Bring vision, with the Vision gear, many projectiles or grass breaking.
+    One brawler holds each side lane and the third creates pressure to score. Don't stack
+    three damage dealers or three control brawlers. Opening walls and grass cripples enemies
+    that need them.
+  notes:
+    Amber: Destroys grass and scouts.
+    Vince: Weak into aggression on this bushy map.
+    Stu: Breaks walls, a direct answer to Rico.
+    Griff: Opens the map against brawlers that need walls.
+    Chester: Fast through the grass, good to sneak on Rico.
+    Nori: Last pick only if the enemy team is fragile.
+    Juju: Last pick if the enemy protects itself with anti-tanks.
+- name: Pinball Dreams
+  mode: Brawl Ball
+  indestructible_walls: false
+  first_pick: [Rico, Surge, Willow, Bea, Damian]
+  other_picks: [Otis, Amber, Lumi, Gale, Stu, Melodie, Starr Nova, Charlie, El Primo, Bibi,
+    Thunder Frogs, Juju, Ash, Jacky]
+  last_pick: [Ziggy, Hank, Shade]
+  strategy: Favours the last pick. One damage dealer for a lane or mid, flexible control and
+    a pressure brawler.
+  notes:
+    Willow: Not the best opener, but hard to counter in draft here; use the speed gear.
+    Surge: Jumps over the walls.
+    Starr Nova: Aggressive answer to throwers.
+- name: Sneaky Fields
+  mode: Brawl Ball
+  indestructible_walls: false
+  first_pick: [Chester, Rico, Lou, Bea, Charlie, Rosa]
+  other_picks: [Gale, Emz, Otis, Colette, Sprout, El Primo, Jacky, Bibi, R-T, Nita]
+  last_pick: [Alli, Hank]
+  strategy: 'Bushes decide it: vision is essential. Have decent range, a damage dealer that
+    is strong inside the bushes and a pressure brawler. Never stack the same lane into a thrower.
+    Check that the last pick cannot run over three damage dealers.'
+  notes:
+    Chester: Sneaks on people in the bushes and beats tanks.
+    Alli: The only assassin that really works here; ban it if the enemy has the last pick.
+    Edgar: Poor on this map.
+    Nori: Poor on this map.
+    Mortis: Poor on this map.
+    Rico: Needs the Vision gear.
+    Gale: Much more dangerous in the bushes than fragile control such as Spike.
+    Sprout: Answers an enemy thrower.
+- name: Triple Dribble
+  mode: Brawl Ball
+  indestructible_walls: true
+  first_pick: [Willow, Surge, Amber, Bea, Thunder Frogs, Hank]
+  other_picks: [Larry & Lawrie, Berry, Sirius, Rico, Chester, Moe, Lumi, Charlie, El Primo,
+    Bibi, Lou, Jacky, Pierce]
+  last_pick: []
+  strategy: 'Lots of walls: one thrower, which also protects itself from aggression, a damage
+    dealer that pokes around walls and flexible control. Aggressive brawlers are optional.'
+  notes:
+    Willow: Extremely strong here.
+    Rico: Pokes around the walls.
+- name: Dueling Beetles
+  mode: Hot Zone
+  indestructible_walls: true
+  first_pick: [Chuck, Bea, Hank]
+  other_picks: [Mina, Chester, Amber, Bo, Damian, Bibi, Charlie, Ollie, Kenji, Surge]
+  last_pick: [Ziggy, Sprout, Willow, Juju]
+  strategy: One of the strongest last-pick maps, for throwers and control. Without the last
+    pick, bring a wall break or something that can go aggressive so the enemy gets no free
+    thrower.
+  notes:
+    Chuck: One of the few aggressive options that work.
+    Mina: Aggressive option that can stop a last-pick thrower.
+- name: Open Business
+  mode: Hot Zone
+  indestructible_walls: false
+  first_pick: [Lou, Ruffs, Griff, Surge, Chuck, Bea]
+  other_picks: [Amber, Stu, Barley, Charlie, Juju, Ash, Nita, Jessie, Mr. P, Bibi, Larry &
+      Lawrie]
+  last_pick: [Hank]
+  strategy: Break walls or shoot around them to get into the zone, with a strong brawler in
+    mid. Without the last pick, keep enough damage against a Hank, a wall break and something
+    aggressive against throwers.
+  notes:
+    Lou: Holds the zone and is very hard to push out.
+    Ruffs: Shoots around the walls and opens the map.
+    Griff: Very hard to push into and charges his super all the time.
+    Stu: Pushes forward next to Lou.
+    Barley: Great answer to Hank.
+    Hank: Teammates must wait for openings with him; feeding with him loses the game.
+- name: Parallel Plays
+  mode: Hot Zone
+  indestructible_walls: true
+  first_pick: [Chuck, Juju, Hank]
+  other_picks: [R-T, Bibi, Lou, Trunk, Bolt, Surge, Charlie]
+  last_pick: []
+  strategy: Two zones. One defender that shoots over or around walls and survives assassins,
+    and an aggressive brawler on the other lane to keep the pressure and take the zone.
+  notes:
+    R-T: Easy hits and a lot of health, hypercharges often.
+- name: Ring of Fire
+  mode: Hot Zone
+  indestructible_walls: false
+  first_pick: [8-Bit, Chuck, Juju, Bo, Bea]
+  other_picks: [Cosmo, Griff, Colette, Alli, Lumi, Hank, Ash, Charlie, Bibi, Bolt, Trunk,
+    Kenji, Draco]
+  last_pick: [Penny]
+  strategy: One brawler holds the middle all game, a second supports it and the third stops
+    enemies coming from behind or gets behind them.
+  notes:
+    Chuck: Devastating if the enemy picks no tank.
+    Penny: Gets behind them and her turret is very hard to remove.
+    8-Bit: Anchors the middle.
+    Juju: A staple here in competitive play.
+- name: Belle's Rock
+  mode: Knockout
+  indestructible_walls: true
+  first_pick: [Sprout, Tick, Trunk, Thunder Frogs]
+  other_picks: [Nani, Mandy, R-T, Gene, Gus, Kit, Mortis, Mr. P, Brock, Ollie, Hank, Doug,
+    Grom, Pearl, Bea]
+  last_pick: [Darryl, Edgar]
+  strategy: The best thrower map. Answer enemy throwers with a wall break, pressure or your
+    own thrower. Snipers only if Edgar and Darryl are gone.
+  notes:
+    Sprout: Dominant here.
+    Tick: Dominant here.
+    Kit: Punishes sniper compositions.
+    Mortis: Punishes sniper compositions.
+- name: Flaring Phoenix
+  mode: Knockout
+  indestructible_walls: true
+  first_pick: [Mandy, Najia, Trunk, Pearl]
+  other_picks: [Gene, Piper, Gray, Squeak, Sprout, Max, Mr. P, Thunder Frogs, Brock, Shelly,
+    Charlie, Vince, Bea]
+  last_pick: [Edgar, Darryl]
+  strategy: Slow, bushy and decided by the last pick. A sniper or scout in mid, a half aggressive
+    brawler and one that can defend against pressure.
+  notes:
+    Gray: Walking Cane lets him be aggressive.
+    Squeak: His wind-up gadget creates pressure.
+    Max: Makes up for range and lets a teammate run in.
+    Rosa: With Max and her grass gadget she is unstoppable into low damage without scouting.
+- name: New Horizons
+  mode: Knockout
+  indestructible_walls: false
+  first_pick: [Angelo, Najia, Thunder Frogs, Mr. P, Pearl]
+  other_picks: [Gray, Rico, Brock, Lou, Mina, Edgar, Trunk, Hank, Sprout, Mico, Juju, Bea]
+  last_pick: [Buster, Darryl]
+  strategy: Take the best snipers, but have something that shoots through walls or breaks
+    them, or a late thrower or tank wins for free. Keep one answer to aggression.
+  notes:
+    Pearl: Defends well against aggression.
+    Lou: Defends well against aggression.
+    Gray: His hook works through walls.
+- name: Out in the Open
+  mode: Knockout
+  indestructible_walls: true
+  first_pick: [Piper, Brock, Pearl, Charlie, Mr. P]
+  other_picks: [Angelo, Eve, Nani, Mina, Leon, R-T, Amber, Ollie, Hank, Thunder Frogs, Bonnie,
+    Bea]
+  last_pick: [Alli, Edgar]
+  strategy: Snipers dominate. Break the back walls, use a brawler that can jump in from the
+    launch pad or move over the water on the left, or push them back with health.
+  notes:
+    Pearl: Jumps in from the launch pad and can also defend.
+    Brock: Breaks the back wall.
+    Piper: Breaks the back wall.
+    Eve: Floats on the left water and stops pushes.
