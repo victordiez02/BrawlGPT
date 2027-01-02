@@ -11,7 +11,7 @@ import pytest
 os.environ["GPT_API_KEY"] = "test-gpt-key"
 os.environ["GPT_MODEL"] = "test-model"
 os.environ["ALLOWED_ORIGINS"] = "http://localhost:8080"
-os.environ["META_VERSION"] = "mar2025"
+os.environ["META_VERSION"] = "jan2027"
 
 from app import gpt, limits
 from app.schemas import GPTReply, Suggestion

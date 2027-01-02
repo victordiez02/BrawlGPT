@@ -12,9 +12,16 @@ import { rarityColor } from "./styles";
 const SORT_ORDERS = ["rarity", "name_az", "name_za"] as const;
 type SortOrder = (typeof SORT_ORDERS)[number];
 
-// Común solo tiene a Shelly: va en la misma fila que Raro, para no gastar una.
-const [common, rare, ...others] = RARITIES;
-const ROWS: Rarity[][] = [[common, rare], ...others.map((rarity) => [rarity])];
+// Común y Ultralegendario tienen muy pocos: comparten fila con la rareza de al
+// lado, para no gastar una.
+const [common, rare, superRare, epic, mythic, legendary, ultra] = RARITIES;
+const ROWS: Rarity[][] = [
+  [common, rare],
+  [superRare],
+  [epic],
+  [mythic],
+  [legendary, ultra],
+];
 
 /** Cómo entran, salen y se recolocan al filtrar u ordenar. */
 const APPEAR = {

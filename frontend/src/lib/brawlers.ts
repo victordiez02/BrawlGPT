@@ -5,6 +5,7 @@ export const RARITIES = [
   "Epic",
   "Mythic",
   "Legendary",
+  "Ultra Legendary",
 ] as const;
 export type Rarity = (typeof RARITIES)[number];
 
@@ -72,6 +73,8 @@ const ROSTER: Record<Rarity, Record<string, number>> = {
     Berry: 82,
     Shade: 86,
     Meeple: 89,
+    Trunk: 96,
+    Bolt: 106,
   },
   Mythic: {
     Mortis: 11,
@@ -104,6 +107,21 @@ const ROSTER: Record<Rarity, Record<string, number>> = {
     Juju: 87,
     Ollie: 90,
     Finx: 92,
+    Lumi: 91,
+    "Jae-Yong": 93,
+    Alli: 95,
+    Mina: 97,
+    Ziggy: 98,
+    Gigi: 100,
+    Glowy: 101,
+    Najia: 103,
+    Damian: 104,
+    "Starr Nova": 105,
+    Wendy: 108,
+    Cosmo: 109,
+    Vince: 110,
+    Rey: 112,
+    Ruby: 113,
   },
   Legendary: {
     Spike: 5,
@@ -118,17 +136,30 @@ const ROSTER: Record<Rarity, Record<string, number>> = {
     Kit: 76,
     Draco: 80,
     Kenji: 85,
+    Pierce: 99,
+    Nori: 107,
+    "Thunder Frogs": 111,
+  },
+  "Ultra Legendary": {
+    Kaze: 94,
+    Sirius: 102,
   },
 };
 
 const CDN = "https://cdn.brawlify.com/brawlers";
+
+// Brawlers cuyo cuerpo entero no está en el CDN: es el modelo del juego, sacado
+// de la wiki y servido por la web (public/resources/brawlers).
+const OWN_MODELS = new Set([107, 108, 109, 110, 111, 112, 113]);
 
 export const brawlers: Brawler[] = RARITIES.flatMap((rarity) =>
   Object.entries(ROSTER[rarity]).map(([name, number]) => ({
     name,
     rarity,
     image: `${CDN}/borderless/${16000000 + number}.png`,
-    model: `${CDN}/model/${16000000 + number}.png`,
+    model: OWN_MODELS.has(number)
+      ? `/resources/brawlers/${number}.webp`
+      : `${CDN}/model/${16000000 + number}.png`,
   })),
 );
 

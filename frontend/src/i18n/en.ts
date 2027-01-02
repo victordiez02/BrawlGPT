@@ -70,6 +70,7 @@ export const en = {
   rarity_Epic: "Epic",
   rarity_Mythic: "Mythic",
   rarity_Legendary: "Legendary",
+  "rarity_Ultra Legendary": "Ultra Legendary",
 
   // AI recommendations
   recommend: "Recommend with AI",

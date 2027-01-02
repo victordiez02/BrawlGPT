@@ -87,7 +87,7 @@ const MapSelection = ({
           if (next) setMode(next);
           setSearchTerm("");
         }}
-        className="grid shrink-0 grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3"
+        className="grid shrink-0 grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3"
       >
         {MODES.map((option) => (
           <ModeTab key={option.name} mode={option} />

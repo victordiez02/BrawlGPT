@@ -73,6 +73,7 @@ export const es: Translations = {
   rarity_Epic: "Épico",
   rarity_Mythic: "Mítico",
   rarity_Legendary: "Legendario",
+  "rarity_Ultra Legendary": "Ultralegendario",
 
   // AI recommendations
   recommend: "Recomendar con IA",

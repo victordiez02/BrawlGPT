@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import i18n from "@/i18n";
+import { gameMaps } from "@/lib/maps";
 import MapSelection from "./MapSelection";
 
 const setup = () => {
@@ -40,6 +41,12 @@ describe("MapSelection", () => {
   });
 
   it("shows the maps without data, but does not let them be chosen", async () => {
+    // Ahora todos tienen datos: se bloquea un modo entero para probarlo.
+    const knockout = gameMaps.filter(({ mode }) => mode.name === "Knockout");
+    for (const locked of knockout) locked.status = "locked";
+    onTestFinished(() => {
+      for (const unlocked of knockout) unlocked.status = "ready";
+    });
     const { user } = setup();
 
     await user.click(mode(/Knockout/));

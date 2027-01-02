@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from app.config import DATA_DIR
 from app.data import get_meta, get_prompts, load_meta
 
-ACTIVE_META = DATA_DIR / "meta" / "mar2025"
+ACTIVE_META = DATA_DIR / "meta" / "jan2027"
 
 BRAWLERS = """
 categories:

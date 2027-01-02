@@ -7,7 +7,7 @@ import { gameMaps } from "./maps";
 
 // Meta activo del backend (`META_VERSION` por defecto).
 const readMeta = (file: string) =>
-  parse(readFileSync(`../backend/data/meta/mar2025/${file}`, "utf8"));
+  parse(readFileSync(`../backend/data/meta/jan2027/${file}`, "utf8"));
 
 const names = (items: { name: string }[]) => items.map((i) => i.name).sort();
 

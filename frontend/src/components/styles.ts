@@ -30,4 +30,5 @@ export const rarityColor: Record<Rarity, string> = {
   Epic: "bg-[#b116ed]",
   Mythic: "bg-[#d6001a]",
   Legendary: "bg-[#ffd000]",
+  "Ultra Legendary": "bg-[#e1fb2a]",
 };
