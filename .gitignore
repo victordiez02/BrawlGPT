@@ -23,6 +23,3 @@ dist/
 
 # Transcripciones de vídeos que se usan para montar el meta (no son nuestras)
 docs/meta/
-
-# Páginas descargadas por scripts/build_meta.py
-.cache/

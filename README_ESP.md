@@ -118,11 +118,9 @@ Todo lo que lee GPT está en YAML, para revisarlo sin leer el código. El meta j
 | Fichero de [`backend/data/`](backend/data) | Contenido |
 |---|---|
 | [`prompts.yaml`](backend/data/prompts.yaml) | Una introducción común con reglas generales de draft, las de cada fase y el formato de salida |
-| [`meta/jan2027/manual.yaml`](backend/data/meta/jan2027/manual.yaml) | Lo escrito a mano, sobre todo lo que cuentan los profesionales. **Este es el que se edita** |
-| [`meta/jan2027/brawlers.yaml`](backend/data/meta/jan2027/brawlers.yaml) | Generado: categorías, y tier, nota y counters de cada brawler |
-| [`meta/jan2027/maps.yaml`](backend/data/meta/jan2027/maps.yaml) | Generado: picks recomendados, estrategia y notas de cada mapa |
+| [`meta/jan2027/brawlers.yaml`](backend/data/meta/jan2027/brawlers.yaml) | Categorías, y tier, nota y counters de cada brawler |
+| [`meta/jan2027/maps.yaml`](backend/data/meta/jan2027/maps.yaml) | Picks recomendados, estrategia y notas de cada mapa |
 
-- **Rehacer el meta:** `python -m scripts.build_meta` desde `backend/` (con su entorno virtual) vuelve a juntar las dos fuentes. Borra antes `backend/.cache/` para descargar cifras nuevas.
 - **Ver un prompt completo:** ejecuta `python -m scripts.main_console`. Enviarlo a GPT es opcional.
 - **Comparar dos prompts:** `python -m scripts.eval_prompts` pregunta a GPT por 16 drafts de prueba (alrededor de 0,01 $) y puntúa las respuestas.
 - **Nueva temporada:** los brawlers y mapas nuevos van además en [`brawlers.ts`](frontend/src/lib/brawlers.ts) y [`maps.ts`](frontend/src/lib/maps.ts). Un test comprueba que la web y el meta coinciden.

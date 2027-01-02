@@ -1,6 +1,9 @@
-# Generado por scripts/build_meta.py: no editar, los cambios van en manual.yaml.
-# first_pick: los mejores del mapa. other_picks: buenas opciones.
-# last_pick: los que brillan sobre todo al cerrar el draft.
+# first_pick: los mejores del mapa en cualquier momento del draft.
+# other_picks: buenas opciones. last_pick: los que brillan sobre todo al cerrar.
+# strategy: el plan general del mapa, sin hablar de brawlers concretos.
+# notes: qué hace cada brawler en este mapa. Solo se envían a GPT las de los que
+# siguen libres o ya están elegidos.
+
 - name: Double Swoosh
   mode: Gem Grab
   indestructible_walls: true
