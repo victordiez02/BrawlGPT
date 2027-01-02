@@ -1,4 +1,4 @@
-# Generado por scripts/build_meta.py: no editar a mano.
+# Generado por scripts/build_meta.py: no editar, los cambios van en manual.yaml.
 # first_pick: los mejores del mapa. other_picks: buenas opciones.
 # last_pick: los que brillan sobre todo al cerrar el draft.
 - name: Double Swoosh

@@ -118,7 +118,7 @@ Todo lo que lee GPT está en YAML, para revisarlo sin leer el código. El meta j
 | Fichero de [`backend/data/`](backend/data) | Contenido |
 |---|---|
 | [`prompts.yaml`](backend/data/prompts.yaml) | Una introducción común con reglas generales de draft, las de cada fase y el formato de salida |
-| [`meta/jan2027/videos.yaml`](backend/data/meta/jan2027/videos.yaml) | Lo que cuentan los jugadores. **Este es el que se edita** |
+| [`meta/jan2027/manual.yaml`](backend/data/meta/jan2027/manual.yaml) | Lo escrito a mano, sobre todo lo que cuentan los profesionales. **Este es el que se edita** |
 | [`meta/jan2027/brawlers.yaml`](backend/data/meta/jan2027/brawlers.yaml) | Generado: categorías, y tier, nota y counters de cada brawler |
 | [`meta/jan2027/maps.yaml`](backend/data/meta/jan2027/maps.yaml) | Generado: picks recomendados, estrategia y notas de cada mapa |
 

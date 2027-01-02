@@ -118,7 +118,7 @@ Everything GPT reads is in plain YAML, so you can review it without reading the 
 | File in [`backend/data/`](backend/data) | Content |
 |---|---|
 | [`prompts.yaml`](backend/data/prompts.yaml) | A common intro with general draft rules, the rules of each phase and the output format |
-| [`meta/jan2027/videos.yaml`](backend/data/meta/jan2027/videos.yaml) | What the players say. **Edit this one** |
+| [`meta/jan2027/manual.yaml`](backend/data/meta/jan2027/manual.yaml) | What is written by hand, mostly what pro players say. **Edit this one** |
 | [`meta/jan2027/brawlers.yaml`](backend/data/meta/jan2027/brawlers.yaml) | Generated: categories, tier, note and counters of each brawler |
 | [`meta/jan2027/maps.yaml`](backend/data/meta/jan2027/maps.yaml) | Generated: recommended picks, strategy and notes on every map |
 

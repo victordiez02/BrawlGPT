@@ -1,12 +1,12 @@
-"""Escribe brawlers.yaml y maps.yaml juntando las estadísticas con los vídeos.
+"""Escribe brawlers.yaml y maps.yaml juntando las estadísticas con lo escrito a mano.
 
 Uso (desde la carpeta `backend/`):
     python -m scripts.build_meta
 
-Las estadísticas se descargan de BrawlZone (ver `scripts/brawlzone.py`) y lo que
-cuentan los jugadores está en `videos.yaml`, dentro de la carpeta del meta. Los
-counters salen de las cifras; los de los vídeos solo se añaden si no las
-contradicen. El tier es la media de los dos, y en caso de empate ganan las cifras.
+Las estadísticas se descargan de BrawlZone (ver `scripts/brawlzone.py`) y el resto,
+sobre todo lo que cuentan los profesionales, está en `manual.yaml`, dentro de la
+carpeta del meta. Los counters salen de las cifras; los escritos a mano solo se
+añaden si no las contradicen. El tier es la media de los dos, y en caso de empate ganan las cifras.
 """
 
 from typing import Any
@@ -59,7 +59,7 @@ def dump(data: Any, header: str) -> str:
     body = yaml.dump(
         data, Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=88
     )
-    return f"# Generado por scripts/build_meta.py: no editar a mano.\n{header}\n{body}"
+    return f"# Generado por scripts/build_meta.py: no editar, los cambios van en manual.yaml.\n{header}\n{body}"
 
 
 def blend(stats: str | None, pros: str | None) -> str | None:
@@ -86,9 +86,9 @@ def roster() -> dict[str, dict]:
     return dict(sorted(found.items()))
 
 
-def build_brawlers(found: dict[str, dict], videos: dict) -> dict[str, Any]:
+def build_brawlers(found: dict[str, dict], manual: dict) -> dict[str, Any]:
     by_lower = {name.lower(): name for name in found}
-    categories = videos["categories"]
+    categories = manual["categories"]
     for name, brawler in found.items():
         if not any(name in members for members in categories.values()):
             kind = CLASSES.get(brawler["class"], brawler["class"])
@@ -112,7 +112,7 @@ def build_brawlers(found: dict[str, dict], videos: dict) -> dict[str, Any]:
             if other:
                 add(other, name, -row["edge"], row["games"])
 
-    for loser, winners in videos["counters"].items():
+    for loser, winners in manual["counters"].items():
         for winner in winners:
             if loser in counters[winner]:
                 print(f"  Las cifras contradicen que {winner} gane a {loser}.")
@@ -120,7 +120,7 @@ def build_brawlers(found: dict[str, dict], videos: dict) -> dict[str, Any]:
                 counters[loser].setdefault(winner, 0)
 
     pro_tiers = {
-        name: tier for tier, names in videos["tiers"].items() for name in names
+        name: tier for tier, names in manual["tiers"].items() for name in names
     }
     brawlers = []
     for name, brawler in found.items():
@@ -130,7 +130,7 @@ def build_brawlers(found: dict[str, dict], videos: dict) -> dict[str, Any]:
         entry: dict[str, Any] = {"name": name}
         if tier := blend(stats, pros):
             entry["tier"] = tier
-        if note := videos["notes"].get(name):
+        if note := manual["notes"].get(name):
             entry["note"] = note
         # Primero los que le ganan por más.
         entry["counters"] = sorted(counters[name], key=lambda w: -counters[name][w])
@@ -140,18 +140,18 @@ def build_brawlers(found: dict[str, dict], videos: dict) -> dict[str, Any]:
     return {"categories": ordered, "brawlers": brawlers}
 
 
-def build_maps(found: dict[str, dict], videos: dict) -> list[dict[str, Any]]:
+def build_maps(found: dict[str, dict], manual: dict) -> list[dict[str, Any]]:
     by_lower = {name.lower(): name for name in found}
     names = {
-        name.lower().replace("'", "").replace(" ", "-"): name for name in videos["maps"]
+        name.lower().replace("'", "").replace(" ", "-"): name for name in manual["maps"]
     }
     maps = []
     for mode, slug in brawlzone.ranked_maps():
         name = names.get(slug)
         if name is None:
             name = slug.replace("-", " ").title()
-            print(f"  {name} no está en videos.yaml: solo tendrá cifras.")
-        said = videos["maps"].get(name, {})
+            print(f"  {name} no está en manual.yaml: solo tendrá cifras.")
+        said = manual["maps"].get(name, {})
         stats = brawlzone.map_stats(mode, slug)
         top = [by_lower[row["name"].lower()] for row in stats["top"]]
         legendary = [
@@ -178,25 +178,25 @@ def build_maps(found: dict[str, dict], videos: dict) -> list[dict[str, Any]]:
     return maps
 
 
-def check_names(found: dict[str, dict], videos: dict) -> None:
-    """Un nombre mal escrito en videos.yaml se perdería sin avisar."""
-    used = {n for names in videos["tiers"].values() for n in names}
-    used |= {n for names in videos["categories"].values() for n in names}
-    used |= {n for loser, names in videos["counters"].items() for n in [loser, *names]}
-    used |= set(videos["notes"])
-    for game_map in videos["maps"].values():
+def check_names(found: dict[str, dict], manual: dict) -> None:
+    """Un nombre mal escrito en manual.yaml se perdería sin avisar."""
+    used = {n for names in manual["tiers"].values() for n in names}
+    used |= {n for names in manual["categories"].values() for n in names}
+    used |= {n for loser, names in manual["counters"].items() for n in [loser, *names]}
+    used |= set(manual["notes"])
+    for game_map in manual["maps"].values():
         for key in ("first_pick", "other_picks", "last_pick", "notes"):
             used |= set(game_map.get(key, []))
     if unknown := used - set(found):
-        raise SystemExit(f"Brawlers desconocidos en videos.yaml: {sorted(unknown)}")
+        raise SystemExit(f"Brawlers desconocidos en manual.yaml: {sorted(unknown)}")
 
 
 def main() -> None:
-    videos = yaml.safe_load((FOLDER / "videos.yaml").read_text(encoding="utf-8"))
+    manual = yaml.safe_load((FOLDER / "manual.yaml").read_text(encoding="utf-8"))
     found = roster()
-    check_names(found, videos)
-    brawlers = build_brawlers(found, videos)
-    maps = build_maps(found, videos)
+    check_names(found, manual)
+    brawlers = build_brawlers(found, manual)
+    maps = build_maps(found, manual)
     files = {
         "brawlers.yaml": dump(
             brawlers,

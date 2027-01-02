@@ -1,5 +1,7 @@
-# Lo que cuentan los jugadores profesionales, resumido a mano. `scripts/build_meta.py`
-# lo junta con las estadísticas de BrawlZone para escribir brawlers.yaml y maps.yaml.
+# La parte del meta que se escribe a mano: lo que no dan las estadísticas. Sobre todo
+# lo que cuentan los jugadores profesionales, más las categorías y los muros
+# indestructibles. `scripts/build_meta.py` lo junta con las estadísticas de BrawlZone
+# para escribir brawlers.yaml y maps.yaml, que son los que lee la web.
 #
 # Fuentes (transcripciones automáticas de YouTube, diciembre de 2026):
 #   SpenLC, "(S57) PRO Ranks 109 Brawlers"      youtube.com/watch?v=DlSPufar1j0
