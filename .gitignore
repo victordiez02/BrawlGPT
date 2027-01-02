@@ -20,3 +20,6 @@ dist/
 # Registros y versiones anteriores guardadas a mano
 *.log
 *.zip
+
+# Transcripciones de vídeos que se usan para montar el meta (no son nuestras)
+docs/meta/
