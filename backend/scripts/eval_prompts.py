@@ -48,7 +48,8 @@ DRAFTS: list[tuple[str, str, str]] = [
 PRICES = {"input": 0.10, "cached": 0.01, "written": 0.125, "output": 0.50}
 
 # Palabras del prompt que no deben llegar al jugador.
-LEAKS = ["tier", "recommended", "map_fit", "loses_to", "candidat", "strategy"]
+LEAKS = ["tier", "recommended", "map_fit", "map fit", "loses_to", "candidat", "listed"]
+LEAKS += ["indicad", "categor", "the strategy", "la estrategia", "the plan", "el plan"]
 
 console = Console()
 

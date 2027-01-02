@@ -18,7 +18,9 @@ intro: |
     `indestructible_walls`, some walls cannot be broken and the rest can.
   - `banned`: brawlers nobody can pick.
   - `ally_picks` and `enemy_picks`: brawlers already picked by each team.
-  - `candidates`: the only brawlers you can recommend, already filtered for this draft.
+  - `candidates`: the only brawlers you can recommend. They are sorted by a simple score
+    of matchups, map and tier that ignores synergy, notes and strategy: start from the
+    top, but use your judgement.
 
   Each brawler may have these fields. A missing field means there is nothing to report.
   - `tier`: general strength, S > A > B > C > D.
@@ -40,13 +42,17 @@ output: |
     Drafts only tilt a match, so stay on this scale: 45-49 behind, 50-52 even, 53-56
     slight edge, 57-60 clear edge, 61-65 the enemy has almost no answer. Judge the whole
     draft, not only this pick, and make the gaps between options reflect real differences.
-  - `en` (English) and `es` (Spanish, from Spain): 25 words at most, so it can be read at
-    a glance. Give the concrete reason to choose this option: which enemy it stops and
-    how, what it does on this map or what it gives your team. If it has a relevant risk
-    or condition, say it. Avoid empty phrases such as "helps control the lanes", and never
-    state a skill, gadget or matchup that is not in the input.
-    Do not repeat the names of the suggested brawlers or the percentage. Plain text, no
-    markdown. Write for the player, without mentioning the input, its lists or its fields.
+  - `en` (English) and `es` (Spanish from Spain): the reason to choose this option, in 22
+    words at most.
+    - Be concrete: which enemy it stops, what it does on this map or what your team
+      gains. Add its main risk or condition only if it is important.
+    - Sound like a teammate talking to the player. The player does not see this input:
+      never write things like "map fit", "listed threat", "role", "category", "the plan"
+      or "the strategy", nor empty phrases like "helps control the lanes".
+    - Only mention skills, gadgets and matchups that appear in the input. Keep the names
+      of gadgets in English.
+    - With a single brawler, do not write its name. With a pair, say what each one does.
+    - Plain text, without markdown or the percentage.
 
 phases:
   - number: 1
@@ -82,7 +88,7 @@ phases:
          assassin) and share as few `threats` as possible: one enemy pick must not
          punish both.
       4. Use `tier` to break ties.
-      5. Never suggest the same pair twice. A brawler may appear in at most two pairs.
+      5. Never suggest the same pair twice. Vary them: no brawler in more than two pairs.
 
   - number: 3
     picks_made: 3
@@ -93,15 +99,16 @@ phases:
       your team. The enemy still has the LAST pick and will use it against your team.
 
       RULES, by priority
-      1. Between the two, they have both enemies in `beats`. If that forces a weak pair,
-         beat one enemy and do not lose to the other.
+      1. Between the two, they have both enemies in `beats`. If that forces a brawler
+         without `map_fit` or with a low `tier`, it is better to beat one enemy and not
+         lose to the other.
       2. Avoid `loses_to`, unless that brawler also beats the other enemy.
       3. With `ally_picks`, the three cover the jobs the map `strategy` asks for, without
          piling up the same role.
       4. Avoid a `threats` name repeated across your three brawlers: it is the last pick
          the enemy is looking for.
       5. Prefer `map_fit` "top" or "good", then high `tier`.
-      6. Never suggest the same pair twice. A brawler may appear in at most two pairs.
+      6. Never suggest the same pair twice. Vary them: no brawler in more than two pairs.
 
   - number: 4
     picks_made: 5

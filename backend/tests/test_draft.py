@@ -81,15 +81,17 @@ def candidates(picks=(), banned=()) -> dict[str, dict]:
 def test_banned_and_picked_brawlers_are_not_candidates():
     prompt = build(["A"], banned=["C"])
 
-    assert prompt.candidates == ["B", "D", "F", "G"]
+    assert set(prompt.candidates) == {"B", "D", "E", "F", "G"}
     assert [b["name"] for b in prompt.data["candidates"]] == prompt.candidates
     assert prompt.data["banned"] == ["C"]
 
 
-def test_candidates_are_from_the_map_or_beat_an_enemy():
-    # E no destaca en el mapa; F tampoco, pero gana a A.
-    assert list(candidates()) == ["A", "B", "C", "D", "G"]
-    assert list(candidates(["A"])) == ["B", "C", "D", "F", "G"]
+def test_candidates_are_sorted_by_matchups_map_and_tier():
+    # A es lo mejor del mapa y además tier S; E y F no destacan en él.
+    assert list(candidates())[:2] == ["A", "B"]
+    assert set(list(candidates())[-2:]) == {"E", "F"}
+    # Con A de rival, los que le ganan pasan delante.
+    assert list(candidates(["A"]))[:2] == ["B", "F"]
 
 
 def test_matchups_against_the_enemies_are_already_calculated():
@@ -115,7 +117,8 @@ def test_threats_are_the_map_counters_the_enemy_can_still_pick():
 def test_map_fit_and_notes_describe_the_brawler_on_this_map():
     first = candidates()
 
-    assert {name: b["map_fit"] for name, b in first.items()} == {
+    fits = {name: b["map_fit"] for name, b in first.items() if "map_fit" in b}
+    assert fits == {
         "A": "top",
         "B": "top",
         "C": "good",
@@ -134,14 +137,20 @@ def test_map_fit_and_notes_describe_the_brawler_on_this_map():
     ]
 
 
-def test_every_real_map_leaves_enough_candidates_after_six_bans():
+def test_every_enemy_has_answers_among_the_real_candidates():
     meta = get_meta()
     for game_map in meta.maps.values():
         best = game_map.first_pick + game_map.other_picks
         draft = DraftRequest(
             selected_map=game_map.name, banned_brawlers=best[:6], picks=best[6:9]
         )
-        assert len(build_prompt(draft, meta, get_prompts()).candidates) >= 8
+        prompt = build_prompt(draft, meta, get_prompts())
+        enemies = [b["name"] for b in prompt.data["enemy_picks"]]
+
+        assert 16 <= len(prompt.candidates) <= 24
+        for enemy in enemies:
+            answers = set(meta.brawlers[enemy].counters) - set(best[:9])
+            assert len(answers & set(prompt.candidates)) >= min(4, len(answers))
 
 
 @pytest.mark.parametrize(

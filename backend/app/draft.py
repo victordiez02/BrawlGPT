@@ -14,6 +14,17 @@ _FIRST_TEAM_TURNS = {0, 3, 4}
 # Con el último pick nadie puede responder a lo que se elija.
 _LAST_TURN = 5
 
+# Cuántos candidatos se envían, y cuántos tiene que haber que ganen a cada rival.
+_MAX_CANDIDATES = 16
+_ANSWERS_PER_ENEMY = 4
+
+# Puntos para ordenar a los candidatos. Los brawlers para cerrar el draft solo valen
+# tanto como los mejores del mapa en el último turno.
+_FIT_POINTS = {"top": 3.0, "good": 2.0, "late": 0.5, "": 0.0}
+_TIER_POINTS = {"S": 2.0, "A": 1.5, "B": 1.0, "C": 0.5, "D": 0.0, None: 1.0}
+_MATCHUP_POINTS = 2.5
+_THREAT_POINTS = 0.25
+
 
 class InvalidDraftError(ValueError):
     """El draft recibido no se corresponde con los datos del meta."""
@@ -62,42 +73,54 @@ def build_prompt(draft: DraftRequest, meta: Meta, prompts: Prompts) -> DraftProm
 
     available = [name for name in meta.brawlers if name not in picks + banned]
 
+    def beats(name: str) -> list[str]:
+        return [e for e in enemies if name in meta.brawlers[e].counters]
+
+    def loses_to(name: str) -> list[str]:
+        return [e for e in enemies if e in meta.brawlers[name].counters]
+
+    def threats(name: str) -> list[str]:
+        """Los que el rival aún puede elegir contra él, si son de este mapa."""
+        if turn == _LAST_TURN:
+            return []
+        counters = meta.brawlers[name].counters
+        return [n for n in counters if n in available and _map_fit(n, game_map)]
+
+    def score(name: str) -> float:
+        fit = _map_fit(name, game_map)
+        if fit == "late" and turn == _LAST_TURN:
+            fit = "top"
+        return (
+            _FIT_POINTS[fit]
+            + _TIER_POINTS[meta.brawlers[name].tier]
+            + _MATCHUP_POINTS * (len(beats(name)) - len(loses_to(name)))
+            - _THREAT_POINTS * len(threats(name))
+        )
+
+    ranking = sorted(available, key=score, reverse=True)
+    shortlist = set(ranking[:_MAX_CANDIDATES])
+    for enemy in enemies:
+        answers = [name for name in ranking if enemy in beats(name)]
+        shortlist.update(answers[:_ANSWERS_PER_ENEMY])
+    candidates = [name for name in ranking if name in shortlist]
+
     def describe(name: str) -> dict[str, str]:
-        """Los datos de un brawler, con sus enfrentamientos ya calculados."""
         brawler = meta.brawlers[name]
         fields = {
             "name": name,
             "tier": brawler.tier,
             "categories": ", ".join(brawler.categories),
         }
-        if name in available:
-            beaten = [e for e in enemies if name in meta.brawlers[e].counters]
-            lost = [e for e in enemies if e in brawler.counters]
+        if name in candidates:
             fields |= {
                 "map_fit": _map_fit(name, game_map),
-                "beats": ", ".join(beaten),
-                "loses_to": ", ".join(lost),
+                "beats": ", ".join(beats(name)),
+                "loses_to": ", ".join(loses_to(name)),
             }
-        if name not in enemies and turn != _LAST_TURN:
-            # Solo los que el rival elegiría en este mapa.
-            threats = [
-                n for n in brawler.counters if n in available and _map_fit(n, game_map)
-            ]
-            fields["threats"] = ", ".join(threats)
+        if name not in enemies:
+            fields["threats"] = ", ".join(threats(name))
         fields["note"] = game_map.notes.get(name, "")
         return {key: value for key, value in fields.items() if value}
-
-    def is_candidate(name: str) -> bool:
-        counters = meta.brawlers[name].counters
-        beaten = sum(name in meta.brawlers[enemy].counters for enemy in enemies)
-        lost = sum(enemy in counters for enemy in enemies)
-        # Uno que no es del mapa tiene que aportar algo contra los rivales, y
-        # ninguno puede perder contra varios sin ganar a nadie.
-        return beaten > lost or (
-            bool(_map_fit(name, game_map)) and (beaten > 0 or lost < 2)
-        )
-
-    candidates = [name for name in available if is_candidate(name)]
 
     message: dict[str, Any] = {
         "map": {
