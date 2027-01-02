@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { DraftData, SentPrompt } from "@/lib/api";
+import type { DraftData, PromptBrawler, SentPrompt } from "@/lib/api";
 import { findBrawler } from "@/lib/brawlers";
+import { PHASE_TURNS } from "@/lib/draft";
 import { showPlaceholder } from "@/lib/images";
 import { gameMaps, localName } from "@/lib/maps";
 import { cn } from "@/lib/utils";
-import { BrawlerChip, PromptText, RichText } from "./PromptText";
+import { PromptText, RichText } from "./PromptText";
 import { rarityColor } from "./styles";
 
 const TIERS: Record<string, string> = {
@@ -16,8 +17,6 @@ const TIERS: Record<string, string> = {
   D: "bg-steel",
 };
 
-const toNames = (list?: string): string[] => (list ? list.split(", ") : []);
-
 /** El prompt, con caras y mapa en vez de YAML, para leerlo de un vistazo. */
 const PromptView = ({ prompt }: { prompt: SentPrompt }) => {
   const { t } = useTranslation();
@@ -27,7 +26,7 @@ const PromptView = ({ prompt }: { prompt: SentPrompt }) => {
 
   return (
     <div className="space-y-6">
-      <MapSection data={data} />
+      <MapSection data={data} picksToMake={brawlers.minItems} />
 
       <Section title={t("prompt_draft")}>
         <div className="grid gap-2 sm:grid-cols-3">
@@ -41,8 +40,8 @@ const PromptView = ({ prompt }: { prompt: SentPrompt }) => {
             isEmpty={data.ally_picks.length === 0}
             className="bg-team-blue/30"
           >
-            {data.ally_picks.map((name) => (
-              <Face key={name} name={name} />
+            {data.ally_picks.map((ally) => (
+              <Face key={ally.name} name={ally.name} />
             ))}
           </Group>
           <Group
@@ -51,15 +50,7 @@ const PromptView = ({ prompt }: { prompt: SentPrompt }) => {
             className="bg-team-red/30"
           >
             {data.enemy_picks.map((enemy) => (
-              <div key={enemy.name} className="flex w-full items-start gap-2">
-                <Face name={enemy.name} />
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs text-muted-foreground">
-                    {t("prompt_beaten_by")}
-                  </p>
-                  <Faces names={toNames(enemy.countered_by)} />
-                </div>
-              </div>
+              <Face key={enemy.name} name={enemy.name} />
             ))}
           </Group>
         </div>
@@ -88,45 +79,11 @@ const PromptView = ({ prompt }: { prompt: SentPrompt }) => {
       </Section>
 
       <Section
-        title={t("prompt_available", { total: data.available_brawlers.length })}
+        title={t("prompt_candidates", { total: data.candidates.length })}
       >
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-2">
-          {data.available_brawlers.map((brawler) => (
-            <li
-              key={brawler.name}
-              className="flex gap-2 rounded-lg bg-muted p-2"
-            >
-              <Face name={brawler.name} />
-              <div className="min-w-0 flex-1 space-y-1">
-                <p className="flex items-center gap-1.5">
-                  <span className="min-w-0 flex-1 truncate text-sm">
-                    {brawler.name}
-                  </span>
-                  {brawler.tier && (
-                    <span
-                      title={`Tier ${brawler.tier}`}
-                      className={cn(
-                        "game-text flex size-5 shrink-0 items-center justify-center rounded border-2 text-xs",
-                        TIERS[brawler.tier],
-                      )}
-                    >
-                      {brawler.tier}
-                    </span>
-                  )}
-                </p>
-                {brawler.categories && (
-                  <p className="text-xs leading-tight text-muted-foreground">
-                    {brawler.categories}
-                  </p>
-                )}
-                {brawler.countered_by_enemies && (
-                  <div className="flex items-center gap-1 text-xs text-destructive">
-                    {t("prompt_beaten_by")}
-                    <Faces names={toNames(brawler.countered_by_enemies)} />
-                  </div>
-                )}
-              </div>
-            </li>
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-2">
+          {data.candidates.map((brawler) => (
+            <Candidate key={brawler.name} brawler={brawler} />
           ))}
         </ul>
       </Section>
@@ -134,12 +91,85 @@ const PromptView = ({ prompt }: { prompt: SentPrompt }) => {
   );
 };
 
-const MapSection = ({ data }: { data: DraftData }) => {
+/** Un candidato, con sus enfrentamientos y su papel en el mapa. */
+const Candidate = ({ brawler }: { brawler: PromptBrawler }) => {
+  const { t } = useTranslation();
+  const { name, tier, categories, map_fit, note } = brawler;
+  const matchups = [
+    { label: "prompt_beats", names: brawler.beats, color: "text-[#5dff3b]" },
+    {
+      label: "prompt_loses_to",
+      names: brawler.loses_to,
+      color: "text-destructive",
+    },
+    {
+      label: "prompt_threats",
+      names: brawler.threats,
+      color: "text-muted-foreground",
+    },
+  ] as const;
+
+  return (
+    <li className="flex gap-2 rounded-lg bg-muted p-2">
+      <Face name={name} />
+      <div className="min-w-0 flex-1 space-y-1">
+        <p className="flex items-center gap-1.5">
+          <span className="min-w-0 flex-1 truncate text-sm">{name}</span>
+          {map_fit && (
+            <span className="shrink-0 rounded bg-steel px-1.5 text-xs">
+              {t(`prompt_fit_${map_fit}`)}
+            </span>
+          )}
+          {tier && (
+            <span
+              title={`Tier ${tier}`}
+              className={cn(
+                "game-text flex size-5 shrink-0 items-center justify-center rounded border-2 text-xs",
+                TIERS[tier],
+              )}
+            >
+              {tier}
+            </span>
+          )}
+        </p>
+        {categories && (
+          <p className="text-xs leading-tight text-muted-foreground">
+            {categories}
+          </p>
+        )}
+        {matchups.map(
+          ({ label, names, color }) =>
+            names && (
+              <div
+                key={label}
+                className={cn("flex items-center gap-1 text-xs", color)}
+              >
+                <span className="shrink-0">{t(label)}</span>
+                <Faces names={names.split(", ")} />
+              </div>
+            ),
+        )}
+        {note && (
+          <p className="text-xs leading-snug text-muted-foreground">{note}</p>
+        )}
+      </div>
+    </li>
+  );
+};
+
+interface MapSectionProps {
+  data: DraftData;
+  picksToMake: number;
+}
+
+const MapSection = ({ data, picksToMake }: MapSectionProps) => {
   const { t, i18n } = useTranslation();
   const map = gameMaps.find(({ name }) => name === data.map.name);
+  const picked = data.ally_picks.length + data.enemy_picks.length;
+  const phase = PHASE_TURNS.findIndex(([first]) => first === picked) + 1;
   const chips = [
-    t("prompt_turn", { number: data.phase }),
-    t(data.picks_to_make === 1 ? "prompt_asks_one" : "prompt_asks_two"),
+    t("prompt_turn", { number: phase }),
+    t(picksToMake === 1 ? "prompt_asks_one" : "prompt_asks_two"),
     t(data.map.indestructible_walls ? "prompt_walls_yes" : "prompt_walls_no"),
   ];
 
@@ -173,16 +203,6 @@ const MapSection = ({ data }: { data: DraftData }) => {
               </li>
             ))}
           </ul>
-          {data.map.recommended_picks && (
-            <div className="space-y-1.5">
-              <p className="text-sm">{t("prompt_recommended")}</p>
-              <p className="flex flex-wrap gap-1 text-sm">
-                {toNames(data.map.recommended_picks).map((name) => (
-                  <BrawlerChip key={name} name={name} />
-                ))}
-              </p>
-            </div>
-          )}
         </div>
       </div>
       {data.map.strategy && (

@@ -48,7 +48,7 @@ DRAFTS: list[tuple[str, str, str]] = [
 PRICES = {"input": 0.10, "cached": 0.01, "written": 0.125, "output": 0.50}
 
 # Palabras del prompt que no deben llegar al jugador.
-LEAKS = ["tier", "recommended", "countered_by", "map_fit", "loses_to", "candidate"]
+LEAKS = ["tier", "recommended", "map_fit", "loses_to", "candidat", "strategy"]
 
 console = Console()
 
@@ -62,7 +62,7 @@ class _UsageLog(logging.Handler):
 
     def __init__(self) -> None:
         super().__init__()
-        self.usages: list[dict[str, int]] = []
+        self.usages: list[dict[str, Any]] = []
 
     def emit(self, record: logging.LogRecord) -> None:
         if isinstance(record.args, dict):

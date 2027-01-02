@@ -9,13 +9,13 @@ from app.gpt import GPTError, ask_gpt
 PROMPT = DraftPrompt(
     system="sistema",
     user="usuario",
-    data={"phase": 2},
-    available=["A", "B", "C"],
+    data={"banned": []},
+    candidates=["A", "B", "C"],
     picks_to_make=2,
 )
 
 
-def test_the_schema_only_allows_available_brawlers(gpt_create):
+def test_the_schema_only_allows_the_candidates(gpt_create):
     gpt_create.return_value = gpt_reply(["A", "B"])
 
     assert ask_gpt(PROMPT).suggestions[0].brawlers == ["A", "B"]
@@ -40,7 +40,7 @@ def test_the_reply_includes_what_was_sent(gpt_create):
     sent = ask_gpt(PROMPT).prompt
 
     assert sent.request == gpt_create.call_args.kwargs
-    assert sent.data == {"phase": 2}
+    assert sent.data == {"banned": []}
 
 
 def test_a_pair_with_the_same_brawler_twice_is_discarded(gpt_create):

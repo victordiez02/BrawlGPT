@@ -4,7 +4,7 @@ export const sentPrompt: SentPrompt = {
   request: {
     model: "test-model",
     instructions: "PHASE 1: FIRST PICK\nNobody has picked yet.",
-    input: "phase: 1\npicks_to_make: 1\n",
+    input: "map: {name: Double Swoosh}\n",
     reasoning: { effort: "low" },
     text: {
       format: {
@@ -27,19 +27,19 @@ export const sentPrompt: SentPrompt = {
     },
   },
   data: {
-    phase: 1,
-    picks_to_make: 1,
     map: {
       name: "Double Swoosh",
       mode: "Gem Grab",
       indestructible_walls: false,
-      recommended_picks: "Shelly, Colt",
       strategy: "Take Colt early.",
     },
     banned: [],
     ally_picks: [],
     enemy_picks: [],
-    available_brawlers: [{ name: "Shelly", tier: "A" }, { name: "Colt" }],
+    candidates: [
+      { name: "Shelly", tier: "A", map_fit: "top", threats: "Colt" },
+      { name: "Colt" },
+    ],
   },
 };
 

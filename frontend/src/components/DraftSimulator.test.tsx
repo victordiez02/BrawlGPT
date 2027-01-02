@@ -428,10 +428,10 @@ describe("DraftSimulator", () => {
 
     const dialog = within(screen.getByRole("dialog"));
     expect(dialog.getByText("Gem Grab")).toBeInTheDocument();
-    expect(dialog.queryByText(/picks_to_make: 1/)).not.toBeInTheDocument();
+    expect(dialog.queryByText(/Double Swoosh}/)).not.toBeInTheDocument();
 
     await view.user.click(dialog.getByRole("radio", { name: "Raw" }));
-    expect(dialog.getByText(/picks_to_make: 1/)).toBeInTheDocument();
+    expect(dialog.getByText(/Double Swoosh}/)).toBeInTheDocument();
     expect(dialog.queryByText("Gem Grab")).not.toBeInTheDocument();
   });
 

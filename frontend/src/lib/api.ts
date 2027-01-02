@@ -9,27 +9,37 @@ export interface Suggestion {
   es: string;
 }
 
+/**
+ * Un brawler tal y como se le describe a GPT. Solo llegan los datos que aplican, y
+ * las listas de nombres son texto separado por comas.
+ */
+export interface PromptBrawler {
+  name: string;
+  tier?: string;
+  categories?: string;
+  /** Lo bueno que es en el mapa; `late` es para cerrar el draft. */
+  map_fit?: "top" | "good" | "late";
+  /** Rivales ya elegidos a los que gana y contra los que pierde. */
+  beats?: string;
+  loses_to?: string;
+  /** Los que el rival aún puede elegir contra él. */
+  threats?: string;
+  /** Qué hace en este mapa. */
+  note?: string;
+}
+
 /** Datos del draft que van en el prompt (backend/app/draft.py). */
 export interface DraftData {
-  phase: number;
-  picks_to_make: number;
   map: {
     name: string;
     mode: string;
     indestructible_walls: boolean;
-    /** Las listas de nombres llegan como texto, separados por comas. */
-    recommended_picks: string;
     strategy: string;
   };
   banned: string[];
-  ally_picks: string[];
-  enemy_picks: { name: string; countered_by: string }[];
-  available_brawlers: {
-    name: string;
-    tier?: string;
-    categories?: string;
-    countered_by_enemies?: string;
-  }[];
+  ally_picks: PromptBrawler[];
+  enemy_picks: PromptBrawler[];
+  candidates: PromptBrawler[];
 }
 
 /** Lo que el backend le ha enviado a GPT para una recomendación. */

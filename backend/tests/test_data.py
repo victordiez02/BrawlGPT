@@ -77,6 +77,7 @@ def test_active_meta_only_references_known_brawlers_and_categories():
     ]
     for game_map in get_meta().maps.values():
         unknown += game_map.first_pick + game_map.other_picks + game_map.last_pick
+        unknown += game_map.notes
 
     assert len(names) == len(known), "hay brawlers duplicados"
     assert set(unknown) - known == set()

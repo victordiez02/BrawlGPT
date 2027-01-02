@@ -32,6 +32,8 @@ class Map(_Strict):
     other_picks: list[str] = []
     last_pick: list[str] = []
     strategy: str = ""
+    # Qué hace en este mapa cada brawler.
+    notes: dict[str, str] = {}
 
 
 class Meta(BaseModel):
@@ -44,8 +46,6 @@ class Phase(_Strict):
     # Picks que ya hay en el draft al empezar la fase.
     picks_made: int
     picks_to_make: int
-    # Qué lista de recomendados del mapa se usa.
-    map_picks: Literal["first_pick", "other_picks", "last_pick"]
     prompt: str
 
 

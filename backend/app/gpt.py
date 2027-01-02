@@ -21,11 +21,11 @@ class GPTError(RuntimeError):
 
 
 def _response_schema(prompt: DraftPrompt) -> dict[str, Any]:
-    """Esquema estricto: GPT solo puede nombrar brawlers disponibles."""
+    """Esquema estricto: GPT solo puede nombrar a los candidatos."""
     suggestion = {
         "brawlers": {
             "type": "array",
-            "items": {"type": "string", "enum": prompt.available},
+            "items": {"type": "string", "enum": prompt.candidates},
             "minItems": prompt.picks_to_make,
             "maxItems": prompt.picks_to_make,
         },
