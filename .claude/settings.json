@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B \"$CLAUDE_PROJECT_DIR/.claude/skills/nuevo-meta/scripts/check_meta.py\" || python3 -B \"$CLAUDE_PROJECT_DIR/.claude/skills/nuevo-meta/scripts/check_meta.py\"",
+            "timeout": 30,
+            "statusMessage": "Comprobando si hay un meta nuevo",
+            "shell": "bash"
+          }
+        ]
+      }
+    ]
+  }
+}

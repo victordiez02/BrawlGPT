@@ -114,6 +114,14 @@ def test_asking_by_hand_shows_the_error(game, web, monkeypatch, capsys):
         run(monkeypatch, capsys, "--force")
 
 
+def test_the_shared_settings_run_this_script_when_a_chat_opens():
+    root = SCRIPT.parents[4]
+    settings = json.loads((root / ".claude/settings.json").read_text(encoding="utf-8"))
+    (entry,) = settings["hooks"]["SessionStart"]
+    command = entry["hooks"][0]["command"]
+    assert SCRIPT.relative_to(root).as_posix() in command
+
+
 def test_the_hook_needs_only_the_standard_library():
     # -S deja fuera las librerías instaladas: el hook usa el Python del sistema.
     result = subprocess.run(

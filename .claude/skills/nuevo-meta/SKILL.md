@@ -138,5 +138,5 @@ es la media de cifras y profesionales, y en empate ganan las cifras.
   Vercel, hay que cambiarla.
 
 El aviso al abrir una sesión es un hook `SessionStart` en
-`.claude/settings.local.json` que ejecuta `scripts/check_meta.py`. Ese archivo no
-va en git, así que en otro ordenador hay que volver a añadirlo.
+`.claude/settings.json` que ejecuta `scripts/check_meta.py`. Va en git, así que
+funciona en cualquier ordenador con Python donde se clone el proyecto.
