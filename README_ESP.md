@@ -49,7 +49,7 @@ sequenceDiagram
     participant A as ⚙️ API (FastAPI)
     participant G as 🤖 GPT-6 Luna
     W->>A: Mapa, baneos y picks en orden
-    Note over A: Comprueba los nombres<br/>Deduce la fase y los equipos<br/>Monta el prompt con los YAML
+    Note over A: Comprueba los nombres<br/>Deduce la fase y los equipos<br/>Calcula enfrentamientos y candidatos<br/>Monta el prompt con los YAML
     A->>G: Prompt + esquema JSON estricto
     G-->>A: 4 opciones
     A-->>W: Brawlers, victoria estimada y porqué
@@ -68,41 +68,40 @@ Los equipos eligen en el orden **A · B B · A A · B**, y cada turno (una `phas
 
 ### Qué lee GPT exactamente
 
-Este es el mensaje de la animación de arriba, recortado. Acompaña a las instrucciones del tercer turno (todo lo que recibe GPT está en inglés):
+La API hace las cuentas antes de preguntar: quién gana a quién, quién puede castigar aún cada pick y qué brawlers merece la pena valorar. Este es el mensaje de un tercer turno, recortado. Acompaña a las instrucciones de ese turno (todo lo que recibe GPT está en inglés):
 
 ```yaml
-phase: 3
-picks_to_make: 2
 map:
   name: Hard Rock Mine
   mode: Gem Grab
   indestructible_walls: true
-  recommended_picks: Gene, Meeple, Ruffs, Janet, Ash, …
-  strategy: On Hard Rock Mine in Gem Grab, the best picks are…
+  strategy: Have at least one aggressive brawler to punish the enemy gem carrier, plus…
 banned: [Kenji, Shade, Draco, Juju]
-ally_picks: [Mr. P]
+ally_picks:
+  - { name: Mr. P, tier: S, categories: Control, threats: Mortis, note: Dominant with… }
 enemy_picks:
-  - { name: Ollie, countered_by: "Poco, Buster, Leon, Crow, Shelly" }
-  - { name: Penny, countered_by: "Barley, Berry, Dynamike, …, Squeak, Bo, Hank" }
-available_brawlers: # 82 en total
-  - { name: 8-Bit, tier: A, countered_by_enemies: Penny }
-  - { name: Amber, tier: A, categories: Control }
+  - { name: Ollie, tier: S, categories: Tank, note: Exceptional at aggressive… }
+  - { name: Penny, tier: S, categories: Control }
+candidates: # 17 en total
+  - { name: Hank, tier: S, map_fit: top, beats: Penny, threats: "Frank, Buster, Ash, …" }
+  - { name: Buster, tier: A, map_fit: good, beats: Ollie, threats: Rosa }
+  - { name: Leon, tier: A, categories: Assassin, beats: Ollie, threats: Stu }
 ```
 
 Y la primera de las cuatro opciones que respondió:
 
 ```json
 {
-  "brawlers": ["Buster", "Berry"],
-  "probability": 68,
-  "en": "Cover both threats: blunt the aggressive lane pressure and use thrower pressure to contest the mine and dislodge the turret defender.",
-  "es": "Cubran ambas amenazas: frenen la presión agresiva y usen presión de lanzador para disputar la mina y desalojar al defensor de la torreta."
+  "brawlers": ["Hank", "Leon"],
+  "probability": 56,
+  "en": "Hank shuts down Penny, while Leon can punish Ollie and add the aggression your team needs.",
+  "es": "Hank frena a Penny, mientras Leon puede castigar a Ollie y aportar la agresividad que necesita el equipo."
 }
 ```
 
 ### Barreras de seguridad
 
-- **Sin brawlers inventados.** El esquema JSON enumera los disponibles: no puede responder uno baneado o ya elegido.
+- **Sin brawlers inventados.** El esquema JSON solo enumera a los candidatos: no puede responder uno baneado o ya elegido.
 - **El cliente decide poco.** Solo envía mapa, baneos y picks; el servidor deduce la fase y a quién le toca.
 - **La clave no sale del backend.** Cada recomendación cuesta menos de 0,001 $ y hay límites diarios (50 por IP y 500 en total). La cuenta vive en memoria, así que en Vercel es solo aproximada: el tope real es el saldo de OpenAI.
 
@@ -117,9 +116,10 @@ Todo lo que lee GPT está en YAML, para revisarlo y editarlo sin tocar código:
 |---|---|
 | [`prompts.yaml`](backend/data/prompts.yaml) | Una introducción común, las reglas de cada fase y el formato de salida |
 | [`meta/mar2025/brawlers.yaml`](backend/data/meta/mar2025/brawlers.yaml) | Categorías, y tier y counters de cada brawler |
-| [`meta/mar2025/maps.yaml`](backend/data/meta/mar2025/maps.yaml) | Picks recomendados y estrategia de cada mapa |
+| [`meta/mar2025/maps.yaml`](backend/data/meta/mar2025/maps.yaml) | Picks recomendados, estrategia y notas de cada brawler en cada mapa |
 
 - **Ver un prompt completo:** ejecuta `python -m scripts.main_console` desde `backend/` (con su entorno virtual). Enviarlo a GPT es opcional.
+- **Comparar dos prompts:** `python -m scripts.eval_prompts` pregunta a GPT por 16 drafts de prueba (alrededor de 0,01 $) y puntúa las respuestas.
 - **Desbloquear un mapa:** añádelo a `maps.yaml` y pon su `status` a `ready` en [`maps.ts`](frontend/src/lib/maps.ts). Un test comprueba que ambos coinciden.
 - **Nuevo meta:** añade una carpeta en `meta/` y apunta `META_VERSION` a ella.
 
