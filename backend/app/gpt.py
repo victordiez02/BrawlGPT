@@ -74,12 +74,17 @@ def _request(prompt: DraftPrompt) -> dict[str, Any]:
 def ask_gpt(prompt: DraftPrompt) -> DraftResponse:
     request = _request(prompt)
     response = _client.responses.create(**request)
-    if response.usage:
+    if usage := response.usage:
         logger.info(
-            "Tokens GPT: entrada=%d salida=%d (razonamiento=%d)",
-            response.usage.input_tokens,
-            response.usage.output_tokens,
-            response.usage.output_tokens_details.reasoning_tokens,
+            "Tokens GPT: entrada=%(input)d (caché: leídos=%(cached)d "
+            "escritos=%(written)d) salida=%(output)d (razonamiento=%(reasoning)d)",
+            {
+                "input": usage.input_tokens,
+                "cached": usage.input_tokens_details.cached_tokens,
+                "written": usage.input_tokens_details.cache_write_tokens,
+                "output": usage.output_tokens,
+                "reasoning": usage.output_tokens_details.reasoning_tokens,
+            },
         )
     if response.status != "completed":
         raise GPTError(f"Respuesta incompleta de GPT (status={response.status}).")
