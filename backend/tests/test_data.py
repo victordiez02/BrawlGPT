@@ -42,8 +42,18 @@ def test_load_meta_reads_brawlers_and_maps(tmp_path: Path):
 def test_category_counters_are_expanded_without_self_or_duplicates(tmp_path: Path):
     meta = load_meta(write_meta(tmp_path, "[]"))
 
-    assert meta.brawlers["Bull"].counters == ["Frank"]
+    # Frank es counter de Bull por ser Tank; Bull lo es de Frank por su nombre.
+    assert meta.brawlers["Bull"].counters == []
     assert meta.brawlers["Frank"].counters == ["Bull"]
+
+
+def test_active_meta_has_no_contradictions_or_gaps():
+    brawlers = get_meta().brawlers
+
+    for brawler in brawlers.values():
+        assert brawler.categories, f"{brawler.name} no tiene categoría"
+        for name in brawler.counters:
+            assert brawler.name not in brawlers[name].counters
 
 
 def test_a_typo_in_a_key_is_an_error(tmp_path: Path):

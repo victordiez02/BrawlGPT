@@ -11,17 +11,21 @@ categories:
     Shade, Kenji, Lily, Melodie, Mico, Cordelius, Sam, Fang, Buzz, Stu, Edgar, Leon, Crow,
     Mortis,
   ]
-  Tank: [Draco, Hank, Buster, Meg, Ash, Jacky, Rosa, Frank, Darryl, El Primo, Bull, Ollie]
+  Tank: [
+    Draco, Hank, Buster, Meg, Ash, Jacky, Rosa, Frank, Darryl, El Primo, Bull, Ollie, Bibi,
+  ]
   Healer: [Byron, Berry, Poco, Pam, Doug, Kit, Gus]
   Control: [
-    Amber, Bo, Charlie, Chuck, Emz, Gale, Gene, Griff, Jessie, Lou, Meeple, Mr. P, Otis,
-    Penny, Sandy, Squeak, Willow,
+    Amber, Bo, Charlie, Chuck, Emz, Finx, Gale, Gene, Griff, Jessie, Lou, Meeple, Mr. P,
+    Otis, Penny, Sandy, Squeak, Willow,
   ]
   Support: [Berry, Byron, Doug, Gray, Gus, Kit, Max, Pam, Poco, Ruffs]
   Sniper: [Angelo, Bea, Belle, Bonnie, Brock, Janet, Maisie, Mandy, Nani, Piper]
+  Damage Dealer: [8-Bit, Carl, Eve, Lola, Moe, Nita, Pearl, R-T, Rico, Tara]
 
 # tier: S > A > B > C > D (sin tier = sin valorar).
-# counters: quién gana a este brawler.
+# counters: quién gana a este brawler. Si dos se ganan entre sí, manda el que está
+# escrito por su nombre; si lo están los dos, se cuenta como igualado.
 brawlers:
   - name: 8-Bit
     tier: A
