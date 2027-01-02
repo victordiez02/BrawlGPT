@@ -14,7 +14,7 @@ GPT_MODEL = os.getenv("GPT_MODEL", "gpt-6-luna")
 if not GPT_API_KEY:
     raise RuntimeError("GPT_API_KEY no está definida en las variables de entorno.")
 
-# Recomendaciones al día (cada una cuesta unos 0,0008 $).
+# Recomendaciones al día (cada una cuesta unos 0,0005 $).
 DAILY_LIMIT = int(os.getenv("DAILY_LIMIT", "500"))
 DAILY_LIMIT_PER_IP = int(os.getenv("DAILY_LIMIT_PER_IP", "50"))
 

@@ -26,7 +26,7 @@ intro: |
   - `tier`: general strength, S > A > B > C > D.
   - `categories`: its roles.
   - `map_fit`: "top" is among the best on this map at any time, "good" is a solid choice
-    and "late" shines mostly as the last pick. Without it, it is not a pick for this map.
+    and "late" shines mostly as the last pick. Without it, it is an unusual choice here.
   - `beats`: enemies already picked that it counters.
   - `loses_to`: enemies already picked that counter it.
   - `threats`: brawlers the enemy could still pick to counter it.
@@ -46,9 +46,13 @@ output: |
     words at most.
     - Be concrete: which enemy it stops, what it does on this map or what your team
       gains. Add its main risk or condition only if it is important.
-    - Sound like a teammate talking to the player. The player does not see this input:
-      never write things like "map fit", "listed threat", "role", "category", "the plan"
-      or "the strategy", nor empty phrases like "helps control the lanes".
+    - Talk like a teammate. The player does not see this input, so turn its fields into
+      plain words or leave them out.
+      Good: "Shuts down their tank before it reaches the gem carrier. Needs someone to
+      cover the bushes." / "Frena a su tanque antes de que llegue a quien lleva las
+      gemas. Necesita que alguien cubra los arbustos."
+      Bad: "Fits the map, with no listed threats and a low tier." / "Encaja en el mapa,
+      sin amenazas indicadas y con un tier bajo."
     - Only mention skills, gadgets and matchups that appear in the input. Keep the names
       of gadgets in English.
     - With a single brawler, do not write its name. With a pair, say what each one does.

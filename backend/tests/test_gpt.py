@@ -1,5 +1,7 @@
 """Petición a OpenAI y lectura de su respuesta."""
 
+import json
+
 import pytest
 from conftest import gpt_reply
 
@@ -47,6 +49,25 @@ def test_a_pair_with_the_same_brawler_twice_is_discarded(gpt_create):
     gpt_create.return_value = gpt_reply(["A", "A"], ["A", "B"])
 
     assert [s.brawlers for s in ask_gpt(PROMPT).suggestions] == [["A", "B"]]
+
+
+def test_a_repeated_option_is_discarded_even_in_another_order(gpt_create):
+    gpt_create.return_value = gpt_reply(["A", "B"], ["B", "A"], ["A", "C"])
+
+    brawlers = [s.brawlers for s in ask_gpt(PROMPT).suggestions]
+    assert brawlers == [["A", "B"], ["A", "C"]]
+
+
+def test_the_options_go_from_most_to_least_likely_to_win(gpt_create):
+    reply = {
+        "suggestions": [
+            {"brawlers": names, "probability": chance, "en": "", "es": ""}
+            for names, chance in ((["A", "B"], 52), (["A", "C"], 55))
+        ]
+    }
+    gpt_create.return_value = gpt_reply(text=json.dumps(reply))
+
+    assert [s.probability for s in ask_gpt(PROMPT).suggestions] == [55, 52]
 
 
 @pytest.mark.parametrize(

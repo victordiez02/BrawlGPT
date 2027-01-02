@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from app.config import GPT_API_KEY, GPT_MODEL
 from app.draft import DraftPrompt
-from app.schemas import DraftResponse, GPTReply, SentPrompt
+from app.schemas import DraftResponse, GPTReply, SentPrompt, Suggestion
 
 logger = logging.getLogger(__name__)
 
@@ -67,8 +67,22 @@ def _request(prompt: DraftPrompt) -> dict[str, Any]:
                 "schema": _response_schema(prompt),
             }
         },
+        # Sin puntos de caché no se escribe en ella: escribir cuesta un 25 % más y dos
+        # drafts casi nunca empiezan igual.
+        "prompt_cache_options": {"mode": "explicit"},
         "store": False,
     }
+
+
+def _clean(suggestions: list[Suggestion]) -> list[Suggestion]:
+    """Lo que el esquema no puede asegurar: ni brawlers ni opciones repetidas, y de
+    mayor a menor probabilidad."""
+    unique: dict[frozenset[str], Suggestion] = {}
+    for suggestion in suggestions:
+        names = frozenset(suggestion.brawlers)
+        if len(names) == len(suggestion.brawlers):
+            unique.setdefault(names, suggestion)
+    return sorted(unique.values(), key=lambda s: s.probability, reverse=True)
 
 
 def ask_gpt(prompt: DraftPrompt) -> DraftResponse:
@@ -93,11 +107,7 @@ def ask_gpt(prompt: DraftPrompt) -> DraftResponse:
     except ValidationError as e:
         raise GPTError("GPT ha devuelto una respuesta que no se puede leer.") from e
 
-    # El esquema no puede impedir una pareja con el mismo brawler dos veces.
-    suggestions = [
-        s for s in reply.suggestions if len(set(s.brawlers)) == len(s.brawlers)
-    ]
     return DraftResponse(
-        suggestions=suggestions,
+        suggestions=_clean(reply.suggestions),
         prompt=SentPrompt(request=request, data=prompt.data),
     )
